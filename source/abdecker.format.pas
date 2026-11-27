@@ -756,6 +756,15 @@ begin
   for i := 0 to High(Options.Vars) do begin
     if Pos('=', Options.Vars[i]) < 2 then begin
       r.Err(-1, 'JSON-OPTION', '', Format('variable without "name=": "%s"', [Options.Vars[i]]));
+    end else begin
+      s := Trim(Copy(Options.Vars[i], 1, Pos('=', Options.Vars[i]) - 1));
+
+      // a variable would replace one built-in and leave the others on the
+      // system date: the date of all of them is the option Today
+      if (s = 'today') or (Copy(s, 1, 6) = 'today+') or (s = 'prevMonthStart') or (s = 'prevMonthEnd') then begin
+        r.Err(-1, 'JSON-OPTION', '', Format('{{%s}} is built in and cannot be set as a variable; ' +
+          'set the date it is based on with the option "today"', [s]));
+      end;
     end;
   end;
 

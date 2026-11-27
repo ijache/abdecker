@@ -404,6 +404,10 @@ kind: credit 8.79 EUR
 kind: none 518.99 EUR
 == corpus/corpus-master/ZUGFeRDv2/correct/intarsys/MINIMUM/zugferd_2p0_MINIMUM.pdf
 kind: none 235.62 EUR
+== corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml
+kind: transfer 200.00 EUR
+iban: DE02120300000000202051
+code: BCD\n002\n1\nSCT\nBYLADEM1001\nText BT-85\nDE02120300000000202051\nEUR200.00\n\n\nText BT-83
 == corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml
 kind: transfer 293.81 EUR
 iban: DE88200800000970375700

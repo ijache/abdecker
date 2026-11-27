@@ -65,6 +65,6 @@ rejected: line 1, column 5: invalid UTF-8
 == i_string_UTF8_surrogate_U+D800.json
 rejected: line 1, column 3: invalid UTF-8
 == i_structure_500_nested_arrays.json
-accepted
+rejected: line 1, column 17: nested deeper than 16 levels
 == i_structure_UTF-8_BOM_empty_object.json
 accepted

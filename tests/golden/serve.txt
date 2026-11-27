@@ -484,7 +484,17 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 110 lines, 5226 bytes, sha256 e81455cf37a7dd81>
+  <text 110 lines, 5226 bytes, sha256 afa51b18362d293b>
+== POST /create?today=not a date
+status: 422 Unprocessable Content
+content-type: application/json; charset=utf-8
+body:
+  {
+    "result": "invalid-data",
+    "messages": [
+      {"severity": "error", "code": "JSON-OPTION", "origin": "file", "text": "\"today\" is not a date (YYYY-MM-DD): \"14.11.2026\""}
+    ]
+  }
 == POST /create format errors
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8

@@ -19,8 +19,12 @@ CURL=curl
 [ -x /c/Windows/System32/curl.exe ] && CURL=/c/Windows/System32/curl.exe
 
 KOSIT_URL="https://github.com/itplr-kosit/xrechnung-testsuite/releases/download/v2026-08-31/xrechnung-3.0.2-testsuite-2026-08-31.zip"
-CORPUS_URL="https://codeload.github.com/ZUGFeRD/corpus/zip/refs/heads/master"
-JSON_URL="https://codeload.github.com/nst/JSONTestSuite/zip/refs/heads/master"
+# corpus and JSONTestSuite have no releases: pinned to a commit, so that the
+# references in tests/golden stay valid when files are added upstream
+CORPUS_REF=02d4b5684738cb2d9faac2cec6599dc0e86c16d5   # 2026-11-19
+JSON_REF=1ef36fa01286573e846ac449e8683f8833c5b26a     # 2024-11-22
+CORPUS_URL="https://codeload.github.com/ZUGFeRD/corpus/zip/$CORPUS_REF"
+JSON_URL="https://codeload.github.com/nst/JSONTestSuite/zip/$JSON_REF"
 EN_URL="https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/download/validation-1.3.17"
 XR_URL="https://github.com/itplr-kosit/xrechnung-schematron/releases/download/v2.6.0/xrechnung-3.0.2-schematron-2.6.0.zip"
 RULES="$ROOT/testdata/rules"
@@ -34,11 +38,24 @@ rm -rf "$DEST/kosit" "$DEST/corpus"
 # (python before python3: on Windows python3 may be the Store stub)
 PY=$(command -v python || command -v python3)
 (cd "$TMP" && "$PY" -I -m zipfile -e kosit.zip "$DEST/kosit")
-(cd "$TMP" && "$PY" -I -m zipfile -e corpus.zip "$DEST/corpus")
+# Extracts the entries of zip $1 below folder $2 into folder $3 (renamed while
+# extracting: renaming a folder afterwards fails while Dropbox syncs it)
+unzip_dir() {
+  "$PY" -I -c '
+import sys, zipfile
+zf, src, dst = sys.argv[1:4]
+with zipfile.ZipFile(zf) as z:
+    for i in z.infolist():
+        if i.filename.startswith(src) and i.filename != src:
+            i.filename = i.filename[len(src):]
+            z.extract(i, dst)
+' "$1" "$2" "$3"
+}
+# the references name the folder corpus-master (as in the branch download)
+unzip_dir "$TMP/corpus.zip" "corpus-$CORPUS_REF/" "$DEST/corpus/corpus-master"
 # JSONTestSuite: only the test files (the repository has parsers with XML files)
 rm -rf "$DEST/jsontestsuite"
-(cd "$TMP" && "$PY" -I -m zipfile -e json.zip json)
-mv "$TMP/json/JSONTestSuite-master/test_parsing" "$DEST/jsontestsuite"
+unzip_dir "$TMP/json.zip" "JSONTestSuite-$JSON_REF/test_parsing/" "$DEST/jsontestsuite"
 
 "$CURL" -fsSL -o "$TMP/en-cii.zip" "$EN_URL/en16931-cii-1.3.17.zip"
 "$CURL" -fsSL -o "$TMP/en-ubl.zip" "$EN_URL/en16931-ubl-1.3.17.zip"

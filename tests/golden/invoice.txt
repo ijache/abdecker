@@ -13762,6 +13762,177 @@
     {"severity": "warning", "code": "ZF-NOT-EINVOICE", "origin": "file", "text": "Profile MINIMUM does not count as an e-invoice under §14 UStG (accounting aid only)"}
   ]
 }
+== corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml
+{
+  "file": "corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml",
+  "result": "ok",
+  "syntax": "cii",
+  "profile": "extended",
+  "xrechnungVersion": "",
+  "invoice": {
+    "typeCode": "380",
+    "number": "RE-2026-0001",
+    "issueDate": "2026-11-07",
+    "dueDate": "2026-11-07",
+    "currency": "EUR",
+    "buyerReference": "Text BT-10",
+    "orderReference": "ID-BT-13",
+    "period": {
+      "start": "2026-11-07",
+      "end": "2026-11-07"
+    },
+    "deliveryDate": "2026-11-07",
+    "precedingInvoice": {
+      "number": "ID-BT-25",
+      "issueDate": "2026-11-07"
+    },
+    "note": "Text BT-22",
+    "paymentTerms": "Text BT-20",
+    "seller": {
+      "name": "Name BT-27",
+      "street": "Text BT-35",
+      "line2": "Text BT-36",
+      "line3": "Text BT-162",
+      "postcode": "10115",
+      "city": "Berlin",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "taxNumber": "201/113/40209",
+      "id": "ID-BT-29",
+      "legalInfo": "Text BT-33",
+      "contact": {
+        "name": "Text BT-41",
+        "phone": "+49 30 123456",
+        "email": "info@example.com"
+      },
+      "electronicAddress": {
+        "scheme": "EM",
+        "id": "info@example.com"
+      },
+      "iban": "DE02120300000000202051",
+      "bic": "BYLADEM1001",
+      "accountName": "Text BT-85"
+    },
+    "buyer": {
+      "name": "Name BT-44",
+      "street": "Text BT-50",
+      "line2": "Text BT-51",
+      "line3": "Text BT-163",
+      "postcode": "10115",
+      "city": "Berlin",
+      "country": "DE",
+      "vatId": "DE123456789",
+      "id": "ID-BT-46",
+      "electronicAddress": {
+        "scheme": "EM",
+        "id": "info@example.com"
+      }
+    },
+    "paymentMeans": "58",
+    "lines": [
+      {
+        "name": "Name BT-153",
+        "description": "Text BT-154",
+        "itemNumber": "ID-BT-155",
+        "quantity": 10,
+        "unit": "H87",
+        "price": 9.00,
+        "baseQuantity": 1,
+        "net": 90.00,
+        "vat": 19.00,
+        "vatCategory": "S"
+      },
+      {
+        "name": "Name BT-153",
+        "description": "Text BT-154",
+        "itemNumber": "ID-BT-155",
+        "quantity": 10,
+        "unit": "H87",
+        "price": 9.00,
+        "baseQuantity": 1,
+        "net": 90.00,
+        "vat": 0.00,
+        "vatCategory": "E"
+      },
+      {
+        "name": "Name BT-153",
+        "description": "Text BT-154",
+        "itemNumber": "ID-BT-155",
+        "quantity": 10,
+        "unit": "H87",
+        "price": 9.00,
+        "baseQuantity": 1,
+        "net": 90.00,
+        "vat": 19.00,
+        "vatCategory": "S"
+      }
+    ],
+    "allowancesCharges": [
+      {
+        "charge": false,
+        "amount": 10.00,
+        "reason": "Text BT-97",
+        "vat": 0.00,
+        "vatCategory": "E"
+      },
+      {
+        "charge": true,
+        "amount": 10.00,
+        "reason": "Text BT-104",
+        "vat": 19.00,
+        "vatCategory": "S"
+      },
+      {
+        "charge": true,
+        "amount": 10.00,
+        "reason": "Text BT-104",
+        "vat": 0.00,
+        "vatCategory": "E"
+      },
+      {
+        "charge": true,
+        "amount": 5.00,
+        "reason": "Text BT-X-271",
+        "vat": 0.00,
+        "vatCategory": "E"
+      }
+    ],
+    "vat": [
+      {
+        "category": "S",
+        "rate": 19.00,
+        "net": 100.00,
+        "vat": 19.00
+      },
+      {
+        "category": "E",
+        "rate": 0.00,
+        "net": 95.00,
+        "vat": 0.00,
+        "exemptionReason": "Steuerfreie Leistung"
+      }
+    ],
+    "totals": {
+      "net": 195.00,
+      "vat": 19.00,
+      "gross": 214.00,
+      "prepaid": 19.00,
+      "rounding": 0.00,
+      "due": 200.00
+    },
+    "attachments": [
+      {
+        "id": "ID-BT-122",
+        "name": "anhang.pdf",
+        "description": "Name BT-123",
+        "mimeType": "application/pdf",
+        "uri": "info@example.com",
+        "size": 81
+      }
+    ]
+  },
+  "messages": []
+}
 == corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml
 {
   "file": "corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml",

@@ -245,7 +245,7 @@ var
   msgs: TAbMessages;
   r: TAbResult;
 begin
-  r := TAbdecker.InfoFromBytes(Req.Body, info, msgs);
+  r := TAbdecker.Info(Req.Body, info, msgs);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
   Resp.Body := Utf8(TAbdecker.InfoToJson('', r, info, msgs));
@@ -265,7 +265,7 @@ begin
     exit;
   end;
 
-  r := TAbdecker.CheckBytes(Req.Body, inv, rep);
+  r := TAbdecker.Check(Req.Body, inv, rep);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
   Resp.Body := Utf8(TAbdecker.CheckToJson('', r, inv, rep, verbose = '1'));
@@ -278,7 +278,7 @@ var
   msgs: TAbMessages;
   r: TAbResult;
 begin
-  r := TAbdecker.ExtractXMLFromBytes(Req.Body, xml, xmlName, msgs);
+  r := TAbdecker.ExtractXML(Req.Body, xml, xmlName, msgs);
   FileResult(r, msgs, xml, ContentXml, Resp);
 
   if r = abOK then begin
@@ -314,7 +314,7 @@ begin
     exit;
   end;
 
-  r := TAbdecker.LoadFromBytes(Req.Body, inv, msgs);
+  r := TAbdecker.Load(Req.Body, inv, msgs);
   if r <> abOK then begin
     LibError(r, msgs, Resp);
     exit;
@@ -330,7 +330,7 @@ var
   msgs: TAbMessages;
   r: TAbResult;
 begin
-  r := TAbdecker.LoadFromBytes(Req.Body, inv, msgs);
+  r := TAbdecker.Load(Req.Body, inv, msgs);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
   Resp.Body := Utf8(TAbdecker.InvoiceToJson('', r, inv, msgs));
@@ -343,7 +343,7 @@ var
   msgs: TAbMessages;
   r: TAbResult;
 begin
-  r := TAbdecker.StripBytes(Req.Body, pdf, xmlName, msgs);
+  r := TAbdecker.Strip(Req.Body, pdf, xmlName, msgs);
   FileResult(r, msgs, pdf, ContentPdf, Resp);
 end;
 
@@ -364,7 +364,7 @@ begin
     exit;
   end;
 
-  r := TAbdecker.EmbedBytes(pdfPart.Data, xmlPart.Data, pdf, msgs);
+  r := TAbdecker.Embed(pdfPart.Data, xmlPart.Data, pdf, msgs);
   FileResult(r, msgs, pdf, ContentPdf, Resp);
 end;
 
@@ -404,7 +404,7 @@ begin
     exit;
   end;
 
-  r := TAbdecker.AttachBytes(xmlPart.Data, docs, res, msgs);
+  r := TAbdecker.Attach(xmlPart.Data, docs, res, msgs);
   FileResult(r, msgs, res, ContentXml, Resp);
 end;
 
@@ -422,14 +422,15 @@ begin
     exit;
   end;
 
-  r := TAbdecker.AttachmentsFromBytes(Req.Body, files, msgs);
+  r := TAbdecker.Attachments(Req.Body, files, msgs);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
   Resp.Body := Utf8(TAbdecker.AttachmentsToJson('', r, files, msgs, content = '1'));
 end;
 
 { Body: the invoice in the own JSON format; every query parameter is a
-  placeholder value (today=2026-11-14 overrides the date of the server).
+  placeholder value, except today=2026-11-14: the date of today for all
+  built-in placeholders, instead of the date of the server.
   The XML comes even with check findings, they are in X-Abdecker-Messages. }
 procedure RouteCreate(const Req: THttpRequest; var Resp: THttpResponse);
 var
@@ -440,15 +441,23 @@ var
   rep: TAbCheckReport;
   xml: TBytes;
   r: TAbResult;
-  i: Integer;
+  i, n: Integer;
 begin
   opt := Default(TAbJsonOptions);
   pairs := QueryPairs(Req.Query);
+  n := 0;
   SetLength(opt.Vars, Length(pairs));
 
   for i := 0 to High(pairs) do begin
-    opt.Vars[i] := pairs[i];
+    if Copy(pairs[i], 1, 6) = 'today=' then begin
+      opt.Today := Copy(pairs[i], 7, MaxInt);
+    end else begin
+      opt.Vars[n] := pairs[i];
+      Inc(n);
+    end;
   end;
+
+  SetLength(opt.Vars, n);
 
   r := TAbdecker.InvoiceFromJson(Req.Body, opt, inv, msgs);
 

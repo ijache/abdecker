@@ -31,6 +31,7 @@ type
     // create
     Vars: array of string;  // --var name=value (in the order given)
     VarsFile: string;       // --vars <file.json>
+    Today: string;          // --today YYYY-MM-DD, '' = system date
     // serve
     Host: string;
     Port, MaxSize, Workers, Queue, Timeout: Integer;  // MaxSize in MB, Timeout in s; 0 = default
@@ -172,7 +173,7 @@ begin
   end;
 
   if not ReadInput(o.Positional[0], data) then exit(2);
-  r := TAbdecker.InfoFromBytes(data, info, msgs);
+  r := TAbdecker.Info(data, info, msgs);
 
   if o.Json then begin
     Writeln(TAbdecker.InfoToJson(o.Positional[0], r, info, msgs));
@@ -316,7 +317,7 @@ begin
   end;
 
   if not ReadInput(o.Positional[0], data) then exit(2);
-  r := TAbdecker.CheckBytes(data, inv, rep);
+  r := TAbdecker.Check(data, inv, rep);
 
   if o.Json then begin
     Writeln(TAbdecker.CheckToJson(o.Positional[0], r, inv, rep, o.Verbose));
@@ -377,7 +378,7 @@ begin
     exit(2);
   end;
 
-  r := TAbdecker.EmbedBytes(pdf, xml, res, msgs);
+  r := TAbdecker.Embed(pdf, xml, res, msgs);
   PrintMessages(ErrOutput, msgs);
 
   if r <> abOK then begin
@@ -408,7 +409,7 @@ begin
   end;
 
   if not ReadInput(o.Positional[0], data) then exit(2);
-  r := TAbdecker.LoadFromBytes(data, inv, msgs);
+  r := TAbdecker.Load(data, inv, msgs);
   PrintMessages(ErrOutput, msgs);
 
   if r <> abOK then begin
@@ -476,7 +477,7 @@ begin
     exit(2);
   end;
 
-  r := TAbdecker.LoadFromBytes(data, inv, msgs);
+  r := TAbdecker.Load(data, inv, msgs);
   if not WriteOutput(target, Utf8Bytes(TAbdecker.InvoiceToJson(o.Positional[0], r, inv, msgs) + #10)) then exit(2);
 
   if target <> '-' then begin
@@ -498,7 +499,7 @@ begin
   end;
 
   if not ReadInput(o.Positional[0], data) then exit(2);
-  r := TAbdecker.ExtractXMLFromBytes(data, xml, xmlName, msgs);
+  r := TAbdecker.ExtractXML(data, xml, xmlName, msgs);
   PrintMessages(ErrOutput, msgs);
 
   if r <> abOK then begin
@@ -545,7 +546,7 @@ begin
     exit(2);
   end;
 
-  r := TAbdecker.StripBytes(pdf, res, xmlName, msgs);
+  r := TAbdecker.Strip(pdf, res, xmlName, msgs);
   PrintMessages(ErrOutput, msgs);
 
   if r <> abOK then begin
@@ -588,7 +589,7 @@ begin
 
   for i := 1 to High(o.Positional) do begin
     docs[i - 1] := Default(TEInvoiceDocument);
-    docs[i - 1].FileName := o.Positional[i];  // AttachBytes drops the path
+    docs[i - 1].FileName := o.Positional[i];  // Attach drops the path
     if not ReadInput(o.Positional[i], docs[i - 1].Content) then exit(2);
   end;
   // standard output unless -o names a file
@@ -600,7 +601,7 @@ begin
     exit(2);
   end;
 
-  r := TAbdecker.AttachBytes(xml, docs, res, msgs);
+  r := TAbdecker.Attach(xml, docs, res, msgs);
   PrintMessages(ErrOutput, msgs);
 
   if r <> abOK then begin
@@ -811,7 +812,7 @@ begin
   end;
 
   if not ReadInput(o.Positional[0], data) then exit(2);
-  r := TAbdecker.AttachmentsFromBytes(data, files, msgs);
+  r := TAbdecker.Attachments(data, files, msgs);
   if o.Index > 0 then exit(SaveAttachment(o, r, files, msgs));
 
   if o.Output = '' then begin
@@ -871,6 +872,17 @@ begin
   result := 0;
 end;
 
+{ YYYY-MM-DD, a real date }
+function IsIsoDate(const s: string): Boolean;
+var
+  y, m, d: Integer;
+  dt: TDateTime;
+begin
+  result := (Length(s) = 10) and (s[5] = '-') and (s[8] = '-') and
+    TryStrToInt(Copy(s, 1, 4), y) and TryStrToInt(Copy(s, 6, 2), m) and TryStrToInt(Copy(s, 9, 2), d) and
+    (y > 0) and (m > 0) and (d > 0) and TryEncodeDate(y, m, d, dt);
+end;
+
 function RunCreate(const o: TCliOptions): Integer;
 var
   json, data, xml: TBytes;
@@ -892,8 +904,14 @@ begin
     exit(2);
   end;
 
+  if (o.Today <> '') and not IsIsoDate(o.Today) then begin
+    Writeln(ErrOutput, 'Error: --today needs a date YYYY-MM-DD, not "', o.Today, '"');
+    exit(2);
+  end;
+
   if not ReadInput(o.Positional[0], json) then exit(2);
   opt := Default(TAbJsonOptions);
+  opt.Today := o.Today;
   // --var first: the first value of a name counts
   SetLength(opt.Vars, Length(o.Vars));
 

@@ -647,10 +647,12 @@ begin
     // shortened by UTF-16 units under both compilers (FPC: string holds UTF-8)
     u := UnicodeString(v);
     if Length(u) > 80 then v := string(Copy(u, 1, 77)) + '...';
-    SetLength(result, n + 1);
+    if n >= Length(result) then SetLength(result, n * 2 + 16);
     result[n] := path + ' = ' + v;
     Inc(n);
   end;
+
+  SetLength(result, n);
 end;
 
 procedure AddID(var IDs: TEInvoiceIDs; const ID: TEInvoiceID);

@@ -24,6 +24,12 @@ Testkorpora, auf Windows und Linux, mit Delphi und FPC.
 - **Anhänge:** an die XML-Rechnung hängen und herausholen (aus XML und PDF)
 - **Weiterverarbeiten:** Rechnung als schlichtes JSON
 
+Kaputte oder böswillige Dateien stoppen feste Grenzen früh, rund das Vierfache dessen,
+was in echten Rechnungen vorkommt: XML höchstens 32 Ebenen tief, eigenes JSON 16, im PDF
+begrenzte Verschachtelung, Verweisketten und Namensbäume, entpackte Streams höchstens
+128 MB, alle zusammen 128 MB plus das Achtfache der Dateigröße (alle Werte in
+`source/abdecker.util.pas`). Das CLI liest Eingaben bis 256 MB (`--max-size <MB>`),
+`serve` Anfragen bis 50 MB.
 
 
 ## Aufbau

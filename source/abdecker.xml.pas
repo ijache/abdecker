@@ -10,6 +10,7 @@ unit abdecker.xml;
   {$MODE DELPHI}
   {$H+}
 {$ENDIF}
+{$R+}  // range checks: a wrong index raises instead of reading foreign memory
 
 interface
 
@@ -64,7 +65,8 @@ uses
 
   Minimal, non-validating, namespace aware. Builds a flat element array
   (no objects, no pointers): parent/child/sibling links are indices.
-  No DTD processing, no external entities.
+  No DTD processing, no external entities. Limits: MaxXmlDepth,
+  MaxXmlAttrs (abdecker.util).
   =========================================================================== }
 
 
@@ -407,6 +409,10 @@ var
       Fail('More than one root element');
     end;
 
+    if depth >= MaxXmlDepth then begin
+      Fail(Format('Elements nested deeper than %d levels', [MaxXmlDepth]));
+    end;
+
     start := p;
     Inc(p);
     q := ReadName;
@@ -429,6 +435,10 @@ var
         Inc(p, 2);
         selfClose := true;
         break;
+      end;
+
+      if aCount >= MaxXmlAttrs then begin
+        Fail(Format('More than %d attributes in one element', [MaxXmlAttrs]));
       end;
 
       if aCount >= Length(aq) then begin

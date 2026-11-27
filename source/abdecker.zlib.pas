@@ -14,6 +14,7 @@ unit abdecker.zlib;
   {$MODE DELPHI}
   {$H+}
 {$ENDIF}
+{$R+}  // range checks: a wrong index raises instead of reading foreign memory
 
 interface
 
@@ -27,8 +28,10 @@ uses
 { zlib format; raises EAbParse on failure }
 function DeflateBytes(const Src: TBytes): TBytes;
 { zlib, gzip or raw deflate; lenient: truncated or slightly damaged streams
-  still yield what could be read. False if nothing could be read. }
-function InflateBytes(const Src: TBytes; out Dst: TBytes): Boolean;
+  still yield what could be read. False if nothing could be read, or if the
+  result would be larger than MaxOut bytes (then Exceeded is True). }
+function InflateBytes(const Src: TBytes; MaxOut: Integer; out Dst: TBytes;
+  out Exceeded: Boolean): Boolean;
 
 implementation
 
@@ -71,7 +74,8 @@ begin
   end;
 end;
 
-function InflateBytes(const Src: TBytes; out Dst: TBytes): Boolean;
+function InflateBytes(const Src: TBytes; MaxOut: Integer; out Dst: TBytes;
+  out Exceeded: Boolean): Boolean;
 const
 {$IFDEF FPC}
   WindowBits: array[0..1] of Integer = (15, -15);
@@ -81,9 +85,16 @@ const
 var
   z: z_stream;
   res, attempt, outLen: Integer;
+  size: Int64;
 begin
   Dst := nil;
+  Exceeded := false;
   if Length(Src) = 0 then exit(true);
+  result := false;
+  if MaxOut < 1 then begin
+    Exceeded := true;
+    exit;
+  end;
 
   for attempt := 0 to 1 do begin
     FillChar(z, SizeOf(z), 0);
@@ -93,15 +104,25 @@ begin
 {$ENDIF}
     if inflateInit2(z, WindowBits[attempt]) <> Z_OK then continue;
     outLen := 0;
+    res := Z_OK;
 
     try
-      SetLength(Dst, Length(Src) * 4 + 1024);
+      size := Int64(Length(Src)) * 4 + 1024;
+      if size > MaxOut then size := MaxOut;
+      SetLength(Dst, size);
       z.next_in := @Src[0];
       z.avail_in := Length(Src);
 
       repeat
         if outLen >= Length(Dst) then begin
-          SetLength(Dst, Length(Dst) * 2);
+          if Length(Dst) >= MaxOut then begin
+            Exceeded := true;
+            break;
+          end;
+
+          size := Int64(Length(Dst)) * 2;
+          if size > MaxOut then size := MaxOut;
+          SetLength(Dst, size);
         end;
 
         z.next_out := @Dst[outLen];
@@ -113,14 +134,16 @@ begin
       inflateEnd(z);
     end;
 
+    if Exceeded then break;
+
     // be lenient: truncated or slightly damaged streams still yield data
     if (res = Z_STREAM_END) or (outLen > 0) then begin
       SetLength(Dst, outLen);
       exit(true);
     end;
   end;
+
   Dst := nil;
-  result := false;
 end;
 
 end.

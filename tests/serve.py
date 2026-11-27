@@ -162,6 +162,7 @@ def routes(srv):
         ('POST /create', 'POST', '/create', read_file(TPL + '/xrechnung.json'), 'application/json'),
         ('POST /create?today=...&nr=...', 'POST',
          '/create?today=2026-11-14&nr=2026-1000&po=PO%201&hours=7.5', read_file(CR + '/placeholders.json'), None),
+        ('POST /create?today=not a date', 'POST', '/create?today=14.11.2026', read_file(TPL + '/minimal.json'), None),
         ('POST /create format errors', 'POST', '/create', read_file(CR + '/format-errors.json'), None),
         ('POST /create check errors', 'POST', '/create', read_file(CR + '/check-errors.json'), None),
         ('POST /create attachment file', 'POST', '/create', read_file(CR + '/with-file.json'), None),

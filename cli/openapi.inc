@@ -180,7 +180,7 @@ const
     '        "description": "The body is an invoice in the own JSON format (see the templates of abdecker). abdecker replaces the placeholders, fills in defaults and calculated values (line amounts, VAT br' + 'eakdown, totals), writes CII and checks it. The XML comes even with check findings; they are in X-Abdecker-Messages. Errors of the format itself (unknown fields, wrong types, unknown placeholders ...)' + ' give 422 with line and column. Attachments only as \"name\" and \"content\" (base64), not as \"file\".",' + #10 +
     '        "operationId": "create",' + #10 +
     '        "parameters": [' + #10 +
-    '          {"name": "vars", "in": "query", "style": "form", "explode": true, "description": "Every query parameter is the value of a placeholder {{name}}, e.g. ?nr=2026-0815&today=2026-11-14 (today ove' + 'rrides the date of the server)", "schema": {"type": "object", "additionalProperties": {"type": "string"}}}' + #10 +
+    '          {"name": "vars", "in": "query", "style": "form", "explode": true, "description": "Every query parameter is the value of a placeholder {{name}}, e.g. ?nr=2026-0815, except today=2026-11-14: t' + 'he date of {{today}} and of all dates derived from it, instead of the date of the server", "schema": {"type": "object", "additionalProperties": {"type": "string"}}}' + #10 +
     '        ],' + #10 +
     '        "requestBody": {' + #10 +
     '          "required": true,' + #10 +

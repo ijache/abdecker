@@ -21,6 +21,30 @@ uses
 {$ENDIF}
   abdecker;
 
+const
+  { Limits against broken or malicious input, all in one place. Rule of
+    thumb: about four times the largest value seen in real invoices
+    (test corpus: 151 PDFs, 208 XMLs), rounded up. Structures stay small in
+    an invoice; what goes beyond these values is broken, and without them a
+    few hundred bytes could hang the reader or exhaust the memory. }
+  MaxXmlDepth = 32;              // element nesting; seen: 9, XMP 10
+  MaxXmlAttrs = 256;             // attributes (namespace declarations included) of one element
+  MaxJsonDepth = 16;             // own format: 4
+  MaxPdfValueDepth = 32;         // arrays and dictionaries inside each other
+  MaxPdfRefChain = 8;            // references to references
+  MaxPdfLoadNesting = 16;        // objects needed to load an object (e.g. /Length 5 0 R)
+  MaxPdfXRefSections = 64;       // cross-reference sections (incremental updates)
+  MaxPdfNameTreeDepth = 8;       // name tree of the embedded files; seen: 1
+  MaxPdfNameTreeNodes = 1024;
+  MaxPdfEmbeddedFiles = 256;     // seen: 3
+  MaxPdfStreamSize = 128 * 1024 * 1024;  // one decoded stream (the largest is the invoice XML)
+  { All decoded streams of one PDF together: MaxPdfStreamSize plus this
+    factor times the file size (seen: 7.2 with every stream decoded) }
+  PdfDecodeFactor = 8;
+  { Highest object number: 1024 plus file size / PdfObjDivisor (seen: one
+    object per 85 bytes) }
+  PdfObjDivisor = 8;
+
 type
   EAbParse = class(Exception);   // internal parse error, never leaves the public API
 
@@ -309,6 +333,8 @@ begin
     fs := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
 
     try
+      // the readers address the bytes with Integer offsets
+      if fs.Size > MaxInt then raise EAbParse.Create('larger than 2 GB');
       SetLength(Data, fs.Size);
 
       if Length(Data) > 0 then begin

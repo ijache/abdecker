@@ -55,7 +55,8 @@ type
   end;
 
 { Parses UTF-8 JSON (a leading BOM is skipped). Strict: no comments, no
-  trailing commas, valid UTF-8, no lone surrogates; nesting depth at most 512. }
+  trailing commas, valid UTF-8, no lone surrogates; nested at most
+  MaxJsonDepth (16) levels deep (abdecker.util). }
 function JsonParse(const Data: TBytes; out Doc: TJDoc): Boolean;
 
 function JsonStr(const s: string): string;
@@ -311,9 +312,6 @@ end;
   converted once (Utf8Str). Errors raise EAbParse internally; JsonParse
   catches them and reports message, line and column.
   =========================================================================== }
-
-const
-  JsonMaxDepth = 512;
 
 type
   TJParser = record
@@ -629,7 +627,7 @@ var
 begin
   SkipWS;
   if p >= l then Fail('value expected');
-  if Depth >= JsonMaxDepth then Fail(Format('nested deeper than %d levels', [JsonMaxDepth]));
+  if Depth >= MaxJsonDepth then Fail(Format('nested deeper than %d levels', [MaxJsonDepth]));
   n := NewNode(Parent, Name, NameLine, NameCol);
 
   case Chr(b[p]) of

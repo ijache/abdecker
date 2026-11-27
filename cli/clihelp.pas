@@ -175,7 +175,8 @@ end;
 procedure StdinNote;
 begin
   Writeln;
-  Writeln('"-" as input reads from standard input.');
+  Writeln('"-" as input reads from standard input. Input larger than 256 MB is');
+  Writeln('refused; --max-size <MB> sets another limit.');
 end;
 
 { ---- the pages ---- }
@@ -305,21 +306,26 @@ begin
   Opt('--var name=value', 'value for the placeholder {{name}}; repeatable');
   Opt('--vars <file.json>', 'placeholder values from a JSON object (strings and');
   More('numbers at the top level)');
+  Opt('--today <YYYY-MM-DD>', 'the date of today for the placeholders and the');
+  More('default issue date; default: the system date');
   OptFailOn;
   Heading('Placeholders');
-  Writeln('String values in the JSON may contain {{name}}. Built in, from today''s date:');
+  Writeln('String values in the JSON may contain {{name}}. Built in, from today''s date');
+  Writeln('(the system date, or --today):');
   Writeln('  {{today}}               today (YYYY-MM-DD)');
   Writeln('  {{today+N}}             today plus N days, e.g. {{today+14}}');
   Writeln('  {{prevMonthStart}}      first day of the previous month');
   Writeln('  {{prevMonthEnd}}        last day of the previous month');
-  Writeln('Own values come from --var and --vars; --var takes precedence over --vars,');
-  Writeln('both over the built-ins. A placeholder without a value is an error.');
+  Writeln('Own values come from --var and --vars; --var takes precedence over --vars.');
+  Writeln('The names of the built-ins cannot be own values. A placeholder without a');
+  Writeln('value is an error.');
   ExitCodes(['invoice created, the check found no errors'],
     ['invalid invoice data (nothing written), or the check found errors',
      '(with --fail-on warning: also warnings; the XML is written then)']);
   Heading('Examples');
   Writeln('  abdecker create templates/minimal.json -o invoice.xml');
   Writeln('  abdecker create invoice.json --vars values.json --var nr=2026-0815 -o out.xml');
+  Writeln('  abdecker create invoice.json --today 2026-11-14 -o out.xml');
 end;
 
 procedure HelpEmbed;

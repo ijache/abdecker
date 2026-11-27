@@ -23,7 +23,13 @@ uses
 { Switch the console to UTF-8 (Windows). }
 procedure SetupConsole;
 
-{ Read a whole file, '-' = stdin. Prints an error and returns False on failure. }
+var
+  { largest input ReadInput accepts (--max-size); a guard against files that
+    are no invoice, before they are read into memory }
+  MaxInputSize: Int64 = 256 * 1024 * 1024;
+
+{ Read a whole file, '-' = stdin. Prints an error and returns False on
+  failure, also if the input is larger than MaxInputSize. }
 function ReadInput(const Name: string; out Data: TBytes): Boolean;
 
 { A string as UTF-8 bytes (Delphi: string is UTF-16; FPC: it holds UTF-8) }
@@ -107,6 +113,15 @@ begin
 {$ENDIF}
 end;
 
+procedure TooLarge(const Name: string);
+var
+  what: string;
+begin
+  if Name = '-' then what := 'the standard input' else what := '"' + Name + '"';
+  Writeln(ErrOutput, 'Error: ', what, ' is larger than ', MaxInputSize div (1024 * 1024),
+    ' MB (--max-size <MB> sets another limit)');
+end;
+
 function ReadInput(const Name: string; out Data: TBytes): Boolean;
 var
   s: TStream;
@@ -132,6 +147,11 @@ begin
           if n > 0 then begin
             mem.WriteBuffer(buf[0], n);
           end;
+
+          if mem.Size > MaxInputSize then begin
+            TooLarge(Name);
+            exit;
+          end;
         until n <= 0;
 
         Data := Copy(mem.Bytes, 0, mem.Size);
@@ -143,6 +163,11 @@ begin
       s := TFileStream.Create(Name, fmOpenRead or fmShareDenyWrite);
 
       try
+        if s.Size > MaxInputSize then begin
+          TooLarge(Name);
+          exit;
+        end;
+
         SetLength(Data, s.Size);
 
         if Length(Data) > 0 then begin

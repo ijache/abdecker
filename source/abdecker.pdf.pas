@@ -13,6 +13,7 @@ unit abdecker.pdf;
   {$MODE DELPHI}
   {$H+}
 {$ENDIF}
+{$R+}  // range checks: a wrong index raises instead of reading foreign memory
 
 interface
 
@@ -79,6 +80,9 @@ type
     XRefIsStream: Boolean;  // the newest section is a cross-reference stream
     Rebuilt: Boolean;
     LoadFailures: Integer;  // objects listed in the xref that could not be read
+    MaxObj: Int64;          // highest object number accepted (limit, from the file size)
+    LoadNesting: Integer;   // objects being loaded inside each other (GetObject)
+    Decoded, MaxDecoded: Int64;  // bytes decoded by StreamData so far, and the limit
     function NewVal(k: TPKind): Integer;
     function ReadName(const Buf: TBytes; BufLen: Integer; var p: Integer): string;
     function ParseValue(const Buf: TBytes; BufLen: Integer; var p: Integer;
@@ -128,6 +132,7 @@ function UnPredict(const Src: TBytes; Predictor, Colors, Bpc, Columns: Integer;
   out Dst: TBytes): Boolean;
 var
   bpp, rowLen, rows, r, i, srcPos, dstPos, x, a, up, upLeft, pa, pb, pc, pp, v: Integer;
+  bits: Int64;
   ft: Byte;
   prev: TBytes;
 begin
@@ -146,8 +151,13 @@ begin
   if Colors < 1 then Colors := 1;
   if Bpc < 1 then Bpc := 8;
   if Columns < 1 then Columns := 1;
+  if (Colors > 32) or (Bpc > 16) then exit;
+  // a row longer than the whole data cannot be right (and would allocate
+  // whatever /Columns asks for)
+  bits := Int64(Colors) * Bpc * Columns;
+  if (bits + 7) div 8 > Length(Src) then exit;
   bpp := (Colors * Bpc + 7) div 8;
-  rowLen := (Colors * Bpc * Columns + 7) div 8;
+  rowLen := Integer((bits + 7) div 8);
   if rowLen <= 0 then exit;
   rows := Length(Src) div (rowLen + 1);
   SetLength(Dst, rows * rowLen);
@@ -464,8 +474,8 @@ var
   isReal: Boolean;
   kw: string;
 begin
-  if Depth > 64 then begin
-    raise EAbParse.Create('PDF: nesting too deep');
+  if Depth > MaxPdfValueDepth then begin
+    raise EAbParse.CreateFmt('PDF: nested deeper than %d levels', [MaxPdfValueDepth]);
   end;
 
   PdfSkipWS(Buf, BufLen, p);
@@ -756,7 +766,7 @@ procedure TPdf.SetEntry(Num: Int64; Kind: Byte; Ofs, Idx: Int64; Overwrite: Bool
 var
   newLen: Integer;
 begin
-  if (Num < 0) or (Num > 10000000) or (Ofs < 0) or (Ofs > MaxInt) then exit;
+  if (Num < 0) or (Num > MaxObj) or (Ofs < 0) or (Ofs > MaxInt) or (Idx < 0) or (Idx > MaxInt) then exit;
 
   if Num >= Length(Entries) then begin
     newLen := Length(Entries) * 2;
@@ -826,8 +836,9 @@ begin
     if (v < 0) or (Vals[v].Kind <> pkArray) or (Length(Vals[v].Items) < 3) then exit;
 
     for k := 0 to 2 do begin
-      w[k] := IntOf(Vals[v].Items[k], -1);
-      if (w[k] < 0) or (w[k] > 8) then exit;
+      o := IntOf(Vals[v].Items[k], -1);
+      if (o < 0) or (o > 8) then exit;
+      w[k] := Integer(o);
     end;
 
     rowLen := w[0] + w[1] + w[2];
@@ -888,7 +899,7 @@ begin
       end;
     end;
 
-    if Length(seen) > 1000 then exit(true);
+    if Length(seen) >= MaxPdfXRefSections then exit(true);
     SetLength(seen, Length(seen) + 1);
     seen[High(seen)] := ofs;
     if not LoadXRefSection(ofs, prev, xs) then exit(false);
@@ -1013,6 +1024,9 @@ begin
     if not PdfReadInt(data, Integer(first), p, num) then break;
     PdfSkipWS(data, Integer(first), p);
     if not PdfReadInt(data, Integer(first), p, ofs) then break;
+    // an object outside the data is marked -1: it cannot be read
+    if (num < 0) or (num > MaxObj) then num := -1;
+    if (ofs < 0) or (first + ofs >= Length(data)) then ofs := -1;
     ObjStms[k].Nums[i] := Integer(num);
     ObjStms[k].Offs[i] := Integer(ofs);
 
@@ -1044,7 +1058,7 @@ begin
     end;
   end;
 
-  if i < 0 then exit;
+  if (i < 0) or (ObjStms[k].Offs[i] < 0) then exit;
   p := ObjStms[k].First + ObjStms[k].Offs[i];
   result := ParseValue(ObjStms[k].Data, Length(ObjStms[k].Data), p, 0);
 end;
@@ -1063,17 +1077,27 @@ begin
     exit(Entries[Num].State - 1);
   end;
 
+  // an object can need others to be loaded first (/Length 5 0 R, its object
+  // stream), and those again: a chain of them would overflow the stack
+  if LoadNesting >= MaxPdfLoadNesting then exit;
   Entries[Num].State := -1;
   v := -1;
+  Inc(LoadNesting);
 
   try
-    case Entries[Num].Kind of
-      1: v := ParseObjectAt(Entries[Num].Ofs, Integer(Num));
-      2: v := FromObjStm(Entries[Num].Ofs, Integer(Num), Entries[Num].Idx);
+    try
+      case Entries[Num].Kind of
+        1: v := ParseObjectAt(Entries[Num].Ofs, Integer(Num));
+        2: v := FromObjStm(Entries[Num].Ofs, Integer(Num), Entries[Num].Idx);
+      end;
+    except
+      on EAbParse do
+        v := -1;
+      on ERangeError do  // broken data that slipped through the checks
+        v := -1;
     end;
-  except
-    on EAbParse do
-      v := -1;
+  finally
+    Dec(LoadNesting);
   end;
 
   if v >= 0 then begin
@@ -1091,7 +1115,7 @@ var
   n: Integer;
 begin
   n := 0;
-  while (v >= 0) and (Vals[v].Kind = pkRef) and (n < 32) do begin
+  while (v >= 0) and (Vals[v].Kind = pkRef) and (n < MaxPdfRefChain) do begin
     v := GetObject(Vals[v].Int);
     Inc(n);
   end;
@@ -1212,8 +1236,8 @@ const
 var
   i: Integer;
 begin
-  if Depth > 64 then begin
-    raise EAbParse.Create('PDF: nesting too deep');
+  if Depth > MaxPdfValueDepth then begin
+    raise EAbParse.CreateFmt('PDF: nested deeper than %d levels', [MaxPdfValueDepth]);
   end;
 
   if v < 0 then exit('null');
@@ -1307,8 +1331,9 @@ end;
 
 function TPdf.StreamData(s: Integer; out Data: TBytes; out Err: string): Boolean;
 var
-  predictFailed: Boolean;
+  predictFailed, exceeded: Boolean;
   f, parms, i, pIdx: Integer;
+  room: Int64;
   filters: array of string;
   parmList: array of Integer;
   tmp: TBytes;
@@ -1355,11 +1380,21 @@ begin
     pIdx := parmList[i];
 
     if (name = 'FlateDecode') or (name = 'Fl') then begin
-      if not InflateBytes(Data, tmp) then begin
-        Err := 'broken Flate data';
+      room := MaxDecoded - Decoded;
+      if room > MaxPdfStreamSize then room := MaxPdfStreamSize;
+      if room < 0 then room := 0;
+
+      if not InflateBytes(Data, Integer(room), tmp, exceeded) then begin
+        if exceeded then begin
+          Err := Format('larger than %d MB decoded (limit)', [room div (1024 * 1024)]);
+        end else begin
+          Err := 'broken Flate data';
+        end;
+
         exit;
       end;
 
+      Inc(Decoded, Length(tmp));
       Data := tmp;
 
       if DInt(pIdx, 'Predictor', 1) > 1 then begin
@@ -1411,6 +1446,10 @@ begin
   Version := '';
   StartXRef := -1;
   XRefIsStream := false;
+  MaxObj := 1024 + l div PdfObjDivisor;
+  LoadNesting := 0;
+  Decoded := 0;
+  MaxDecoded := MaxPdfStreamSize + Int64(PdfDecodeFactor) * l;
 
   h := FindAt(b, IMin(l, 1024), 0, '%PDF-');
   if h < 0 then exit(false);
@@ -1437,6 +1476,8 @@ begin
         ok := LoadXRef(Integer(ofs));
       except
         on EAbParse do
+          ok := false;
+        on ERangeError do
           ok := false;
       end;
     end;
@@ -1474,6 +1515,7 @@ function TPdf.EmbeddedFiles: TPdfFiles;
 var
   files: TPdfFiles;
   count, cat, a, i, v: Integer;
+  visited: TIntArray;   // nodes of the name tree (a node may refer to itself)
 
   procedure AddSpec(Raw: Integer; const TreeName: string; FromAF: Boolean);
   var
@@ -1495,6 +1537,8 @@ var
         exit;
       end;
     end;
+
+    if count >= MaxPdfEmbeddedFiles then exit;
 
     fs := Resolve(Raw);
     if (fs < 0) or (Vals[fs].Kind <> pkDict) then exit;
@@ -1531,7 +1575,14 @@ var
   var
     arr, j: Integer;
   begin
-    if (Node < 0) or (Depth > 32) or (count > 10000) then exit;
+    if (Node < 0) or (Depth > MaxPdfNameTreeDepth) or (Length(visited) >= MaxPdfNameTreeNodes) then exit;
+
+    for j := 0 to High(visited) do begin
+      if visited[j] = Node then exit;
+    end;
+
+    SetLength(visited, Length(visited) + 1);
+    visited[High(visited)] := Node;
     arr := DGet(Node, 'Names');
     if (arr >= 0) and (Vals[arr].Kind = pkArray) then begin
       j := 0;
@@ -1551,6 +1602,7 @@ var
 
 begin
   files := nil;
+  visited := nil;
   count := 0;
   cat := Catalog;
   Walk(DGet(DGet(cat, 'Names'), 'EmbeddedFiles'), 0);
@@ -1565,6 +1617,7 @@ begin
   // such streams may be leftovers that are no longer part of the document)
   if (count = 0) and Rebuilt then begin
     for i := 0 to High(Entries) do begin
+      if count >= MaxPdfEmbeddedFiles then break;
       if Entries[i].Kind <> 0 then begin
         v := GetObject(i);
         if (v >= 0) and (Vals[v].Kind = pkStream) and (DName(v, 'Type') = 'EmbeddedFile') then begin

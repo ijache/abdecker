@@ -414,39 +414,45 @@ type
     BaseDir: string;    // folder for attachments given as "file"; '' = not allowed (e.g. server)
   end;
 
+  { Input comes as a file name or as bytes (TBytes), as two overloads of the
+    same function; the file overload reads the file and calls the other. }
   TAbdecker = class
   public
     { Analyse a PDF or XML file: container, syntax, profile, attachments. }
     class function Info(const FileName: string; out AInfo: TEInvoiceInfo;
-      out Msgs: TAbMessages): TAbResult; static;
-    class function InfoFromBytes(const Data: TBytes; out AInfo: TEInvoiceInfo;
-      out Msgs: TAbMessages): TAbResult; static;
+      out Msgs: TAbMessages): TAbResult; overload; static;
+    class function Info(const Data: TBytes; out AInfo: TEInvoiceInfo;
+      out Msgs: TAbMessages): TAbResult; overload; static;
 
     { Extract the invoice XML embedded in a ZUGFeRD/Factur-X PDF. The bytes
       are returned unchanged, even if the XML itself is broken. }
     class function ExtractXML(const FileName: string; out Xml: TBytes;
-      out XmlName: string; out Msgs: TAbMessages): TAbResult; static;
-    class function ExtractXMLFromBytes(const Data: TBytes; out Xml: TBytes;
-      out XmlName: string; out Msgs: TAbMessages): TAbResult; static;
+      out XmlName: string; out Msgs: TAbMessages): TAbResult; overload; static;
+    class function ExtractXML(const Data: TBytes; out Xml: TBytes;
+      out XmlName: string; out Msgs: TAbMessages): TAbResult; overload; static;
 
     { Read a complete invoice (PDF or XML) into the model. Inv.Info is filled
       as by Info. Malformed numbers are reported, everything else is left to
       the plausibility check. }
     class function Load(const FileName: string; out Inv: TEInvoice;
-      out Msgs: TAbMessages): TAbResult; static;
-    class function LoadFromBytes(const Data: TBytes; out Inv: TEInvoice;
-      out Msgs: TAbMessages): TAbResult; static;
+      out Msgs: TAbMessages): TAbResult; overload; static;
+    class function Load(const Data: TBytes; out Inv: TEInvoice;
+      out Msgs: TAbMessages): TAbResult; overload; static;
 
     { Plausibility check of a loaded invoice: EN 16931 rules, code lists and,
-      for XRechnung 3.0, the national rules. Returns True if no errors were
-      found (warnings are allowed). Only fully implemented rules report;
-      Report.NotChecked lists what could not be checked for this invoice. }
-    class function Check(const Inv: TEInvoice; out Report: TAbCheckReport): Boolean; static;
-    { Load and check in one go; load messages (e.g. PDF/A) are part of the report }
-    class function CheckFile(const FileName: string; out Inv: TEInvoice;
-      out Report: TAbCheckReport): TAbResult; static;
-    class function CheckBytes(const Data: TBytes; out Inv: TEInvoice;
-      out Report: TAbCheckReport): TAbResult; static;
+      for XRechnung 3.0, the national rules. The result says whether the
+      check could run (abOK, else abInternalError); whether the invoice
+      passed is Report.Failed (errors fail, warnings are allowed). Only fully
+      implemented rules report; Report.NotChecked lists what could not be
+      checked for this invoice. }
+    class function Check(const Inv: TEInvoice; out Report: TAbCheckReport): TAbResult; overload; static;
+    { Load and check in one go; load messages (e.g. PDF/A) are part of the
+      report. The result says whether the invoice could be loaded; check
+      errors leave it abOK (see Report.Failed). }
+    class function Check(const FileName: string; out Inv: TEInvoice;
+      out Report: TAbCheckReport): TAbResult; overload; static;
+    class function Check(const Data: TBytes; out Inv: TEInvoice;
+      out Report: TAbCheckReport): TAbResult; overload; static;
 
     { Embed a CII invoice into an existing PDF (ZUGFeRD / Factur-X) by an
       incremental update: embedded file, /AF, XMP with the Factur-X schema.
@@ -458,9 +464,9 @@ type
       (info EMBED-PEPPOL). The result is read back and compared before it
       is returned. }
     class function Embed(const PdfFile, XmlFile, OutFile: string;
-      out Msgs: TAbMessages): TAbResult; static;
-    class function EmbedBytes(const Pdf, Xml: TBytes; out OutPdf: TBytes;
-      out Msgs: TAbMessages): TAbResult; static;
+      out Msgs: TAbMessages): TAbResult; overload; static;
+    class function Embed(const Pdf, Xml: TBytes; out OutPdf: TBytes;
+      out Msgs: TAbMessages): TAbResult; overload; static;
 
     { Remove the invoice XML from a ZUGFeRD/Factur-X PDF, the counterpart of
       Embed: an incremental update takes the file out of the embedded files
@@ -472,9 +478,9 @@ type
       to the file; there the XML stays in the earlier revision of the file.
       XmlName: the name of the removed file. }
     class function Strip(const PdfFile, OutFile: string; out XmlName: string;
-      out Msgs: TAbMessages): TAbResult; static;
-    class function StripBytes(const Pdf: TBytes; out OutPdf: TBytes; out XmlName: string;
-      out Msgs: TAbMessages): TAbResult; static;
+      out Msgs: TAbMessages): TAbResult; overload; static;
+    class function Strip(const Pdf: TBytes; out OutPdf: TBytes; out XmlName: string;
+      out Msgs: TAbMessages): TAbResult; overload; static;
 
     { Add files to an invoice XML (CII or UBL) as supporting documents
       (BG-24, embedded base64). Per document Content and FileName are needed
@@ -485,18 +491,18 @@ type
       attachments. The XML is not rebuilt: the documents are inserted as text,
       everything else stays byte for byte. Attach takes file names. }
     class function Attach(const XmlFile: string; const Files: array of string;
-      const OutFile: string; out Msgs: TAbMessages): TAbResult; static;
-    class function AttachBytes(const Xml: TBytes; const Docs: TEInvoiceDocuments;
-      out OutXml: TBytes; out Msgs: TAbMessages): TAbResult; static;
+      const OutFile: string; out Msgs: TAbMessages): TAbResult; overload; static;
+    class function Attach(const Xml: TBytes; const Docs: TEInvoiceDocuments;
+      out OutXml: TBytes; out Msgs: TAbMessages): TAbResult; overload; static;
 
     { All files that come with an invoice, with content: for a PDF its
       embedded files (the invoice XML marked IsInvoice) and the supporting
       documents (BG-24) of the invoice; for an XML its BG-24 documents.
       A PDF without invoice is fine (abOK, its embedded files). }
     class function Attachments(const FileName: string; out Files: TEInvoiceFiles;
-      out Msgs: TAbMessages): TAbResult; static;
-    class function AttachmentsFromBytes(const Data: TBytes; out Files: TEInvoiceFiles;
-      out Msgs: TAbMessages): TAbResult; static;
+      out Msgs: TAbMessages): TAbResult; overload; static;
+    class function Attachments(const Data: TBytes; out Files: TEInvoiceFiles;
+      out Msgs: TAbMessages): TAbResult; overload; static;
 
     { The invoice model as CII (UN/CEFACT D16B, as used by ZUGFeRD 2,
       Factur-X and XRechnung). The writer puts out every filled field of the
@@ -896,7 +902,7 @@ begin
   result := SafeAnalyze(data, AInfo, xml, doc, Msgs);
 end;
 
-class function TAbdecker.InfoFromBytes(const Data: TBytes; out AInfo: TEInvoiceInfo; out Msgs: TAbMessages): TAbResult;
+class function TAbdecker.Info(const Data: TBytes; out AInfo: TEInvoiceInfo; out Msgs: TAbMessages): TAbResult;
 var
   xml: TBytes;
   doc: TXDoc;
@@ -906,7 +912,7 @@ begin
   result := SafeAnalyze(Data, AInfo, xml, doc, Msgs);
 end;
 
-class function TAbdecker.ExtractXMLFromBytes(const Data: TBytes; out Xml: TBytes; out XmlName: string;
+class function TAbdecker.ExtractXML(const Data: TBytes; out Xml: TBytes; out XmlName: string;
   out Msgs: TAbMessages): TAbResult;
 var
   info: TEInvoiceInfo;
@@ -946,10 +952,10 @@ begin
     exit(abFileError);
   end;
 
-  result := ExtractXMLFromBytes(data, Xml, XmlName, Msgs);
+  result := ExtractXML(data, Xml, XmlName, Msgs);
 end;
 
-class function TAbdecker.LoadFromBytes(const Data: TBytes; out Inv: TEInvoice;
+class function TAbdecker.Load(const Data: TBytes; out Inv: TEInvoice;
   out Msgs: TAbMessages): TAbResult;
 var
   xml: TBytes;
@@ -983,7 +989,7 @@ begin
     exit(abFileError);
   end;
 
-  result := LoadFromBytes(data, Inv, Msgs);
+  result := Load(data, Inv, Msgs);
 end;
 
 procedure CountMessages(var Report: TAbCheckReport);
@@ -1001,37 +1007,39 @@ begin
   end;
 end;
 
-class function TAbdecker.Check(const Inv: TEInvoice; out Report: TAbCheckReport): Boolean;
+class function TAbdecker.Check(const Inv: TEInvoice; out Report: TAbCheckReport): TAbResult;
 begin
   Report := Default(TAbCheckReport);
+  result := abOK;
 
   try
     CheckInvoice(Inv, Report);
   except
-    on e: Exception do
+    on e: Exception do begin
       AddMsg(Report.Messages, abError, 'INTERNAL', 'Internal error: ' + e.Message);
+      result := abInternalError;
+    end;
   end;
 
   CountMessages(Report);
-  result := Report.Errors = 0;
 end;
 
-class function TAbdecker.CheckBytes(const Data: TBytes; out Inv: TEInvoice;
+class function TAbdecker.Check(const Data: TBytes; out Inv: TEInvoice;
   out Report: TAbCheckReport): TAbResult;
 var
   msgs: TAbMessages;
 begin
   Report := Default(TAbCheckReport);
-  result := LoadFromBytes(Data, Inv, msgs);
+  result := Load(Data, Inv, msgs);
   if result = abOK then begin
-    Check(Inv, Report);
+    result := Check(Inv, Report);
   end;
   // load messages first, then the findings
   Report.Messages := Concat(msgs, Report.Messages);
   CountMessages(Report);
 end;
 
-class function TAbdecker.CheckFile(const FileName: string; out Inv: TEInvoice;
+class function TAbdecker.Check(const FileName: string; out Inv: TEInvoice;
   out Report: TAbCheckReport): TAbResult;
 var
   data: TBytes;
@@ -1043,7 +1051,7 @@ begin
     exit(abFileError);
   end;
 
-  result := CheckBytes(data, Inv, Report);
+  result := Check(data, Inv, Report);
 end;
 
 function SameBytes(const a, b: TBytes): Boolean;
@@ -1068,7 +1076,7 @@ var
   s: string;
 begin
   Cii := nil;
-  result := TAbdecker.LoadFromBytes(Ubl, inv, m);
+  result := TAbdecker.Load(Ubl, inv, m);
 
   if result <> abOK then begin
     Msgs := Concat(Msgs, m);
@@ -1126,7 +1134,7 @@ begin
     'the PDF contains the CII');
 end;
 
-class function TAbdecker.EmbedBytes(const Pdf, Xml: TBytes; out OutPdf: TBytes;
+class function TAbdecker.Embed(const Pdf, Xml: TBytes; out OutPdf: TBytes;
   out Msgs: TAbMessages): TAbResult;
 var
   xmpMsg: Boolean;
@@ -1145,7 +1153,7 @@ begin
 
   try
     // the invoice: CII with a known profile (UBL is converted)
-    r := InfoFromBytes(x, xi, m);
+    r := Info(x, xi, m);
     if (r <> abOK) and (xi.Container <> eicontPDF) then begin
       Msgs := m;
       exit(r);
@@ -1159,7 +1167,7 @@ begin
     if xi.Syntax in [eisynUBLInvoice, eisynUBLCreditNote] then begin
       r := UblToCii(Xml, x, Msgs);
       if r <> abOK then exit(r);
-      InfoFromBytes(x, xi, m);
+      Info(x, xi, m);
     end;
 
     if xi.Syntax <> eisynCII then begin
@@ -1189,7 +1197,7 @@ begin
     end;
 
     // the PDF: readable, no invoice inside yet
-    r := InfoFromBytes(Pdf, pi, m);
+    r := Info(Pdf, pi, m);
 
     if pi.Container <> eicontPDF then begin
       AddMsg(Msgs, abError, 'EMBED-NOT-PDF', 'The first file is not a PDF');
@@ -1222,7 +1230,7 @@ begin
         'the invoice and its metadata but is formally not a valid ZUGFeRD PDF.');
     end;
 
-    if LoadFromBytes(x, inv, m) = abOK then begin
+    if Load(x, inv, m) = abOK then begin
       Check(inv, rep);
 
       if rep.Errors > 0 then begin
@@ -1238,8 +1246,8 @@ begin
     end;
 
     // read the result back: it must contain exactly this invoice
-    r := ExtractXMLFromBytes(OutPdf, back, vName, m);
-    InfoFromBytes(OutPdf, vi, m);
+    r := ExtractXML(OutPdf, back, vName, m);
+    Info(OutPdf, vi, m);
 
     if (r <> abOK) or not SameBytes(back, x) or (vName <> name) or (vi.Profile <> xi.Profile) then begin
       OutPdf := nil;
@@ -1302,11 +1310,11 @@ begin
     exit(abFileError);
   end;
 
-  result := EmbedBytes(pdf, xml, res, Msgs);
+  result := Embed(pdf, xml, res, Msgs);
   if (result = abOK) and not WriteAllBytes(OutFile, res, Msgs) then result := abFileError;
 end;
 
-class function TAbdecker.StripBytes(const Pdf: TBytes; out OutPdf: TBytes; out XmlName: string;
+class function TAbdecker.Strip(const Pdf: TBytes; out OutPdf: TBytes; out XmlName: string;
   out Msgs: TAbMessages): TAbResult;
 var
   pi, vi: TEInvoiceInfo;
@@ -1319,7 +1327,7 @@ begin
   Msgs := nil;
 
   try
-    r := InfoFromBytes(Pdf, pi, m);
+    r := Info(Pdf, pi, m);
 
     if pi.Container = eicontXML then begin
       AddMsg(Msgs, abError, 'STRIP-NOT-PDF', 'The input is XML, not a PDF: there is nothing to remove');
@@ -1351,7 +1359,7 @@ begin
     end;
 
     // read the result back: exactly one attachment less
-    r := InfoFromBytes(OutPdf, vi, m);
+    r := Info(OutPdf, vi, m);
     if not (r in [abOK, abNoInvoice]) or (Length(vi.Attachments) <> Length(pi.Attachments) - 1) then begin
       OutPdf := nil;
       AddMsg(Msgs, abError, 'STRIP-VERIFY', 'The generated PDF fails the self-check (please report)');
@@ -1382,11 +1390,11 @@ begin
   Msgs := nil;
   XmlName := '';
   if not ReadAllBytes(PdfFile, pdf, Msgs) then exit(abFileError);
-  result := StripBytes(pdf, res, XmlName, Msgs);
+  result := Strip(pdf, res, XmlName, Msgs);
   if (result = abOK) and not WriteAllBytes(OutFile, res, Msgs) then result := abFileError;
 end;
 
-class function TAbdecker.AttachBytes(const Xml: TBytes; const Docs: TEInvoiceDocuments;
+class function TAbdecker.Attach(const Xml: TBytes; const Docs: TEInvoiceDocuments;
   out OutXml: TBytes; out Msgs: TAbMessages): TAbResult;
 var
   differs: Boolean;
@@ -1401,7 +1409,7 @@ begin
   Msgs := nil;
 
   try
-    r := LoadFromBytes(Xml, inv, m);
+    r := Load(Xml, inv, m);
 
     if inv.Info.Container = eicontPDF then begin
       AddMsg(Msgs, abError, 'ATTACH-PDF', 'Files can only be attached to an invoice XML, not to a PDF ' +
@@ -1499,7 +1507,7 @@ begin
     OutXml := XmlMark(OutXml);
 
     // read the result back: the old documents plus exactly the new ones
-    ok := (LoadFromBytes(OutXml, back, m) = abOK) and
+    ok := (Load(OutXml, back, m) = abOK) and
       (Length(back.Documents) = Length(inv.Documents) + Length(d));
     n := Length(inv.Documents);
 
@@ -1542,11 +1550,11 @@ begin
 
   for i := 0 to High(Files) do begin
     d[i] := Default(TEInvoiceDocument);
-    d[i].FileName := Files[i];  // AttachBytes drops the path
+    d[i].FileName := Files[i];  // Attach drops the path
     if not ReadAllBytes(Files[i], d[i].Content, Msgs) then exit(abFileError);
   end;
 
-  result := AttachBytes(xml, d, res, Msgs);
+  result := Attach(xml, d, res, Msgs);
   if (result = abOK) and not WriteAllBytes(OutFile, res, Msgs) then result := abFileError;
 end;
 
@@ -1601,7 +1609,7 @@ begin
     end;
 
     // read back: the same model, else it is a bug of the writer
-    result := LoadFromBytes(data, back, m);
+    result := Load(data, back, m);
 
     if result = abOK then begin
       diff := ModelDiff(Inv, back);
@@ -1744,10 +1752,10 @@ begin
     exit(abFileError);
   end;
 
-  result := AttachmentsFromBytes(data, Files, Msgs);
+  result := Attachments(data, Files, Msgs);
 end;
 
-class function TAbdecker.AttachmentsFromBytes(const Data: TBytes; out Files: TEInvoiceFiles;
+class function TAbdecker.Attachments(const Data: TBytes; out Files: TEInvoiceFiles;
   out Msgs: TAbMessages): TAbResult;
 begin
   Files := nil;

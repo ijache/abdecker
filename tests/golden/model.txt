@@ -12487,6 +12487,376 @@ BT-109 = 198.00
 BT-110 = 37.62
 BT-112 = 235.62
 BT-115 = 235.62
+== corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml
+BT-1 = RE-2026-0001
+BT-2 = 2026-11-07
+BT-3 = 380
+BT-5 = EUR
+BT-6 = USD
+BT-7 = 2026-11-07
+BT-8 = 3
+BT-9 = 2026-11-07
+BT-10 = Text BT-10
+BT-11 = ID-BT-11
+BT-12 = ID-BT-12
+BT-13 = ID-BT-13
+BT-14 = ID-BT-14
+BT-15 = ID-BT-15
+BT-16 = ID-BT-16
+BT-17 = ID-BT-17
+BT-18 = ID-BT-18
+BT-18-1 = AAA
+BT-19 = Text BT-19
+BT-20 = Text BT-20
+BG-1[1] BT-21 = AAI
+BG-1[1] BT-22 = Text BT-22
+BT-23 = urn:fdc:peppol.eu:2017:poacc:billing:01:1.0
+BT-24 = urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended
+BG-3[1] BT-25 = ID-BT-25
+BG-3[1] BT-26 = 2026-11-07
+BT-27 = Name BT-27
+BT-28 = Text BT-28
+BT-29[1] = ID-BT-29
+BT-29[2] = VAL-BT-29-0
+BT-29[2]-1 = 0088
+BT-30 = ID-BT-30
+BT-30-1 = 0088
+BT-31 = DE123456789
+BT-32 = 201/113/40209
+BT-33 = Text BT-33
+BT-34 = info@example.com
+BT-34-1 = EM
+BT-35 = Text BT-35
+BT-36 = Text BT-36
+BT-162 = Text BT-162
+BT-37 = Berlin
+BT-38 = 10115
+BT-39 = Text BT-39
+BT-40 = DE
+BT-41 = Text BT-41
+BT-42 = +49 30 123456
+BT-43 = info@example.com
+BT-44 = Name BT-44
+BT-45 = Text BT-45
+BT-46[1] = ID-BT-46
+BT-46[2] = ID-BT-46-0
+BT-46[2]-1 = 0088
+BT-47 = ID-BT-47
+BT-47-1 = 0088
+BT-48 = DE123456789
+Buyer.LegalInfo = Text BT-X-334
+BT-49 = info@example.com
+BT-49-1 = EM
+BT-50 = Text BT-50
+BT-51 = Text BT-51
+BT-163 = Text BT-163
+BT-52 = Berlin
+BT-53 = 10115
+BT-54 = Text BT-54
+BT-55 = DE
+BT-56 = Text BT-56
+BT-57 = +49 30 123456
+BT-58 = info@example.com
+BT-59 = Name BT-59
+Payee.TradingName = Text BT-X-243
+BT-60[1] = ID-BT-60
+BT-60[2] = VAL-BT-60-0
+BT-60[2]-1 = 0088
+BT-61 = ID-BT-61
+BT-61-1 = 0088
+Payee.VATID = DE123456789
+Payee.EAddress = info@example.com
+Payee.EAddress-1 = EM
+Payee.Line1 = Text BT-X-250
+Payee.Line2 = Text BT-X-251
+Payee.Line3 = Text BT-X-252
+Payee.City = Berlin
+Payee.PostCode = 10115
+Payee.Subdivision = Text BT-X-255
+Payee.Country = DE
+Payee.Contact = Text BT-X-244
+Payee.Phone = +49 30 123456
+Payee.Email = info@example.com
+BT-62 = Name BT-62
+TaxRep.TradingName = Text BT-X-119
+TaxRep.IDs[1] = ID-BT-X-116
+TaxRep.IDs[2] = ID-BT-X-117
+TaxRep.IDs[2]-1 = 0088
+TaxRep.LegalID = ID-BT-X-118
+TaxRep.LegalID-1 = 0088
+BT-63 = DE123456789
+TaxRep.EAddress = info@example.com
+TaxRep.EAddress-1 = EM
+BT-64 = Text BT-64
+BT-65 = Text BT-65
+BT-164 = Text BT-164
+BT-66 = Berlin
+BT-67 = 10115
+BT-68 = Text BT-68
+BT-69 = DE
+TaxRep.Contact = Text BT-X-120
+TaxRep.Phone = +49 30 123456
+TaxRep.Email = info@example.com
+BT-70 = Name BT-70
+BT-71 = ID-BT-71
+BT-72 = 2026-11-07
+BT-75 = Text BT-75
+BT-76 = Text BT-76
+BT-165 = Text BT-165
+BT-77 = Berlin
+BT-78 = 10115
+BT-79 = Text BT-79
+BT-80 = DE
+BT-73 = 2026-11-07
+BT-74 = 2026-11-07
+BT-81 = 58
+BT-82 = Text BT-82
+BT-83 = Text BT-83
+BG-17[1] BT-84 = DE02120300000000202051
+BG-17[1] BT-85 = Text BT-85
+BG-17[1] BT-86 = BYLADEM1001
+BT-87 = Text BT-87
+BT-88 = Text BT-88
+BT-89 = ID-BT-89
+BT-90 = ID-BT-90
+BT-91 = DE02120300000000202051
+BG-20[1] BT-92 = 10.00
+BG-20[1] BT-93 = 100.00
+BG-20[1] BT-94 = 10.00
+BG-20[1] BT-95 = E
+BG-20[1] BT-96 = 0.00
+BG-20[1] BT-97 = Text BT-97
+BG-20[1] BT-98 = 95
+BG-21[2] BT-99 = 10.00
+BG-21[2] BT-100 = 100.00
+BG-21[2] BT-101 = 10.00
+BG-21[2] BT-102 = S
+BG-21[2] BT-103 = 19.00
+BG-21[2] BT-104 = Text BT-104
+BG-21[2] BT-105 = FC
+BG-21[3] BT-99 = 10.00
+BG-21[3] BT-100 = 100.00
+BG-21[3] BT-101 = 10.00
+BG-21[3] BT-102 = E
+BG-21[3] BT-103 = 0.00
+BG-21[3] BT-104 = Text BT-104
+BG-21[3] BT-105 = AAA
+BG-21[4] BT-99 = 5.00
+BG-21[4] BT-102 = E
+BG-21[4] BT-103 = 0.00
+BG-21[4] BT-104 = Text BT-X-271
+BT-106 = 180.00
+BT-107 = 10.00
+BT-108 = 25.00
+BT-109 = 195.00
+BT-110 = 19.00
+BT-111 = 20.90
+BT-112 = 214.00
+BT-113 = 19.00
+BT-114 = 0.00
+BT-115 = 200.00
+BG-23[1] BT-116 = 100.00
+BG-23[1] BT-117 = 19.00
+BG-23[1] BT-118 = S
+BG-23[1] BT-119 = 19.00
+BG-23[2] BT-116 = 95.00
+BG-23[2] BT-117 = 0.00
+BG-23[2] BT-118 = E
+BG-23[2] BT-119 = 0.00
+BG-23[2] BT-120 = Steuerfreie Leistung
+BG-23[2] BT-121 = VATEX-EU-132
+BG-24[1] BT-122 = ID-BT-122
+BG-24[1] BT-123 = Name BT-123
+BG-24[1] BT-124 = info@example.com
+BG-24[1] BT-125 = 81 Bytes
+BG-24[1] BT-125-1 = application/pdf
+BG-24[1] BT-125-2 = anhang.pdf
+BG-25[1] BT-126 = 1
+BG-25[1] BT-127 = Text BT-127
+BG-25[1] BT-128 = ID-BT-128
+BG-25[1] BT-128-1 = AAA
+BG-25[1] BT-129 = 10
+BG-25[1] BT-130 = H87
+BG-25[1] BT-131 = 90.00
+BG-25[1] BT-132 = 1
+BG-25[1] BT-133 = Text BT-133
+BG-25[1] BT-134 = 2026-11-07
+BG-25[1] BT-135 = 2026-11-07
+BG-25[1] BG-27[1] BT-136 = 9.00
+BG-25[1] BG-27[1] BT-137 = 90.00
+BG-25[1] BG-27[1] BT-138 = 10.00
+BG-25[1] BG-27[1] BT-139 = Text BT-139
+BG-25[1] BG-27[1] BT-140 = 95
+BG-25[1] BG-28[2] BT-141 = 4.50
+BG-25[1] BG-28[2] BT-142 = 90.00
+BG-25[1] BG-28[2] BT-143 = 5.00
+BG-25[1] BG-28[2] BT-144 = Text BT-144
+BG-25[1] BG-28[2] BT-145 = FC
+BG-25[1] BG-28[3] BT-141 = 4.50
+BG-25[1] BG-28[3] BT-142 = 90.00
+BG-25[1] BG-28[3] BT-143 = 5.00
+BG-25[1] BG-28[3] BT-144 = Text BT-144
+BG-25[1] BG-28[3] BT-145 = AAA
+BG-25[1] BT-146 = 9.00
+BG-25[1] BT-147 = 0.25
+BG-25[1] BT-148 = 10.00
+BG-25[1] BT-149 = 1
+BG-25[1] BT-150 = H87
+BG-25[1] BT-151 = S
+BG-25[1] BT-152 = 19.00
+BG-25[1] BT-153 = Name BT-153
+BG-25[1] BT-154 = Text BT-154
+BG-25[1] BT-155 = ID-BT-155
+BG-25[1] BT-156 = ID-BT-156
+BG-25[1] BT-157 = ID-BT-157
+BG-25[1] BT-157-1 = 0088
+BG-25[1] BT-158[1] = ID-BT-158
+BG-25[1] BT-158[1]-1 = TST
+BG-25[1] BT-159 = DE
+BG-25[1] BG-32[1] BT-160 = Text BT-160
+BG-25[1] BG-32[1] BT-161 = Text BT-161
+BG-25[1] BG-32[2] BT-160 = Gewicht
+BG-25[2] BT-126 = 2
+BG-25[2] BT-127 = Text BT-127
+BG-25[2] BT-128 = ID-BT-128
+BG-25[2] BT-128-1 = AAA
+BG-25[2] BT-129 = 10
+BG-25[2] BT-130 = H87
+BG-25[2] BT-131 = 90.00
+BG-25[2] BT-132 = 1
+BG-25[2] BT-133 = Text BT-133
+BG-25[2] BT-134 = 2026-11-07
+BG-25[2] BT-135 = 2026-11-07
+BG-25[2] BG-27[1] BT-136 = 9.00
+BG-25[2] BG-27[1] BT-137 = 90.00
+BG-25[2] BG-27[1] BT-138 = 10.00
+BG-25[2] BG-27[1] BT-139 = Text BT-139
+BG-25[2] BG-27[1] BT-140 = 95
+BG-25[2] BG-28[2] BT-141 = 4.50
+BG-25[2] BG-28[2] BT-142 = 90.00
+BG-25[2] BG-28[2] BT-143 = 5.00
+BG-25[2] BG-28[2] BT-144 = Text BT-144
+BG-25[2] BG-28[2] BT-145 = FC
+BG-25[2] BG-28[3] BT-141 = 4.50
+BG-25[2] BG-28[3] BT-142 = 90.00
+BG-25[2] BG-28[3] BT-143 = 5.00
+BG-25[2] BG-28[3] BT-144 = Text BT-144
+BG-25[2] BG-28[3] BT-145 = AAA
+BG-25[2] BT-146 = 9.00
+BG-25[2] BT-147 = 0.25
+BG-25[2] BT-148 = 10.00
+BG-25[2] BT-149 = 1
+BG-25[2] BT-150 = H87
+BG-25[2] BT-151 = E
+BG-25[2] BT-152 = 0.00
+BG-25[2] BT-153 = Name BT-153
+BG-25[2] BT-154 = Text BT-154
+BG-25[2] BT-155 = ID-BT-155
+BG-25[2] BT-156 = ID-BT-156
+BG-25[2] BT-157 = ID-BT-157
+BG-25[2] BT-157-1 = 0088
+BG-25[2] BT-158[1] = ID-BT-158
+BG-25[2] BT-158[1]-1 = TST
+BG-25[2] BT-159 = DE
+BG-25[2] BG-32[1] BT-160 = Text BT-160
+BG-25[2] BG-32[1] BT-161 = Text BT-161
+BG-25[2] BG-32[2] BT-160 = Gewicht
+BG-25[3] BT-126 = 3
+BG-25[3] ParentLine = 1
+BG-25[3] BT-127 = Text BT-127
+BG-25[3] BT-128 = ID-BT-128
+BG-25[3] BT-128-1 = AAA
+BG-25[3] BT-129 = 10
+BG-25[3] BT-130 = H87
+BG-25[3] BT-131 = 90.00
+BG-25[3] BT-132 = 1
+BG-25[3] BT-133 = Text BT-133
+BG-25[3] BT-134 = 2026-11-07
+BG-25[3] BT-135 = 2026-11-07
+BG-25[3] BG-27[1] BT-136 = 9.00
+BG-25[3] BG-27[1] BT-137 = 90.00
+BG-25[3] BG-27[1] BT-138 = 10.00
+BG-25[3] BG-27[1] BT-139 = Text BT-139
+BG-25[3] BG-27[1] BT-140 = 95
+BG-25[3] BG-28[2] BT-141 = 4.50
+BG-25[3] BG-28[2] BT-142 = 90.00
+BG-25[3] BG-28[2] BT-143 = 5.00
+BG-25[3] BG-28[2] BT-144 = Text BT-144
+BG-25[3] BG-28[2] BT-145 = FC
+BG-25[3] BG-28[3] BT-141 = 4.50
+BG-25[3] BG-28[3] BT-142 = 90.00
+BG-25[3] BG-28[3] BT-143 = 5.00
+BG-25[3] BG-28[3] BT-144 = Text BT-144
+BG-25[3] BG-28[3] BT-145 = AAA
+BG-25[3] BT-146 = 9.00
+BG-25[3] BT-147 = 0.25
+BG-25[3] BT-148 = 10.00
+BG-25[3] BT-149 = 1
+BG-25[3] BT-150 = H87
+BG-25[3] BT-151 = S
+BG-25[3] BT-152 = 19.00
+BG-25[3] BT-153 = Name BT-153
+BG-25[3] BT-154 = Text BT-154
+BG-25[3] BT-155 = ID-BT-155
+BG-25[3] BT-156 = ID-BT-156
+BG-25[3] BT-157 = ID-BT-157
+BG-25[3] BT-157-1 = 0088
+BG-25[3] BT-158[1] = ID-BT-158
+BG-25[3] BT-158[1]-1 = TST
+BG-25[3] BT-159 = DE
+BG-25[3] BG-32[1] BT-160 = Text BT-160
+BG-25[3] BG-32[1] BT-161 = Text BT-161
+BG-25[3] BG-32[2] BT-160 = Gewicht
+Unmapped = ExchangedDocumentContext/TestIndicator/Indicator = false
+Unmapped = ExchangedDocument/Name = RECHNUNG
+Unmapped = ExchangedDocument/CopyIndicator/Indicator = false
+Unmapped = ExchangedDocument/LanguageID = deu
+Unmapped = ExchangedDocument/IncludedNote/ContentCode = ST3
+Unmapped = ExchangedDocument/EffectiveSpecifiedPeriod/CompleteDateTime/DateTimeString = 20261107
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/AssociatedDocumentLineDocument/LineStatusCode = 1
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/AssociatedDocumentLineDocument/LineStatusReasonCode = DETAIL
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/AssociatedDocumentLineDocument/IncludedNote/ContentCode = ST3
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/AssociatedDocumentLineDocument/IncludedNote/SubjectCode = AAI
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ID = ID-BT-X-305
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IndustryAssignedID = ID-BT-X-532
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ModelID = ID-BT-X-533
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/BatchID = Text BT-X-534
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/BrandName = Text BT-X-535
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ModelName = Text BT-X-536
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ApplicableProductCharacteristic/TypeCode = AAA
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ApplicableProductCharacteristic/TypeCode = AAA
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ApplicableProductCharacteristic/ValueMeasure = 2.5
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/DesignatedProductClassification/ClassName = Text BT-X-13
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IndividualTradeProductInstance/BatchID = ID-BT-X-306
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IndividualTradeProductInstance/SupplierAssignedSerialID = ID-BT-X-307
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/ID = ID-BT-X-593
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/GlobalID = ID-BT-X-594
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/Name = Name BT-X-595
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/RoleCode = MF
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/Description = Text BT-X-597
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/SpecifiedLegalOrganization/ID = ID-BT-X-598
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/SpecifiedLegalOrganization/TradingBusinessName = Text BT-X-599
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/DefinedTradeContact/PersonName = Text BT-X-600
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/DefinedTradeContact/DepartmentName = Text BT-X-601
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/DefinedTradeContact/TypeCode = SR
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/DefinedTradeContact/TelephoneUniversalCommunication/CompleteNumber = +49 30 123456
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/DefinedTradeContact/FaxUniversalCommunication/CompleteNumber = +49 30 123456
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/DefinedTradeContact/EmailURIUniversalCommunication/URIID = info@example.com
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/PostcodeCode = 10115
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/LineOne = Text BT-X-607
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/LineTwo = Text BT-X-608
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/LineThree = Text BT-X-609
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/CityName = Berlin
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/CountryID = DE
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/PostalTradeAddress/CountrySubDivisionName = Text BT-X-612
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/URIUniversalCommunication/URIID = info@example.com
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/ManufacturerTradeParty/SpecifiedTaxRegistration/ID = DE123456789
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IncludedReferencedProduct/ID = ID-BT-X-308
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IncludedReferencedProduct/GlobalID = ID-BT-X-15
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IncludedReferencedProduct/SellerAssignedID = ID-BT-X-16
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IncludedReferencedProduct/BuyerAssignedID = ID-BT-X-17
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IncludedReferencedProduct/IndustryAssignedID = ID-BT-X-309
+Unmapped = SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem/SpecifiedTradeProduct/IncludedReferencedProduct/Name = Name BT-X-18
 == corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml
 BT-1 = RE-20201121/508
 BT-2 = 2020-11-21

@@ -137,6 +137,13 @@ begin
       end;
       SetLength(o.Vars, Length(o.Vars) + 1);
       o.Vars[High(o.Vars)] := ParamStr(i);
+    end else if a = '--today' then begin
+      Inc(i);
+      if i > ParamCount then begin
+        Writeln(ErrOutput, 'Error: date missing after --today (YYYY-MM-DD)');
+        exit;
+      end;
+      o.Today := ParamStr(i);
     end else if a = '--vars' then begin
       Inc(i);
       if i > ParamCount then begin
@@ -172,6 +179,8 @@ begin
   end;
 
   if not ParseArgs(o) then exit(UsageError(o.Command));
+  // serve: largest request (its own default); all others: largest input file
+  if (o.MaxSize > 0) and (o.Command <> 'serve') then MaxInputSize := Int64(o.MaxSize) * 1024 * 1024;
 
   if (o.Command = '-h') or (o.Command = '--help') then begin
     PrintOverview;

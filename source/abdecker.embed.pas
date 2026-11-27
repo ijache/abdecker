@@ -383,11 +383,27 @@ type
   end;
   TNameEntries = array of TNameEntry;
 
-procedure CollectNames(var Pdf: TPdf; Node, Depth: Integer; var List: TNameEntries);
+{ All entries of the name tree. The tree is written anew from them, so
+  nothing may be left out: a tree beyond the limits raises EAbParse (the PDF
+  is not updated). Visited holds the nodes seen (a node may refer to itself). }
+procedure CollectNames(var Pdf: TPdf; Node, Depth: Integer; var List: TNameEntries;
+  var Visited: TIntArray);
 var
   a, i, k: Integer;
 begin
-  if (Node < 0) or (Depth > 32) or (Pdf.Vals[Node].Kind <> pkDict) then exit;
+  if (Node < 0) or (Pdf.Vals[Node].Kind <> pkDict) then exit;
+
+  for i := 0 to High(Visited) do begin
+    if Visited[i] = Node then exit;
+  end;
+
+  if (Depth > MaxPdfNameTreeDepth) or (Length(Visited) >= MaxPdfNameTreeNodes) then begin
+    raise EAbParse.CreateFmt('the name tree of the embedded files is deeper than %d levels or has more than %d nodes',
+      [MaxPdfNameTreeDepth, MaxPdfNameTreeNodes]);
+  end;
+
+  SetLength(Visited, Length(Visited) + 1);
+  Visited[High(Visited)] := Node;
   a := Pdf.DGet(Node, 'Names');
   if (a >= 0) and (Pdf.Vals[a].Kind = pkArray) then begin
     i := 0;
@@ -407,7 +423,7 @@ begin
   a := Pdf.DGet(Node, 'Kids');
   if (a >= 0) and (Pdf.Vals[a].Kind = pkArray) then begin
     for i := 0 to High(Pdf.Vals[a].Items) do begin
-      CollectNames(Pdf, Pdf.Resolve(Pdf.Vals[a].Items[i]), Depth + 1, List);
+      CollectNames(Pdf, Pdf.Resolve(Pdf.Vals[a].Items[i]), Depth + 1, List, Visited);
     end;
   end;
 end;
@@ -1095,6 +1111,7 @@ var
   zipped, meta, oldMeta, nameKey: TBytes;
   s, key, xmpText, oldXmp, ver, producer, infoRef: string;
   names: TNameEntries;
+  visited: TIntArray;
   hasOld: Boolean;
   objs: TNewObjs;
 begin
@@ -1189,7 +1206,8 @@ begin
         end;
       end;
 
-      CollectNames(pdf, pdf.DGet(d, 'EmbeddedFiles'), 0, names);
+      visited := nil;
+      CollectNames(pdf, pdf.DGet(d, 'EmbeddedFiles'), 0, names, visited);
     end;
     // an attachment of the same name is replaced
     nameKey := TEncoding.ASCII.GetBytes(XmlName);
@@ -1412,6 +1430,7 @@ var
   m: TAbMessages;
   files: TPdfFiles;
   names: TNameEntries;
+  visited: TIntArray;
   s, inner, af, keyName, xmpText, producer, infoRef: string;
   oldMeta, meta: TBytes;
   objs: TNewObjs;
@@ -1510,7 +1529,8 @@ begin
       end;
 
       names := nil;
-      CollectNames(pdf, pdf.DGet(d, 'EmbeddedFiles'), 0, names);
+      visited := nil;
+      CollectNames(pdf, pdf.DGet(d, 'EmbeddedFiles'), 0, names, visited);
       n := 0;
 
       for i := 0 to High(names) do begin

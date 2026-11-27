@@ -8032,6 +8032,61 @@
   ],
   "messages": []
 }
+== corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml
+{
+  "file": "corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml",
+  "result": "ok",
+  "container": "xml",
+  "syntax": "cii",
+  "profile": "extended",
+  "guidelineId": "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended",
+  "xrechnungVersion": "",
+  "pdf": {
+    "version": "",
+    "pdfaPart": "",
+    "pdfaConformance": "",
+    "xmpDocumentType": "",
+    "xmpDocumentFileName": "",
+    "xmpVersion": "",
+    "xmpConformanceLevel": "",
+    "invoiceFile": ""
+  },
+  "invoice": {
+    "number": "RE-2026-0001",
+    "issueDate": "2026-11-07",
+    "typeCode": "380",
+    "currency": "EUR",
+    "seller": "Name BT-27",
+    "buyer": "Name BT-44",
+    "grandTotal": "214.00",
+    "duePayable": "200.00"
+  },
+  "attachments": [],
+  "messages": []
+}
+{
+  "file": "corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml",
+  "result": "ok",
+  "syntax": "cii",
+  "profile": "extended",
+  "xrechnungVersion": "",
+  "errors": 2,
+  "warnings": 0,
+  "ruleSets": ["EN 16931"],
+  "notChecked": ["Sums over sub-lines (CII with ParentLineID)", "Code lists (the EXTENDED profile has its own)", "Rules specific to the EXTENDED profile", "Sub-lines (XRechnung extension)", "VAT total in accounting currency (BT-111) is not recalculated", "948 element(s) outside EN 16931, e.g. ExchangedDocumentContext/TestIndicator/Indicator"],
+  "messages": [
+    {"severity": "error", "code": "BR-CO-03", "origin": "official", "text": "VAT point date (BT-7) and VAT point date code (BT-8) must not both be given."},
+    {"severity": "error", "code": "BR-CO-16", "origin": "official", "text": "Amount due (BT-115) is not total with VAT (BT-112) - paid (BT-113) + rounding (BT-114). [BT-115 = 200.00, expected 195.00]"}
+  ]
+}
+{
+  "file": "corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml",
+  "result": "ok",
+  "attachments": [
+    {"source": "invoice", "name": "anhang.pdf", "description": "Name BT-123", "mimeType": "application/pdf", "relationship": "", "id": "ID-BT-122", "uri": "info@example.com", "invoice": false, "size": 81}
+  ],
+  "messages": []
+}
 == corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml
 {
   "file": "corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml",

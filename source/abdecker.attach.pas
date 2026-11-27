@@ -42,7 +42,7 @@ function InsertDocuments(const Xml: TBytes; Syntax: TEInvoiceSyntax; const Docs:
   out OutXml: TBytes; var Msgs: TAbMessages): TAbResult;
 
 { Embedded files of a PDF and BG-24 documents of the invoice, with content
-  (TAbdecker.AttachmentsFromBytes). }
+  (TAbdecker.Attachments). }
 function ReadAttachments(const Data: TBytes; out Files: TEInvoiceFiles; var Msgs: TAbMessages): TAbResult;
 
 implementation
@@ -378,7 +378,7 @@ begin
 
   if not IsPdfData(Data) then begin
     // XML (or anything else): the invoice must be readable
-    result := TAbdecker.LoadFromBytes(Data, inv, loadMsgs);
+    result := TAbdecker.Load(Data, inv, loadMsgs);
     if result <> abOK then begin
       Msgs := Concat(Msgs, loadMsgs);
       exit;
@@ -421,7 +421,7 @@ begin
   end;
 
   // the invoice inside: mark its file, add its BG-24 documents
-  r := TAbdecker.LoadFromBytes(Data, inv, loadMsgs);
+  r := TAbdecker.Load(Data, inv, loadMsgs);
   if r = abOK then begin
     for i := 0 to High(Files) do begin
       if Files[i].Name = inv.Info.InvoiceFileName then begin

@@ -86,7 +86,7 @@ stdout:
 $ abdecker help create
 exit: 0
 stdout:
-  <text 42 lines, 2011 bytes, sha256 3d733c2bd3e86936>
+  <text 48 lines, 2343 bytes, sha256 a1ddf1e1440a5022>
 == help serve
 $ abdecker help serve
 exit: 0
@@ -121,7 +121,7 @@ stdout:
 $ abdecker create -h
 exit: 0
 stdout:
-  <text 42 lines, 2011 bytes, sha256 3d733c2bd3e86936>
+  <text 48 lines, 2343 bytes, sha256 a1ddf1e1440a5022>
 == help unknown command
 $ abdecker help frobnicate
 exit: 2
@@ -531,7 +531,8 @@ stdout:
   failed, or not applied (the invoice does not contain what the rule is about,
   or it cannot be decided; see the list of what was not checked).
   
-  "-" as input reads from standard input.
+  "-" as input reads from standard input. Input larger than 256 MB is
+  refused; --max-size <MB> sets another limit.
   
   Options:
     --json                  machine-readable output
@@ -1080,13 +1081,24 @@ $ abdecker create templates/cash-discount.json -o $OUT/exists.xml
 exit: 2
 stderr:
   Error: "$OUT/exists.xml" already exists (use -f to overwrite)
-== create --var today
-$ abdecker create templates/minimal.json --var today=2026-11-14 -o $OUT/minimal.xml
+== create --today
+$ abdecker create templates/minimal.json --today 2026-11-14 -o $OUT/minimal.xml
 exit: 0
 stdout:
   Saved as $OUT/minimal.xml
 file $OUT/minimal.xml:
   <text 147 lines, 6934 bytes, sha256 a40b1dbad0244187>
+== create --today not a date
+$ abdecker create templates/minimal.json --today 14.11.2026
+exit: 2
+stderr:
+  Error: --today needs a date YYYY-MM-DD, not "14.11.2026"
+== create --var today refused
+$ abdecker create templates/minimal.json --var today=2026-11-14
+exit: 1
+stderr:
+    [Error] JSON-OPTION: {{today}} is built in and cannot be set as a variable; set the date it is based on with the option "today"
+  Invalid invoice data
 == create stdin
 $ abdecker create - -o $OUT/create-stdin.xml < templates/reverse-charge.json
 exit: 0
@@ -1095,14 +1107,14 @@ stdout:
 file $OUT/create-stdin.xml:
   <text 160 lines, 7694 bytes, sha256 ac639a26f5235d6b>
 == create --vars and --var
-$ abdecker create tests/create/placeholders.json --vars tests/create/vars.json --var nr=2026-1000 --var today=2026-11-14 -o $OUT/vars.xml
+$ abdecker create tests/create/placeholders.json --vars tests/create/vars.json --var nr=2026-1000 --today 2026-11-14 -o $OUT/vars.xml
 exit: 0
 stdout:
   Saved as $OUT/vars.xml
 file $OUT/vars.xml:
-  <text 110 lines, 5234 bytes, sha256 012617d588bdcc04>
+  <text 110 lines, 5234 bytes, sha256 b4d26385e05c6446>
 == create missing variable
-$ abdecker create tests/create/placeholders.json --var today=2026-11-14
+$ abdecker create tests/create/placeholders.json --today 2026-11-14
 exit: 1
 stderr:
     [Error] JSON-PLACEHOLDER: line 2, column 13: number: unknown placeholder {{nr}}

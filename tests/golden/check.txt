@@ -536,6 +536,17 @@ applied: 75 passed, 0 failed, 139 not applied
 == corpus/corpus-master/ZUGFeRDv2/correct/intarsys/MINIMUM/zugferd_2p0_MINIMUM.pdf
 W ZF-NOT-EINVOICE Profile MINIMUM does not count as an e-invoice under §14 UStG (accounting aid only)
 not checked: Profile MINIMUM is not an EN 16931 invoice: content rules not applied
+== corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml
+rules: EN 16931
+E BR-CO-03 VAT point date (BT-7) and VAT point date code (BT-8) must not both be given.
+E BR-CO-16 Amount due (BT-115) is not total with VAT (BT-112) - paid (BT-113) + rounding (BT-114). [BT-115 = 200.00, expected 195.00]
+not checked: Sums over sub-lines (CII with ParentLineID)
+not checked: Code lists (the EXTENDED profile has its own)
+not checked: Rules specific to the EXTENDED profile
+not checked: Sub-lines (XRechnung extension)
+not checked: VAT total in accounting currency (BT-111) is not recalculated
+not checked: 948 element(s) outside EN 16931, e.g. ExchangedDocumentContext/TestIndicator/Indicator
+applied: 109 passed, 2 failed, 103 not applied
 == corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml
 rules: EN 16931
 applied: 68 passed, 0 failed, 146 not applied

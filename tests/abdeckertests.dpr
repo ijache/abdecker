@@ -271,7 +271,7 @@ var
   r: TAbResult;
 begin
   Writeln('XML');
-  r := TAbdecker.InfoFromBytes(U8(CII('urn:cen.eu:en16931:2017', 'M&amp;M Gr&#252;n &#xFC;')), info, msgs);
+  r := TAbdecker.Info(U8(CII('urn:cen.eu:en16931:2017', 'M&amp;M Gr&#252;n &#xFC;')), info, msgs);
   Check(r = abOK, 'CII lesen', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
   Check(info.Container = eicontXML, 'CII Container');
   Check(info.Syntax = eisynCII, 'CII Syntax');
@@ -283,7 +283,7 @@ begin
   Check(info.GrandTotal = '119.00', 'CII Betrag', info.GrandTotal);
   Check(Length(msgs) = 0, 'CII ohne Meldungen', MsgCodes(msgs));
 
-  r := TAbdecker.InfoFromBytes(U8(UBL), info, msgs);
+  r := TAbdecker.Info(U8(UBL), info, msgs);
   Check(r = abOK, 'UBL lesen', TAbdecker.ResultText(r));
   Check(info.Syntax = eisynUBLInvoice, 'UBL Syntax (Default-Namensraum)');
   Check(info.Profile = eiprofXRechnung, 'UBL Profil');
@@ -291,29 +291,29 @@ begin
   Check(info.SellerName = 'Seller', 'UBL Verkäufer');
   Check(info.DuePayable = '10.00', 'UBL Zahlbetrag');
 
-  r := TAbdecker.InfoFromBytes(U8(CII('urn:factur-x.eu:1p0:minimum', 'X')), info, msgs);
+  r := TAbdecker.Info(U8(CII('urn:factur-x.eu:1p0:minimum', 'X')), info, msgs);
   Check((r = abOK) and (info.Profile = eiprofMinimum), 'Profil MINIMUM');
   Check(HasMsg(msgs, 'ZF-NOT-EINVOICE'), 'MINIMUM-Warnung');
 
-  TAbdecker.InfoFromBytes(U8(CII('urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended', 'X')), info, msgs);
+  TAbdecker.Info(U8(CII('urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended', 'X')), info, msgs);
   Check(info.Profile = eiprofExtended, 'Profil EXTENDED');
-  TAbdecker.InfoFromBytes(U8(CII('urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic', 'X')), info, msgs);
+  TAbdecker.Info(U8(CII('urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic', 'X')), info, msgs);
   Check(info.Profile = eiprofBasic, 'Profil BASIC');
 
-  r := TAbdecker.InfoFromBytes(TEncoding.Unicode.GetPreamble + TEncoding.Unicode.GetBytes(UBL), info, msgs);
+  r := TAbdecker.Info(TEncoding.Unicode.GetPreamble + TEncoding.Unicode.GetBytes(UBL), info, msgs);
   Check((r = abOK) and (info.Syntax = eisynUBLInvoice), 'UTF-16 mit BOM', TAbdecker.ResultText(r));
 
-  r := TAbdecker.InfoFromBytes(U8('<a>'#10'<b></a>'), info, msgs);
+  r := TAbdecker.Info(U8('<a>'#10'<b></a>'), info, msgs);
   Check(r = abBrokenXML, 'Kaputtes XML erkannt', TAbdecker.ResultText(r));
   Check((Length(msgs) > 0) and (Pos('line 2', msgs[0].Text) > 0), 'Fehler mit Zeilennummer', MsgCodes(msgs));
 
-  r := TAbdecker.InfoFromBytes(U8('<!DOCTYPE foo [<!ENTITY x "y">]><foo/>'), info, msgs);
+  r := TAbdecker.Info(U8('<!DOCTYPE foo [<!ENTITY x "y">]><foo/>'), info, msgs);
   Check(r = abUnknownFormat, 'Unbekanntes XML (mit DOCTYPE)', TAbdecker.ResultText(r));
 
-  r := TAbdecker.InfoFromBytes(U8('Hallo Welt'), info, msgs);
+  r := TAbdecker.Info(U8('Hallo Welt'), info, msgs);
   Check(r = abUnknownFormat, 'Weder PDF noch XML');
 
-  r := TAbdecker.InfoFromBytes(nil, info, msgs);
+  r := TAbdecker.Info(TBytes(nil), info, msgs);
   Check(r = abUnknownFormat, 'Leere Eingabe');
 end;
 
@@ -329,7 +329,7 @@ begin
   Writeln('PDF');
   xml := U8(CII('urn:cen.eu:en16931:2017', 'Muster GmbH'));
   for compress := false to true do begin
-    r := TAbdecker.InfoFromBytes(BuildPdf(xml, true, compress, false), info, msgs);
+    r := TAbdecker.Info(BuildPdf(xml, true, compress, false), info, msgs);
     Check(r = abOK, 'PDF lesen, komprimiert=' + BoolToStr(compress, true), TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
     Check(info.Container = eicontPDF, 'PDF Container');
     Check(info.PDFVersion = '1.7', 'PDF-Version', info.PDFVersion);
@@ -341,26 +341,207 @@ begin
     Check((Length(info.Attachments) = 1) and (info.Attachments[0].MimeType = 'text/xml'), 'MIME-Typ (#2F)');
     Check(Length(msgs) = 0, 'PDF ohne Meldungen', MsgCodes(msgs));
 
-    r := TAbdecker.ExtractXMLFromBytes(BuildPdf(xml, true, compress, false), got, name, msgs);
+    r := TAbdecker.ExtractXML(BuildPdf(xml, true, compress, false), got, name, msgs);
     Check((r = abOK) and (Length(got) = Length(xml)) and CompareMem(@got[0], @xml[0], Length(xml)),
       'XML unverändert extrahiert');
   end;
 
-  r := TAbdecker.InfoFromBytes(BuildPdf(xml, true, true, true), info, msgs);
+  r := TAbdecker.Info(BuildPdf(xml, true, true, true), info, msgs);
   Check(r = abOK, 'Kaputte xref', TAbdecker.ResultText(r));
   Check(HasMsg(msgs, 'PDF-XREF'), 'Warnung bei rekonstruierter Struktur', MsgCodes(msgs));
 
-  r := TAbdecker.InfoFromBytes(BuildPdf(xml, false, false, false), info, msgs);
+  r := TAbdecker.Info(BuildPdf(xml, false, false, false), info, msgs);
   Check(r = abNoInvoice, 'PDF ohne Rechnung (verwaister Anhang zählt nicht)', TAbdecker.ResultText(r));
 
-  TAbdecker.InfoFromBytes(BuildPdf(U8(CII('urn:factur-x.eu:1p0:minimum', 'X')), true, false, false), info, msgs);
+  TAbdecker.Info(BuildPdf(U8(CII('urn:factur-x.eu:1p0:minimum', 'X')), true, false, false), info, msgs);
   Check(HasMsg(msgs, 'ZF-XMP-PROFILE'), 'XMP-Profil passt nicht', MsgCodes(msgs));
 
-  r := TAbdecker.ExtractXMLFromBytes(U8(UBL), got, name, msgs);
+  r := TAbdecker.ExtractXML(U8(UBL), got, name, msgs);
   Check(r = abUnsupported, 'Extract aus XML abgelehnt');
 
-  r := TAbdecker.InfoFromBytes(U8('%PDF-1.4'#10'kaputt'), info, msgs);
+  r := TAbdecker.Info(U8('%PDF-1.4'#10'kaputt'), info, msgs);
   Check(r = abBrokenPDF, 'Kaputtes PDF', TAbdecker.ResultText(r));
+end;
+
+{ ---- limits against broken or malicious input ---- }
+
+type
+  TByteList = array of TBytes;
+
+{ A PDF from object bodies: object i+1 is Objs[i]; object 1 must be the
+  catalog. BreakXRef: startxref points nowhere, the reader reconstructs. }
+function PdfOf(const Objs: array of TBytes; BreakXRef: Boolean = false): TBytes;
+var
+  s: TBytesStream;
+  offs: array of Int64;
+  xRefPos: Int64;
+  i: Integer;
+
+  procedure W(const Str: string);
+  var
+    a: AnsiString;
+  begin
+    a := AnsiString(Str);
+    if a <> '' then begin
+      s.WriteBuffer(a[1], Length(a));
+    end;
+  end;
+
+begin
+  s := TBytesStream.Create;
+  try
+    W('%PDF-1.7'#10);
+    SetLength(offs, Length(Objs));
+    for i := 0 to High(Objs) do begin
+      offs[i] := s.Position;
+      W(IntToStr(i + 1) + ' 0 obj'#10);
+      if Length(Objs[i]) > 0 then begin
+        s.WriteBuffer(Objs[i][0], Length(Objs[i]));
+      end;
+      W(#10'endobj'#10);
+    end;
+    xRefPos := s.Position;
+    W('xref'#10'0 ' + IntToStr(Length(Objs) + 1) + #10'0000000000 65535 f'#13#10);
+    for i := 0 to High(Objs) do begin
+      W(Format('%.10d 00000 n'#13#10, [offs[i]]));
+    end;
+    if BreakXRef then xRefPos := 3;
+    W('trailer'#10'<< /Size ' + IntToStr(Length(Objs) + 1) + ' /Root 1 0 R >>'#10'startxref'#10 +
+      IntToStr(xRefPos) + #10'%%EOF'#10);
+    result := Copy(s.Bytes, 0, s.Size);
+  finally
+    s.Free;
+  end;
+end;
+
+{ the parts one after the other (FPC 3.2.2 gets a + b + c wrong for
+  function results: all three come out as c) }
+function Join(const Parts: array of TBytes): TBytes;
+var
+  i, n: Integer;
+begin
+  result := nil;
+
+  for i := 0 to High(Parts) do begin
+    n := Length(result);
+    SetLength(result, n + Length(Parts[i]));
+    if Length(Parts[i]) > 0 then Move(Parts[i][0], result[n], Length(Parts[i]));
+  end;
+end;
+
+function StreamObj(const Dict: string; const Data: TBytes): TBytes;
+begin
+  result := Join([U8('<< ' + Dict + ' /Length ' + IntToStr(Length(Data)) + ' >>'#10'stream'#10), Data,
+    U8(#10'endstream')]);
+end;
+
+{ catalog, pages and file spec of an embedded factur-x.xml in object 4 }
+function InvoiceObjs(const Stream: TBytes): TByteList;
+begin
+  SetLength(result, 4);
+  result[0] := U8('<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(factur-x.xml) 3 0 R] >> >> >>');
+  result[1] := U8('<< /Type /Pages /Kids [] /Count 0 >>');
+  result[2] := U8('<< /Type /Filespec /F (factur-x.xml) /EF << /F 4 0 R >> >>');
+  result[3] := Stream;
+end;
+
+procedure TestLimits;
+var
+  info: TEInvoiceInfo;
+  msgs: TAbMessages;
+  r: TAbResult;
+  objs: TByteList;
+  data, xml, res: TBytes;
+  sw: TStopwatch;
+  s: string;
+  i: Integer;
+const
+  BadOffsets: array[0..2] of string = ('-5', '-2000000000', '999999');
+begin
+  Writeln('Grenzen (kaputte und böswillige Eingaben)');
+  xml := U8(CII('urn:cen.eu:en16931:2017', 'Muster GmbH'));
+
+  // name tree: a node that is its own kid (2^33 calls without the visited set)
+  SetLength(objs, 3);
+  objs[0] := U8('<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles 3 0 R >> >>');
+  objs[1] := U8('<< /Type /Pages /Kids [] /Count 0 >>');
+  objs[2] := U8('<< /Kids [3 0 R 3 0 R 3 0 R 3 0 R] >>');
+  sw := TStopwatch.StartNew;
+  r := TAbdecker.Info(PdfOf(objs), info, msgs);
+  sw.Stop;
+  Check((r = abNoInvoice) and (sw.ElapsedMilliseconds < 5000), 'Namensbaum mit Selbstverweis',
+    TAbdecker.ResultText(r) + Format(' %d ms', [sw.ElapsedMilliseconds]));
+  r := TAbdecker.Embed(PdfOf(objs), xml, res, msgs);
+  Check(r = abOK, 'Einbetten trotz Selbstverweis im Namensbaum', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
+
+  // name tree deeper than MaxPdfNameTreeDepth: read what can be read, but do
+  // not write it anew (entries would get lost)
+  SetLength(objs, 2 + MaxPdfNameTreeDepth + 2);
+  for i := 2 to High(objs) do begin
+    objs[i] := U8(Format('<< /Kids [%d 0 R] >>', [i + 2]));
+  end;
+  objs[High(objs)] := U8('<< /Names [(a.txt) << /Type /Filespec /F (a.txt) >>] >>');
+  r := TAbdecker.Info(PdfOf(objs), info, msgs);
+  Check(r = abNoInvoice, 'Zu tiefer Namensbaum lesen', TAbdecker.ResultText(r));
+  r := TAbdecker.Embed(PdfOf(objs), xml, res, msgs);
+  Check((r = abBrokenPDF) and (Pos('name tree', MsgText(msgs, 'EMBED-BROKEN')) > 0),
+    'Zu tiefer Namensbaum: nicht einbetten', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
+
+  // Flate bomb: 129 MB of zeros, deflated twice to a few hundred bytes
+  SetLength(data, 129 * 1024 * 1024);
+  FillChar(data[0], Length(data), 0);
+  data := Deflate(Deflate(data));
+  r := TAbdecker.Info(PdfOf(InvoiceObjs(StreamObj('/Filter [/FlateDecode /FlateDecode]', data))),
+    info, msgs);
+  s := MsgText(msgs, 'PDF-STREAM');
+  Check((r = abNoInvoice) and (Pos('limit', s) > 0), 'Flate-Bombe gestoppt', TAbdecker.ResultText(r) + ' ' + s);
+
+  // predictor: a row of 1 GB for a stream of a few bytes
+  r := TAbdecker.Info(PdfOf(InvoiceObjs(StreamObj(
+    '/Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 1000000000 >>', Deflate(xml)))), info, msgs);
+  s := MsgText(msgs, 'PDF-STREAM');
+  Check((r = abNoInvoice) and (Pos('predictor', s) > 0), 'Predictor mit riesiger Zeile', TAbdecker.ResultText(r) + ' ' + s);
+
+  // object stream with offsets before its data (read memory before the buffer)
+  for i := 0 to High(BadOffsets) do begin
+    s := BadOffsets[i];
+    objs := InvoiceObjs(U8('null'));
+    objs[3] := StreamObj('/Type /ObjStm /N 1 /First 12', U8(Format('%-12s', ['6 ' + s]) + '<< /Type /EmbeddedFile >>'));
+    objs[2] := U8('<< /Type /Filespec /F (factur-x.xml) /EF << /F 6 0 R >> >>');
+    r := TAbdecker.Info(PdfOf(objs, true), info, msgs);
+    Check(r = abNoInvoice, 'Objekt-Stream mit Offset ' + s, TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
+  end;
+
+  // a chain of streams, each /Length refers to the next (stack overflow)
+  SetLength(objs, 20000);
+  objs[0] := U8('<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(factur-x.xml) 3 0 R] >> >> >>');
+  objs[1] := U8('<< /Type /Pages /Kids [] /Count 0 >>');
+  objs[2] := U8('<< /Type /Filespec /F (factur-x.xml) /EF << /F 4 0 R >> >>');
+  for i := 3 to High(objs) - 1 do begin
+    objs[i] := U8(Format('<< /Length %d 0 R >>'#10'stream'#10'x'#10'endstream', [i + 2]));
+  end;
+  objs[High(objs)] := U8('1');
+  objs[3] := Join([U8('<< /Length 5 0 R >>'#10'stream'#10), xml, U8(#10'endstream')]);
+  r := TAbdecker.Info(PdfOf(objs), info, msgs);
+  Check(r = abOK, 'Kette von /Length-Verweisen', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
+
+  // XML: nesting and attributes
+  s := '';
+  for i := 1 to MaxXmlDepth + 1 do begin
+    s := '<a>' + s + '</a>';
+  end;
+  r := TAbdecker.Info(U8(s), info, msgs);
+  Check((r = abBrokenXML) and (Pos('deeper than', MsgText(msgs, 'XML-SYNTAX')) > 0), 'XML zu tief verschachtelt',
+    TAbdecker.ResultText(r) + ' ' + MsgText(msgs, 'XML-SYNTAX'));
+  r := TAbdecker.Info(U8(Copy(s, 4, Length(s) - 7)), info, msgs);
+  Check(r = abUnknownFormat, 'XML mit MaxXmlDepth Ebenen geht', TAbdecker.ResultText(r));
+  s := '';
+  for i := 1 to MaxXmlAttrs + 1 do begin
+    s := s + Format(' a%d="x"', [i]);
+  end;
+  r := TAbdecker.Info(U8('<a' + s + '/>'), info, msgs);
+  Check((r = abBrokenXML) and (Pos('attributes', MsgText(msgs, 'XML-SYNTAX')) > 0), 'XML mit zu vielen Attributen',
+    TAbdecker.ResultText(r) + ' ' + MsgText(msgs, 'XML-SYNTAX'));
 end;
 
 procedure TestDecimal;
@@ -451,7 +632,7 @@ var
   r: TAbResult;
 begin
   Writeln('Modell');
-  r := TAbdecker.LoadFromBytes(U8(CIIFull), inv, msgs);
+  r := TAbdecker.Load(U8(CIIFull), inv, msgs);
   Check(r = abOK, 'CII laden', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
   Check(inv.Info.Profile = eiprofXRechnung, 'Info im Modell');
   Check((inv.Number = 'R1') and (inv.IssueDate = '2024-03-01'), 'BT-1, BT-2');
@@ -477,11 +658,11 @@ begin
   Check((Length(inv.Unmapped) = 1) and (inv.Unmapped[0] = 'Extra = ?'), 'Nicht abgebildetes Element gemeldet',
     IntToStr(Length(inv.Unmapped)));
 
-  r := TAbdecker.LoadFromBytes(U8(UBL), inv, msgs);
+  r := TAbdecker.Load(U8(UBL), inv, msgs);
   Check(r = abOK, 'UBL laden');
   Check((inv.Number = '4711') and (inv.Seller.Name = 'Seller') and (inv.Totals.DuePayable.ToString = '10.00'), 'UBL-Felder');
 
-  r := TAbdecker.LoadFromBytes(BuildPdf(U8(CIIFull), true, true, false), inv, msgs);
+  r := TAbdecker.Load(BuildPdf(U8(CIIFull), true, true, false), inv, msgs);
   Check((r = abOK) and (inv.Info.Container = eicontPDF) and (inv.Number = 'R1'), 'Modell aus PDF');
 end;
 
@@ -651,16 +832,16 @@ begin
     for oth := false to true do begin
       name := Format(' (Xref-Stream=%s, anderer Anhang=%s)', [BoolToStr(stm, true), BoolToStr(oth, true)]);
       pdf := BuildTestPdf(XMP_PDFA2, stm, oth);
-      r := TAbdecker.InfoFromBytes(pdf, info, msgs);
+      r := TAbdecker.Info(pdf, info, msgs);
       Check(r = abNoInvoice, 'Test-PDF ohne Rechnung' + name, TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
-      r := TAbdecker.EmbedBytes(pdf, xml, outPdf, msgs);
+      r := TAbdecker.Embed(pdf, xml, outPdf, msgs);
       Check(r = abOK, 'Einbetten' + name, TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
       if r <> abOK then continue;
       Check(CompareMem(@outPdf[0], @pdf[0], Length(pdf)), 'Original unverändert vorne' + name);
       tail := TEncoding.ANSI.GetString(Copy(outPdf, Length(pdf), MaxInt));
       Check((Pos('/Type /XRef', tail) > 0) = stm, 'Xref-Form wie im Original' + name);
       Check(Pos('/Prev ', tail) > 0, 'Update verweist auf das alte Xref' + name);
-      r := TAbdecker.InfoFromBytes(outPdf, info, msgs);
+      r := TAbdecker.Info(outPdf, info, msgs);
       Check(r = abOK, 'Ergebnis wird erkannt' + name, MsgCodes(msgs));
       Check(Length(msgs) = 0, 'Ergebnis ohne Meldungen' + name, MsgCodes(msgs));
       Check(info.InvoiceFileName = 'xrechnung.xml', 'Dateiname xrechnung.xml (Profil XRECHNUNG)' + name, info.InvoiceFileName);
@@ -673,68 +854,68 @@ begin
         Check(Length(info.Attachments) = 2, 'Vorhandener Anhang bleibt' + name, IntToStr(Length(info.Attachments)));
         Check(Contains(outPdf, '/Dests 6 0 R'), 'Sprungziele bleiben' + name);
       end;
-      r := TAbdecker.ExtractXMLFromBytes(outPdf, got, name, msgs);
+      r := TAbdecker.ExtractXML(outPdf, got, name, msgs);
       Check((r = abOK) and (Length(got) = Length(xml)) and CompareMem(@got[0], @xml[0], Length(xml)),
         'XML Byte für Byte unverändert');
       // embedding a second time is refused
-      r := TAbdecker.EmbedBytes(outPdf, xml, twice, msgs);
+      r := TAbdecker.Embed(outPdf, xml, twice, msgs);
       Check((r = abUnsupported) and HasMsg(msgs, 'EMBED-EXISTS'), 'Zweites Einbetten abgelehnt');
     end;
   end;
 
   // no metadata, no PDF/A
-  r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), xml, outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf('', false, false), xml, outPdf, msgs);
   Check((r = abOK) and HasMsg(msgs, 'EMBED-NO-PDFA'), 'Kein PDF/A: eingebettet mit Warnung', MsgCodes(msgs));
-  TAbdecker.InfoFromBytes(outPdf, info, msgs);
+  TAbdecker.Info(outPdf, info, msgs);
   Check((info.XMPConformanceLevel = 'XRECHNUNG') and (info.PDFAPart = ''), 'Neues XMP ohne PDF/A-Kennung');
 
   // PDF/A-1 with another extension schema: part 3, our schema added to the bag
-  r := TAbdecker.EmbedBytes(BuildTestPdf(XMP_PDFA1_EXT, false, false), xml, outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf(XMP_PDFA1_EXT, false, false), xml, outPdf, msgs);
   Check((r = abOK) and HasMsg(msgs, 'EMBED-PDFA1'), 'PDF/A-1: Hinweis', MsgCodes(msgs));
-  TAbdecker.InfoFromBytes(outPdf, info, msgs);
+  TAbdecker.Info(outPdf, info, msgs);
   Check((info.PDFAPart = '3') and (Length(msgs) = 0), 'PDF/A-1 wird als PDF/A-3 gekennzeichnet', info.PDFAPart + ' ' + MsgCodes(msgs));
   Check(Contains(outPdf, 'urn:other#') and (Pos('<pdfaExtension:schemas>', TEncoding.ANSI.GetString(outPdf)) =
     LastDelimiter('<', Copy(TEncoding.ANSI.GetString(outPdf), 1, Pos('<pdfaExtension:schemas>', TEncoding.ANSI.GetString(outPdf))))),
     'Erweiterungsschema in die vorhandene Liste');
 
   // the PDF was ZUGFeRD before: XMP has fx already (attribute form), no attachment
-  r := TAbdecker.EmbedBytes(BuildTestPdf(XMP, false, false), U8(CII('urn:cen.eu:en16931:2017', 'X')), outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf(XMP, false, false), U8(CII('urn:cen.eu:en16931:2017', 'X')), outPdf, msgs);
   Check(r = abOK, 'Ehemaliges ZUGFeRD-PDF', MsgCodes(msgs));
-  TAbdecker.InfoFromBytes(outPdf, info, msgs);
+  TAbdecker.Info(outPdf, info, msgs);
   Check((info.XMPConformanceLevel = 'EN 16931') and (info.InvoiceFileName = 'factur-x.xml') and (Length(msgs) = 0),
     'Vorhandene fx-Angaben aktualisiert', info.XMPConformanceLevel + ' ' + MsgCodes(msgs));
 
   // UBL: converted to CII; Peppol BIS as EN 16931; content outside EN 16931 lost with a warning
-  r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), U8(UBL), outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf('', false, false), U8(UBL), outPdf, msgs);
   Check((r = abOK) and HasMsg(msgs, 'EMBED-UBL') and not HasMsg(msgs, 'EMBED-UBL-LOST'), 'UBL als CII eingebettet',
     MsgCodes(msgs));
-  TAbdecker.ExtractXMLFromBytes(outPdf, got, name, msgs);
-  TAbdecker.InfoFromBytes(got, info, msgs);
+  TAbdecker.ExtractXML(outPdf, got, name, msgs);
+  TAbdecker.Info(got, info, msgs);
   Check((info.Syntax = eisynCII) and (info.Profile = eiprofXRechnung) and (name = 'xrechnung.xml'),
     'UBL: eingebettet ist CII (XRechnung)', TAbdecker.SyntaxCode(info.Syntax) + ' ' + name);
-  r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), U8(StringReplace(UBL,
+  r := TAbdecker.Embed(BuildTestPdf('', false, false), U8(StringReplace(UBL,
     'urn:xeinkauf.de:kosit:xrechnung_3.0', 'urn:fdc:peppol.eu:2017:poacc:billing:3.0', [])), outPdf, msgs);
   Check((r = abOK) and HasMsg(msgs, 'EMBED-PEPPOL'), 'Peppol-UBL als EN 16931', MsgCodes(msgs));
-  TAbdecker.InfoFromBytes(outPdf, info, msgs);
+  TAbdecker.Info(outPdf, info, msgs);
   Check((info.XMPConformanceLevel = 'EN 16931') and (info.InvoiceFileName = 'factur-x.xml') and
     (info.GuidelineID = 'urn:cen.eu:en16931:2017'), 'Peppol-UBL: Profil EN 16931',
     info.XMPConformanceLevel + ' ' + info.GuidelineID);
-  r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), U8(StringReplace(UBL,
+  r := TAbdecker.Embed(BuildTestPdf('', false, false), U8(StringReplace(UBL,
     '<cac:AccountingSupplierParty>', '<cac:PrepaidPayment><cbc:ID>P-1</cbc:ID></cac:PrepaidPayment>' +
     '<cac:AccountingSupplierParty>', [])), outPdf, msgs);
   Check((r = abOK) and HasMsg(msgs, 'EMBED-UBL-LOST') and (Pos('PrepaidPayment/ID', MsgText(msgs, 'EMBED-UBL-LOST')) > 0),
     'UBL: nicht abgebildeter Inhalt als Warnung', MsgCodes(msgs));
 
   // refusals
-  r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), BuildTestPdf('', false, false), outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf('', false, false), BuildTestPdf('', false, false), outPdf, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'EMBED-NOT-XML'), 'PDF als Rechnung abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.EmbedBytes(xml, xml, outPdf, msgs);
+  r := TAbdecker.Embed(xml, xml, outPdf, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'EMBED-NOT-PDF'), 'XML als PDF abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.EmbedBytes(BuildPdf(xml, true, false, false), xml, outPdf, msgs);
+  r := TAbdecker.Embed(BuildPdf(xml, true, false, false), xml, outPdf, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'EMBED-EXISTS'), 'PDF mit Rechnung abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.EmbedBytes(BuildPdf(xml, false, false, true), xml, outPdf, msgs);
+  r := TAbdecker.Embed(BuildPdf(xml, false, false, true), xml, outPdf, msgs);
   Check(r = abBrokenPDF, 'PDF mit kaputter Struktur abgelehnt', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
-  r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), U8(CII('urn:cen.eu:en16931:2017', 'X')), outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf('', false, false), U8(CII('urn:cen.eu:en16931:2017', 'X')), outPdf, msgs);
   Check((r = abOK) and HasMsg(msgs, 'EMBED-CHECK'), 'Prüffehler der Rechnung als Hinweis', MsgCodes(msgs));
 end;
 
@@ -980,7 +1161,8 @@ var
 begin
   Writeln('Prüfregeln');
   inv := ValidInvoice;
-  Check(TAbdecker.Check(inv, rep), 'Gültige XRechnung ohne Fehler', Codes(rep));
+  Check(TAbdecker.Check(inv, rep) = abOK, 'Check(Inv) liefert abOK');
+  Check(not rep.Failed, 'Gültige XRechnung ohne Fehler', Codes(rep));
   Check(Length(rep.NotChecked) = 0, 'Gültige XRechnung: alles geprüft', IntToStr(Length(rep.NotChecked)));
   Check((Length(rep.RuleSets) = 2) and (rep.RuleSets[1] = 'XRechnung 3.0'), 'Regelwerke EN 16931 + XRechnung');
   Expect('Gültig', inv, '');
@@ -1058,7 +1240,8 @@ begin
   inv.Totals.TaxExclusive := D('949.00'); inv.Taxes[0].TaxableAmount := D('949.00');
   inv.Totals.TaxInclusive := D('1129.50'); inv.Totals.DuePayable := D('1129.50');
   Expect('R120 Menge x Preis (Warnung)', inv, 'PEPPOL-EN16931-R120');
-  Check(TAbdecker.Check(inv, rep) and (rep.Warnings = 1), 'Warnung ändert das Ergebnis nicht');
+  TAbdecker.Check(inv, rep);
+  Check(not rep.Failed and (rep.Warnings = 1), 'Warnung ändert das Ergebnis nicht');
   Check(rep.Messages[0].Origin = aboOfficial, 'R120 bei XRechnung 3.0: offizielle Regel');
   inv.Info.Profile := eiprofEN16931;
   inv.Specification := 'urn:cen.eu:en16931:2017';
@@ -1131,12 +1314,12 @@ begin
     for oth := false to true do begin
       name := Format(' (Xref-Stream=%s, anderer Anhang=%s)', [BoolToStr(stm, true), BoolToStr(oth, true)]);
       pdf := BuildTestPdf(XMP_PDFA2, stm, oth);
-      r := TAbdecker.EmbedBytes(pdf, xml, embedded, msgs);
+      r := TAbdecker.Embed(pdf, xml, embedded, msgs);
       if r <> abOK then begin
         Check(false, 'Einbetten vor dem Entfernen' + name, MsgCodes(msgs));
         continue;
       end;
-      r := TAbdecker.StripBytes(embedded, stripped, xmlName, msgs);
+      r := TAbdecker.Strip(embedded, stripped, xmlName, msgs);
       Check(r = abOK, 'Entfernen' + name, TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
       if r <> abOK then continue;
       Check(xmlName = 'xrechnung.xml', 'Name der entfernten Datei' + name, xmlName);
@@ -1145,7 +1328,7 @@ begin
       Check(not CompareMem(@stripped[0], @embedded[0], Length(embedded)), 'XML-Daten überschrieben' + name);
       Check((Pos('/Type /XRef', TEncoding.ANSI.GetString(Copy(stripped, Length(embedded), MaxInt))) > 0) = stm,
         'Xref-Form wie im Original' + name);
-      r := TAbdecker.InfoFromBytes(stripped, info, msgs);
+      r := TAbdecker.Info(stripped, info, msgs);
       Check(r = abNoInvoice, 'Keine Rechnung mehr' + name, TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
       Check(info.XMPConformanceLevel = '', 'fx-Angaben aus dem XMP entfernt' + name, info.XMPConformanceLevel);
       Check((info.PDFAPart = '3') and Contains(stripped, 'Testdokument'), 'Übriges XMP bleibt' + name);
@@ -1158,39 +1341,39 @@ begin
         Check(Length(info.Attachments) = 0, 'Keine Anhänge mehr' + name, IntToStr(Length(info.Attachments)));
       end;
       // embed again, strip again
-      r := TAbdecker.EmbedBytes(stripped, xml, again, msgs);
-      Check((r = abOK) and (TAbdecker.ExtractXMLFromBytes(again, got, xmlName, msgs) = abOK) and
+      r := TAbdecker.Embed(stripped, xml, again, msgs);
+      Check((r = abOK) and (TAbdecker.ExtractXML(again, got, xmlName, msgs) = abOK) and
         (Length(got) = Length(xml)), 'Wieder einbetten' + name, MsgCodes(msgs));
-      r := TAbdecker.StripBytes(again, stripped, xmlName, msgs);
-      Check((r = abOK) and (TAbdecker.InfoFromBytes(stripped, info, msgs) = abNoInvoice),
+      r := TAbdecker.Strip(again, stripped, xmlName, msgs);
+      Check((r = abOK) and (TAbdecker.Info(stripped, info, msgs) = abNoInvoice),
         'Zweimal entfernen' + name, MsgCodes(msgs));
     end;
   end;
 
   // the XML data is gone from the file: uncompressed and compressed
   embedded := BuildPdf(xml, true, false, false);
-  r := TAbdecker.StripBytes(embedded, stripped, xmlName, msgs);
+  r := TAbdecker.Strip(embedded, stripped, xmlName, msgs);
   Check((r = abOK) and (BytesPos(embedded, xml) >= 0) and (BytesPos(stripped, xml) < 0) and
     (BytesPos(stripped, U8('Muster GmbH')) < 0) and (Length(msgs) = 0), 'Unkomprimierte XML-Daten überschrieben',
     MsgCodes(msgs));
-  Check(TAbdecker.InfoFromBytes(stripped, info, msgs) = abNoInvoice, 'Nach dem Überschreiben lesbar', MsgCodes(msgs));
+  Check(TAbdecker.Info(stripped, info, msgs) = abNoInvoice, 'Nach dem Überschreiben lesbar', MsgCodes(msgs));
 
   // hand-made ZUGFeRD PDF: fx in attribute form, no other attachment
   embedded := BuildPdf(xml, true, true, false);
-  r := TAbdecker.StripBytes(embedded, stripped, xmlName, msgs);
+  r := TAbdecker.Strip(embedded, stripped, xmlName, msgs);
   Check((r = abOK) and (xmlName = 'factur-x.xml'), 'Entfernen (fx als Attribute)', MsgCodes(msgs));
   Check((BytesPos(embedded, Deflate(xml)) >= 0) and (BytesPos(stripped, Deflate(xml)) < 0),
     'Komprimierte XML-Daten überschrieben');
-  r := TAbdecker.InfoFromBytes(stripped, info, msgs);
+  r := TAbdecker.Info(stripped, info, msgs);
   Check((r = abNoInvoice) and (info.XMPConformanceLevel = '') and (info.PDFAPart = '3'),
     'fx-Attribute entfernt, pdfaid bleibt', info.XMPConformanceLevel + ' ' + info.PDFAPart);
 
   // fx mixed with other properties: only the fx properties go
-  r := TAbdecker.EmbedBytes(BuildTestPdf(XMP_MIXED, false, false), xml, embedded, msgs);
+  r := TAbdecker.Embed(BuildTestPdf(XMP_MIXED, false, false), xml, embedded, msgs);
   Check((r = abOK) and not HasMsg(msgs, 'EMBED-XMP'), 'Gemischtes XMP: eingebettet, XMP erhalten', MsgCodes(msgs));
-  r := TAbdecker.StripBytes(embedded, stripped, xmlName, msgs);
+  r := TAbdecker.Strip(embedded, stripped, xmlName, msgs);
   Check((r = abOK) and not HasMsg(msgs, 'STRIP-XMP'), 'Gemischtes XMP: entfernt', MsgCodes(msgs));
-  r := TAbdecker.InfoFromBytes(stripped, info, msgs);
+  r := TAbdecker.Info(stripped, info, msgs);
   Check((r = abNoInvoice) and (info.XMPConformanceLevel = '') and (info.XMPDocumentFileName = '') and
     (info.PDFAPart = '3') and (info.PDFAConformance = 'B'), 'Gemischtes XMP: fx weg, pdfaid bleibt',
     info.XMPConformanceLevel + '|' + info.XMPDocumentFileName + '|' + info.PDFAPart + info.PDFAConformance);
@@ -1200,25 +1383,25 @@ begin
     (Pos('fx:', tail) = 0) and (Pos('xmlns:fx', tail) = 0) and
     (Pos('<pdfaid:part>3</pdfaid:part>'#10'  <adt:DocumentType>', tail) > 0),
     'Gemischtes XMP: andere Angaben und Zeilen bleiben', tail);
-  r := TAbdecker.EmbedBytes(BuildTestPdf(XMP_ROOTDECL, false, false), xml, embedded, msgs);
-  r := TAbdecker.StripBytes(embedded, stripped, xmlName, msgs);
+  r := TAbdecker.Embed(BuildTestPdf(XMP_ROOTDECL, false, false), xml, embedded, msgs);
+  r := TAbdecker.Strip(embedded, stripped, xmlName, msgs);
   Check((r = abOK) and HasMsg(msgs, 'STRIP-XMP'), 'fx auf rdf:RDF deklariert: Warnung', MsgCodes(msgs));
-  Check(TAbdecker.InfoFromBytes(stripped, info, msgs) = abNoInvoice, 'fx auf rdf:RDF deklariert: Rechnung entfernt');
+  Check(TAbdecker.Info(stripped, info, msgs) = abNoInvoice, 'fx auf rdf:RDF deklariert: Rechnung entfernt');
 
   // signed (detected by /ByteRange): the bytes stay, the reference goes
   pdf := BuildTestPdf(StringReplace(XMP_PDFA2, 'Testdokument', 'Testdokument /ByteRange', []), false, false);
-  r := TAbdecker.EmbedBytes(pdf, xml, embedded, msgs);
-  r := TAbdecker.StripBytes(embedded, stripped, xmlName, msgs);
+  r := TAbdecker.Embed(pdf, xml, embedded, msgs);
+  r := TAbdecker.Strip(embedded, stripped, xmlName, msgs);
   Check((r = abOK) and HasMsg(msgs, 'STRIP-SIGNED') and CompareMem(@stripped[0], @embedded[0], Length(embedded)),
     'Signiertes PDF: Daten bleiben', MsgCodes(msgs));
-  Check(TAbdecker.InfoFromBytes(stripped, info, msgs) = abNoInvoice, 'Signiertes PDF: Rechnung entfernt');
+  Check(TAbdecker.Info(stripped, info, msgs) = abNoInvoice, 'Signiertes PDF: Rechnung entfernt');
 
   // refusals
-  r := TAbdecker.StripBytes(BuildTestPdf(XMP_PDFA2, false, true), stripped, xmlName, msgs);
+  r := TAbdecker.Strip(BuildTestPdf(XMP_PDFA2, false, true), stripped, xmlName, msgs);
   Check((r = abNoInvoice) and (Length(stripped) = 0), 'PDF ohne Rechnung', TAbdecker.ResultText(r));
-  r := TAbdecker.StripBytes(xml, stripped, xmlName, msgs);
+  r := TAbdecker.Strip(xml, stripped, xmlName, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'STRIP-NOT-PDF'), 'XML abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.StripBytes(BuildPdf(xml, true, false, true), stripped, xmlName, msgs);
+  r := TAbdecker.Strip(BuildPdf(xml, true, false, true), stripped, xmlName, msgs);
   Check(r = abBrokenPDF, 'PDF mit kaputter Struktur abgelehnt', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
 end;
 
@@ -1253,12 +1436,12 @@ begin
   docs[0] := Doc('Leistungsnachweis.pdf', '%PDF-1.4 test');
   docs[1] := Doc('Stunden & Kosten.csv', 'a;b'#10'1;2');
   docs[1].Description := 'Stunden <März>';
-  TAbdecker.LoadFromBytes(xml, before, msgs);
+  TAbdecker.Load(xml, before, msgs);
   TAbdecker.Check(before, repBefore);
-  r := TAbdecker.AttachBytes(xml, docs, outXml, msgs);
+  r := TAbdecker.Attach(xml, docs, outXml, msgs);
   Check(r = abOK, 'CII: zwei Anhänge', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
   if r = abOK then begin
-    TAbdecker.LoadFromBytes(outXml, inv, msgs);
+    TAbdecker.Load(outXml, inv, msgs);
     Check(Length(inv.Documents) = Length(before.Documents) + 2, 'CII: Anhänge im Modell');
     if Length(inv.Documents) >= 2 then begin
       Check((inv.Documents[High(inv.Documents) - 1].MimeType = 'application/pdf') and
@@ -1277,15 +1460,15 @@ begin
     Check((Pos('<!-- abdecker ', s) = 1) and (Copy(s, k, Length(CIIFull) div 2) = Copy(CIIFull, 1, Length(CIIFull) div 2)),
       'CII: Anfang unverändert');
     // the same file again is refused
-    r := TAbdecker.AttachBytes(outXml, OneDoc(docs[0]), twice, msgs);
+    r := TAbdecker.Attach(outXml, OneDoc(docs[0]), twice, msgs);
     Check((r = abUnsupported) and HasMsg(msgs, 'ATTACH-EXISTS'), 'Doppelter Anhang abgelehnt', MsgCodes(msgs));
   end;
 
   // UBL: the documents go before AccountingSupplierParty
-  r := TAbdecker.AttachBytes(U8(UBL), OneDoc(Doc('C:/tmp/sub\scan.png', 'PNG')), outXml, msgs);
+  r := TAbdecker.Attach(U8(UBL), OneDoc(Doc('C:/tmp/sub\scan.png', 'PNG')), outXml, msgs);
   Check(r = abOK, 'UBL: Anhang', TAbdecker.ResultText(r) + ' ' + MsgCodes(msgs));
   if r = abOK then begin
-    TAbdecker.LoadFromBytes(outXml, inv, msgs);
+    TAbdecker.Load(outXml, inv, msgs);
     Check((Length(inv.Documents) = 1) and (inv.Documents[0].MimeType = 'image/png') and
       (inv.Documents[0].FileName = 'scan.png'), 'UBL: Anhang im Modell');
     s := TEncoding.UTF8.GetString(outXml);
@@ -1296,15 +1479,15 @@ begin
   end;
 
   // refusals
-  r := TAbdecker.AttachBytes(xml, OneDoc(Doc('notes.txt', 'x')), outXml, msgs);
+  r := TAbdecker.Attach(xml, OneDoc(Doc('notes.txt', 'x')), outXml, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'ATTACH-TYPE'), 'Dateityp abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.AttachBytes(xml, OneDoc(Doc('leer.pdf', '')), outXml, msgs);
+  r := TAbdecker.Attach(xml, OneDoc(Doc('leer.pdf', '')), outXml, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'ATTACH-EMPTY'), 'Leere Datei abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.AttachBytes(U8(CII('urn:factur-x.eu:1p0:minimum', 'X')), OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
+  r := TAbdecker.Attach(U8(CII('urn:factur-x.eu:1p0:minimum', 'X')), OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'ATTACH-PROFILE'), 'MINIMUM abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.AttachBytes(BuildPdf(xml, true, false, false), OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
+  r := TAbdecker.Attach(BuildPdf(xml, true, false, false), OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'ATTACH-PDF'), 'PDF abgelehnt', MsgCodes(msgs));
-  r := TAbdecker.AttachBytes(xml, nil, outXml, msgs);
+  r := TAbdecker.Attach(xml, nil, outXml, msgs);
   Check((r = abUnsupported) and HasMsg(msgs, 'ATTACH-NONE'), 'Ohne Dateien abgelehnt', MsgCodes(msgs));
 end;
 
@@ -1391,7 +1574,7 @@ begin
     exit;
   end;
   xml := ReadFileBytes(x);
-  r := TAbdecker.AttachmentsFromBytes(xml, files, msgs);
+  r := TAbdecker.Attachments(xml, files, msgs);
   Check((r = abOK) and (Length(files) = 0), 'XML ohne Anhänge', IntToStr(Length(files)));
   SetLength(docs, 2);
   docs[0] := Default(TEInvoiceDocument);
@@ -1400,8 +1583,8 @@ begin
   docs[1] := Default(TEInvoiceDocument);
   docs[1].FileName := 'b.csv';
   docs[1].Content := TEncoding.ASCII.GetBytes('x;y'#13#10'1;2');
-  Check(TAbdecker.AttachBytes(xml, docs, res, msgs) = abOK, 'Anhängen für den Rundlauf');
-  r := TAbdecker.AttachmentsFromBytes(res, files, msgs);
+  Check(TAbdecker.Attach(xml, docs, res, msgs) = abOK, 'Anhängen für den Rundlauf');
+  r := TAbdecker.Attachments(res, files, msgs);
   Check((r = abOK) and (Length(files) = 2) and (files[0].Source = eisrcInvoice) and (files[0].Name = 'a.pdf') and
     (files[0].MimeType = 'application/pdf') and (TEncoding.ASCII.GetString(files[0].Content) = '%PDF-1.4 test') and
     (files[1].Name = 'b.csv') and (Length(files[1].Content) = 8), 'Rundlauf: angehängte Dateien kommen mit Inhalt zurück');
@@ -1411,7 +1594,7 @@ begin
     (files[0].Name = 'factur-x.xml') and (Length(files[0].Content) > 1000), 'PDF: die Rechnung als markierter Anhang');
   r := TAbdecker.Attachments(f + 'unstructured' + PathDelim + 'RE-E-974-Hetzner_2016-01-19_R0005532486.pdf', files, msgs);
   Check((r = abOK) and (Length(files) = 0), 'PDF ohne Rechnung: abOK, keine Anhänge');
-  r := TAbdecker.AttachmentsFromBytes(TEncoding.ASCII.GetBytes('hello'), files, msgs);
+  r := TAbdecker.Attachments(TEncoding.ASCII.GetBytes('hello'), files, msgs);
   Check(r = abUnknownFormat, 'Weder PDF noch XML', TAbdecker.ResultText(r));
   s := TAbdecker.AttachmentsToJson('x', abOK, nil, nil, true);
   Check(Pos('"attachments": [],', s) > 0, 'Leere Anhangliste als JSON', s);
@@ -1429,27 +1612,27 @@ begin
   mark := '<!-- abdecker ' + AbdeckerVersion + ' by ' + AbdeckerAuthor;
   // XML: after the declaration, line breaks as in the file, replaced on the next change
   xml := U8(CII('urn:cen.eu:en16931:2017', 'X'));
-  r := TAbdecker.AttachBytes(xml, OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
+  r := TAbdecker.Attach(xml, OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
   s := TEncoding.UTF8.GetString(outXml);
   Check((r = abOK) and (Pos('?>'#10 + mark + #10'     ' + AbdeckerRepo + #10'     ' + AbdeckerHome + ' -->'#10 +
     '<!-- Testrechnung -->', s) > 0), 'XML: Kommentar nach der Deklaration', MsgCodes(msgs));
-  r := TAbdecker.AttachBytes(outXml, OneDoc(Doc('b.pdf', 'y')), again, msgs);
+  r := TAbdecker.Attach(outXml, OneDoc(Doc('b.pdf', 'y')), again, msgs);
   Check((r = abOK) and (CountOf('<!-- abdecker ', TEncoding.UTF8.GetString(again)) = 1),
     'XML: Kommentar wird ersetzt, nicht verdoppelt');
   xml := U8(StringReplace(CII('urn:cen.eu:en16931:2017', 'X'), #10, #13#10, [rfReplaceAll]));
-  r := TAbdecker.AttachBytes(xml, OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
+  r := TAbdecker.Attach(xml, OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
   Check((r = abOK) and (Pos('?>'#13#10 + mark + #13#10'     ', TEncoding.UTF8.GetString(outXml)) > 0),
     'XML: Zeilenende CRLF wie in der Datei');
-  r := TAbdecker.AttachBytes(U8(UBL), OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
+  r := TAbdecker.Attach(U8(UBL), OneDoc(Doc('a.pdf', 'x')), outXml, msgs);
   Check((r = abOK) and (Pos(mark + ', ' + AbdeckerRepo + ', ' + AbdeckerHome + ' --><Invoice ',
     TEncoding.UTF8.GetString(outXml)) = 1), 'XML: einzeilig, ohne Deklaration vorne');
 
   // PDF: producer in the Info dictionary and in the XMP
   producer := 'abdecker ' + AbdeckerVersion + ' (' + AbdeckerHome + ')';
-  r := TAbdecker.EmbedBytes(BuildTestPdf(XMP_PDFA2, false, false), U8(CIIFull), outPdf, msgs);
+  r := TAbdecker.Embed(BuildTestPdf(XMP_PDFA2, false, false), U8(CIIFull), outPdf, msgs);
   Check((r = abOK) and Contains(outPdf, '/Producer (abdecker ' + AbdeckerVersion + ' \(' + AbdeckerHome + '\))') and
     Contains(outPdf, '<pdf:Producer>' + producer + '</pdf:Producer>'), 'PDF: Producer in Info und XMP', MsgCodes(msgs));
-  r := TAbdecker.StripBytes(outPdf, stripped, xmlName, msgs);
+  r := TAbdecker.Strip(outPdf, stripped, xmlName, msgs);
   s := TEncoding.ANSI.GetString(Copy(stripped, Length(outPdf), MaxInt));
   Check((r = abOK) and (Pos('/Producer (abdecker ', s) > 0) and (Pos('; abdecker', s) = 0) and
     (Pos('<pdf:Producer>' + producer + '</pdf:Producer>', s) > 0), 'PDF: eigener Producer ersetzt, nicht verdoppelt',
@@ -1457,7 +1640,7 @@ begin
   f := Root + 'testdata' + PathDelim + 'external' + PathDelim + 'corpus' + PathDelim + 'corpus-master' + PathDelim +
     'XML-Rechnung' + PathDelim + 'FX' + PathDelim + 'EN16931_Einfach.pdf';
   if FileExists(f) then begin
-    r := TAbdecker.StripBytes(ReadFileBytes(f), stripped, xmlName, msgs);
+    r := TAbdecker.Strip(ReadFileBytes(f), stripped, xmlName, msgs);
     Check((r = abOK) and Contains(stripped, '; abdecker ' + AbdeckerVersion + ' \('),
       'PDF: an den vorhandenen Producer angehängt', MsgCodes(msgs));
   end;
@@ -1699,7 +1882,7 @@ begin
     for i := 0 to files.Count - 1 do begin
       name := ChangeFileExt(ExtractFileName(files[i]), '');
       Check(FileExists(Root + 'templates' + PathDelim + name + '.json'), name + ': JSON-Vorlage vorhanden');
-      r := TAbdecker.CheckFile(files[i], inv, rep);
+      r := TAbdecker.Check(files[i], inv, rep);
       Check((r = abOK) and (Length(rep.Messages) = 0), name + ': fehlerfrei', MsgCodes(rep.Messages));
       if name = 'minimal' then continue;
 
@@ -1710,7 +1893,7 @@ begin
         other := StringReplace(xml, GuidelineEN, GuidelineXR, []);
       end;
 
-      r := TAbdecker.CheckBytes(U8(other), inv, rep);
+      r := TAbdecker.Check(U8(other), inv, rep);
       Check((other <> xml) and (r = abOK) and (Length(rep.Messages) = 0), name + ': fehlerfrei auch im anderen Profil',
         MsgCodes(rep.Messages));
     end;
@@ -1845,10 +2028,10 @@ begin
     for i := 0 to files.Count - 1 do begin
       rel := StringReplace(Copy(files[i], Length(dir) + 2, MaxInt), '\', '/', [rfReplaceAll]);
       data := ReadFileBytes(files[i]);
-      TAbdecker.InfoFromBytes(data, info, msgs);
+      TAbdecker.Info(data, info, msgs);
       xml := nil;
       if (info.Container = eicontPDF) and (info.InvoiceFileName <> '') then begin
-        r := TAbdecker.StripBytes(data, outData, xmlName, msgs);
+        r := TAbdecker.Strip(data, outData, xmlName, msgs);
         Check(r <> abInternalError, 'Entfernen ohne internen Fehler: ' + rel, MsgCodes(msgs));
         if r = abOK then begin
           Inc(nStrip);
@@ -1856,7 +2039,7 @@ begin
             Inc(nKept);
             Writeln('  XML-Daten bleiben: ', rel, ' ', MsgCodes(msgs));
           end;
-          r := TAbdecker.InfoFromBytes(outData, info2, m2);
+          r := TAbdecker.Info(outData, info2, m2);
           Check((r = abNoInvoice) or HasMsg(msgs, 'STRIP-ANOTHER'), 'Nach dem Entfernen keine Rechnung: ' + rel,
             TAbdecker.ResultText(r));
           Check((info2.XMPConformanceLevel = '') or HasMsg(msgs, 'STRIP-XMP'), 'fx-Angaben entfernt: ' + rel,
@@ -1865,17 +2048,17 @@ begin
           Inc(nStripNo);
           Writeln('  nicht entfernt: ', rel, ' ', MsgCodes(msgs));
         end;
-        TAbdecker.ExtractXMLFromBytes(data, xml, xmlName, msgs);
+        TAbdecker.ExtractXML(data, xml, xmlName, msgs);
       end else if info.Container = eicontXML then xml := data;
-      if (Length(xml) = 0) or (TAbdecker.LoadFromBytes(xml, inv, msgs) <> abOK) then continue;
+      if (Length(xml) = 0) or (TAbdecker.Load(xml, inv, msgs) <> abOK) then continue;
       // UBL: embedded as CII (converted)
       if inv.Info.Syntax in [eisynUBLInvoice, eisynUBLCreditNote] then begin
-        r := TAbdecker.EmbedBytes(BuildTestPdf('', false, false), xml, outData, msgs);
+        r := TAbdecker.Embed(BuildTestPdf('', false, false), xml, outData, msgs);
         Check(r = abOK, 'UBL eingebettet: ' + rel, MsgCodes(msgs));
         if r = abOK then begin
           Inc(nEmbed);
-          TAbdecker.ExtractXMLFromBytes(outData, back, xmlName, m2);
-          TAbdecker.InfoFromBytes(back, info2, m2);
+          TAbdecker.ExtractXML(outData, back, xmlName, m2);
+          TAbdecker.Info(back, info2, m2);
           Check(info2.Syntax = eisynCII, 'UBL eingebettet als CII: ' + rel, TAbdecker.SyntaxCode(info2.Syntax));
         end;
       end;
@@ -1884,11 +2067,11 @@ begin
       if noBG24 then continue;
       TAbdecker.Check(inv, rep);
       before := Codes(rep);
-      r := TAbdecker.AttachBytes(xml, OneDoc(Doc('abdecker-test.pdf', '%PDF-1.4')), outData, msgs);
+      r := TAbdecker.Attach(xml, OneDoc(Doc('abdecker-test.pdf', '%PDF-1.4')), outData, msgs);
       Check(r <> abInternalError, 'Anhängen ohne internen Fehler: ' + rel, MsgCodes(msgs));
       if r = abOK then begin
         Inc(nAttach);
-        TAbdecker.LoadFromBytes(outData, inv, msgs);
+        TAbdecker.Load(outData, inv, msgs);
         TAbdecker.Check(inv, rep);
         Check(Codes(rep) = before, 'Prüfung nach dem Anhängen unverändert: ' + rel, before + '-> ' + Codes(rep));
       end else begin
@@ -2185,7 +2368,7 @@ begin
     sw := TStopwatch.StartNew;
     for i := 0 to files.Count - 1 do begin
       rel := StringReplace(Copy(files[i], Length(dir) + 2, MaxInt), '\', '/', [rfReplaceAll]);
-      r := TAbdecker.CheckFile(files[i], inv, rep);
+      r := TAbdecker.Check(files[i], inv, rep);
       Check(r <> abInternalError, 'Prüfung ohne internen Fehler: ' + rel);
       if r <> abOK then continue;
       out.Add('== ' + rel);
@@ -2311,7 +2494,7 @@ begin
       out.Add('== ' + rel);
       r := TAbdecker.Info(files[i], info, msgs);
       AddText(TAbdecker.InfoToJson(rel, r, info, msgs));
-      r := TAbdecker.CheckFile(files[i], inv, rep);
+      r := TAbdecker.Check(files[i], inv, rep);
       if r = abOK then begin
         AddText(TAbdecker.CheckToJson(rel, r, inv, rep));
       end;
@@ -2489,7 +2672,7 @@ begin
     for i := 0 to files.Count - 1 do begin
       name := ChangeFileExt(ExtractFileName(files[i]), '');
       expected := ReadFileBytes(files[i]);
-      r := TAbdecker.LoadFromBytes(expected, inv, msgs);
+      r := TAbdecker.Load(expected, inv, msgs);
       Check(r = abOK, name + ': lesbar');
       r := TAbdecker.WriteCII(inv, xml, rep);
       Check((r = abOK) and (rep.Errors = 0) and (rep.Warnings = 0), name + ': geschrieben und fehlerfrei', Codes(rep));
@@ -2567,13 +2750,13 @@ begin
     sw := TStopwatch.StartNew;
     for i := 0 to files.Count - 1 do begin
       rel := StringReplace(Copy(files[i], Length(dir) + 2, MaxInt), '\', '/', [rfReplaceAll]);
-      if TAbdecker.CheckFile(files[i], inv, rep) <> abOK then continue;
+      if TAbdecker.Check(files[i], inv, rep) <> abOK then continue;
       Inc(n);
       r := TAbdecker.WriteCII(inv, xml, rep2);
       Check(r = abOK, 'Rundlauf: ' + rel, Codes(rep2));
       if (r <> abOK) or (inv.Info.Syntax <> eisynCII) then continue;
       // same findings, apart from what only the PDF container reports
-      Check(TAbdecker.LoadFromBytes(xml, back, rep.Messages) = abOK, 'Rundlauf lesbar: ' + rel);
+      Check(TAbdecker.Load(xml, back, rep.Messages) = abOK, 'Rundlauf lesbar: ' + rel);
       TAbdecker.Check(inv, rep);
       TAbdecker.Check(back, rep2);
       if Codes(rep) = Codes(rep2) then begin
@@ -2691,6 +2874,9 @@ begin
     inv, msgs, 'h=7.5');
   Check((r = abOK) and (inv.Lines[0].NetAmount.ToString = '712.50'), 'Erstellen: Zahl aus Platzhalter',
     MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "dueDate": "{{today+30}}"']), inv, msgs, 'today=2026-01-01');
+  Check((r = abInvalidData) and (Pos('{{today}} is built in', MsgTexts(msgs)) > 0),
+    'Erstellen: today als Variable abgelehnt', MsgTexts(msgs));
   r := FromJson(Format(Base, [Line1, ', "note": "{{unbekannt}}"']), inv, msgs);
   Check((r = abInvalidData) and HasMsg(msgs, 'JSON-PLACEHOLDER') and (Pos('note: unknown placeholder', MsgTexts(msgs)) > 0),
     'Erstellen: unbekannter Platzhalter', MsgTexts(msgs));
@@ -2872,11 +3058,11 @@ begin
   Check(JsonFails('True') and JsonFails('nul'), 'JSON: Literale');
 
   s := '';
-  for i := 1 to 512 do begin
+  for i := 1 to MaxJsonDepth do begin
     s := '[' + s + ']';
   end;
   Check(JP('[' + s + ']', doc) = false, 'JSON: zu tief verschachtelt');
-  Check(JP(s, doc), 'JSON: 512 Ebenen gehen', doc.Error);
+  Check(JP(s, doc), 'JSON: MaxJsonDepth Ebenen gehen', doc.Error);
 end;
 
 { JSONTestSuite (test_parsing): y_ must be accepted, n_ rejected; i_
@@ -3012,6 +3198,7 @@ begin
   try
     TestXml;
     TestPdf;
+    TestLimits;
     TestDecimal;
     TestModel;
     TestCheck;

@@ -159,6 +159,7 @@ corpus/corpus-master/ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Ko
 corpus/corpus-master/ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Rechnungskorrektur.pdf	OK	PDF	CII	EXTENDED		zugferd-invoice.xml	
 corpus/corpus-master/ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Warenrechnung.pdf	OK	PDF	CII	EXTENDED		zugferd-invoice.xml	
 corpus/corpus-master/ZUGFeRDv2/correct/intarsys/MINIMUM/zugferd_2p0_MINIMUM.pdf	OK	PDF	CII	MINIMUM		zugferd-invoice.xml	ZF-NOT-EINVOICE
+corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/EXTENDED_comprehensive.xml	OK	XML	CII	EXTENDED			
 corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/hate1.xml	OK	XML	CII	EN16931			
 corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/MustangGnuaccountingBeispielRE-20190610_507.pdf	OK	PDF	CII	EN16931		zugferd-invoice.xml	
 corpus/corpus-master/ZUGFeRDv2/correct/Mustangproject/MustangGnuaccountingBeispielRE-20201121_508.pdf	OK	PDF	CII	EN16931		factur-x.xml	

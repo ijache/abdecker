@@ -137,7 +137,9 @@ Rechnung:
 Zahlen dürfen dafür als String stehen (`"quantity": "{{stunden}}"`), sie werden ohnehin als Text
 gelesen.
 
-**Eingebaut** (bezogen auf das heutige Datum):
+**Eingebaut**, bezogen auf „heute“: das Systemdatum, oder das Datum aus `--today JJJJ-MM-TT`
+(beim Server `?today=JJJJ-MM-TT`). Alle eingebauten Platzhalter und das Standard-Rechnungsdatum
+richten sich nach diesem einen Datum:
 
 | Platzhalter | Wert |
 | --- | --- |
@@ -156,8 +158,8 @@ abdecker create rechnung.json --vars werte.json --var nr=2026-0815 -o rechnung.x
 - `--vars datei.json` aus einem JSON-Objekt: Strings und Zahlen auf oberster Ebene, alles
   andere wird übergangen, z. B. `{ "nr": "2026-0815", "stunden": 7.5 }`
 - Beim Server ist jeder Query-Parameter ein Wert: `POST /create?nr=2026-0815&stunden=7.5`
-- Vorrang: `--var` vor `--vars` vor den eingebauten. Ein eigener Wert `today` ersetzt nur
-  `{{today}}`, nicht `{{today+N}}`, die Vormonats-Platzhalter oder das Standard-Rechnungsdatum
+- Vorrang: `--var` vor `--vars`. Die Namen der eingebauten Platzhalter sind als eigene Werte
+  nicht erlaubt (Fehler); das Datum setzt `--today`
 
 Ein Platzhalter ohne Wert ist ein Fehler, mit Zeile und Spalte. Ersetzt wird im gelesenen
 Wert, nicht im Rohtext: Anführungszeichen oder Backslashes in einem Wert können das JSON nicht
@@ -249,7 +251,7 @@ begin
 end;
 ```
 
-`TAbJsonOptions` hat drei Felder: `Today` (`JJJJ-MM-TT` für `{{today}}` und das
-Standard-Rechnungsdatum, leer = Systemdatum), `Vars` (Werte als `'name=wert'`, sie gehen den
-eingebauten Platzhaltern vor) und `BaseDir` (Ordner für Anhänge mit `"file"`; leer = solche
-Anhänge sind nicht erlaubt).
+`TAbJsonOptions` hat drei Felder: `Today` (`JJJJ-MM-TT`, das Datum für alle eingebauten
+Platzhalter und das Standard-Rechnungsdatum, leer = Systemdatum), `Vars` (Werte als
+`'name=wert'`; die Namen der eingebauten Platzhalter sind nicht erlaubt) und `BaseDir` (Ordner
+für Anhänge mit `"file"`; leer = solche Anhänge sind nicht erlaubt).
