@@ -421,6 +421,10 @@ type
   TAbHtmlOptions = record
     Lang: string;       // 'de' or 'en'; '' = 'de'
     Theme: string;      // 'light' or 'dark'; '' = 'light'
+    { '' = attachments (BG-24) in the page as data URIs, to download. Else
+      they link to DocumentLink + their index in Inv.Documents (from 0), and
+      the page stays small: for a program that shows them itself }
+    DocumentLink: string;
   end;
 
   { Input comes as a file name or as bytes (TBytes), as two overloads of the

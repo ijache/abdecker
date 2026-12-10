@@ -1723,7 +1723,8 @@ end;
 procedure TestHtml;
 var
   inv: TEInvoice;
-  h: string;
+  h, page: string;
+  opt: TAbHtmlOptions;
 begin
   Writeln('HTML');
   inv := ValidInvoice;
@@ -1750,6 +1751,13 @@ begin
   Check(Pos('data:text/html', h) = 0, 'Gefährlicher MIME-Typ nicht übernommen');
   Check(Pos('data:application/octet-stream;base64,', h) > 0, 'Unbekannter Typ als Download');
   Check(Pos('href="javascript:', h) = 0, 'Kein javascript:-Link');
+  opt.Lang := 'de';
+  opt.Theme := '';
+  opt.DocumentLink := 'https://x.invalid/doc/';
+  TAbdecker.ToHtml(inv, opt, page);
+  Check((Pos('base64', page) = 0) and (Pos('<a href="https://x.invalid/doc/0">stunden.csv</a>', page) > 0) and
+    (Pos('<a href="https://x.invalid/doc/1">boese.html</a>', page) > 0),
+    'DocumentLink: Anhänge als Links mit Index statt Data-URI');
   Check(Pos('1.130,50 EUR', h) > 0, 'Betrag deutsch formatiert');
   Check(Pos('01.03.2024', h) > 0, 'Datum deutsch');
   Check((Pos('Prüfung: 1 Fehler', h) > 0) and (Pos('BR-CL-24', h) > 0), 'Prüfergebnis enthalten (MIME-Typ text/html ist unzulässig)');

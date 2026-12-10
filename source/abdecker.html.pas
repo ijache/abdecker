@@ -258,6 +258,7 @@ type
   THtml = record
     SB: TStringBuilder;
     En: Boolean;
+    DocumentLink: string;   // TAbHtmlOptions.DocumentLink
     procedure W(const s: string);
     function L(const Key: string): string;
     function Fmt(const d: TAbDecimal; MinDec: Integer): string;
@@ -971,7 +972,12 @@ begin
     d := Inv.Documents[i];
     h.W('<tr><td>' + Esc(d.ID) + '</td><td>' + EscLines(d.Description));
 
-    if Length(d.Content) > 0 then begin
+    if (Length(d.Content) > 0) and (h.DocumentLink <> '') then begin
+      name := d.FileName;
+      if name = '' then name := 'attachment-' + IntToStr(i + 1);
+      h.W('<br><a href="' + Esc(h.DocumentLink + IntToStr(i)) + '">' + Esc(name) + '</a> <span class="small">(' +
+        Esc(d.MimeType) + ', ' + IntToStr(Length(d.Content)) + ' Bytes)</span>');
+    end else if Length(d.Content) > 0 then begin
       mime := LowerCase(d.MimeType);
       okMime := false;
 
@@ -1221,6 +1227,7 @@ var
   dark: Boolean;
 begin
   h.En := LowerCase(Options.Lang) = 'en';
+  h.DocumentLink := Options.DocumentLink;
   dark := LowerCase(Options.Theme) = 'dark';
   h.SB := TStringBuilder.Create;
 
