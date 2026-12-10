@@ -36,7 +36,7 @@ uses
 {$ELSE}
   System.SysUtils,
 {$ENDIF}
-  abdecker;
+  abdecker, cliutils;
 
 const
   ContentJson = 'application/json; charset=utf-8';
@@ -291,26 +291,34 @@ var
   inv: TEInvoice;
   msgs: TAbMessages;
   r: TAbResult;
-  lang, chk, pay: string;
+  opt: TAbHtmlOptions;
+  html, param, blocks, unknown: string;
 begin
-  if not QueryParam(Req.Query, 'lang', lang) or (lang = '') then lang := 'de';
+  if not QueryParam(Req.Query, 'lang', opt.Lang) or (opt.Lang = '') then opt.Lang := 'de';
 
-  if (lang <> 'de') and (lang <> 'en') then begin
+  if (opt.Lang <> 'de') and (opt.Lang <> 'en') then begin
     HttpError(400, 'HTTP-BAD-REQUEST', 'lang must be de or en', Resp);
     exit;
   end;
 
-  if not QueryParam(Req.Query, 'check', chk) or (chk = '') then chk := '1';
+  if not QueryParam(Req.Query, 'theme', opt.Theme) or (opt.Theme = '') then opt.Theme := 'light';
 
-  if (chk <> '0') and (chk <> '1') then begin
-    HttpError(400, 'HTTP-BAD-REQUEST', 'check must be 0 or 1', Resp);
+  if (opt.Theme <> 'light') and (opt.Theme <> 'dark') then begin
+    HttpError(400, 'HTTP-BAD-REQUEST', 'theme must be light or dark', Resp);
     exit;
   end;
 
-  if not QueryParam(Req.Query, 'payment', pay) or (pay = '') then pay := '0';
+  // without the parameter all blocks; given, only these ('' or none: the empty page)
+  if not QueryParam(Req.Query, 'blocks', param) then begin
+    blocks := AbHtmlBlocks;
+  end else if not HtmlBlocksParam(param, blocks, unknown) then begin
+    if unknown = '' then begin
+      unknown := 'empty block name';
+    end else begin
+      unknown := 'unknown block "' + unknown + '"';
+    end;
 
-  if (pay <> '0') and (pay <> '1') then begin
-    HttpError(400, 'HTTP-BAD-REQUEST', 'payment must be 0 or 1', Resp);
+    HttpError(400, 'HTTP-BAD-REQUEST', unknown + '; blocks: ' + AbHtmlBlocks + ' or none', Resp);
     exit;
   end;
 
@@ -320,7 +328,13 @@ begin
     exit;
   end;
 
-  FileResult(r, msgs, Utf8(TAbdecker.ToHtml(inv, lang, chk = '1', pay = '1')), ContentHtml, Resp);
+  r := TAbdecker.ToHtml(inv, opt, html, blocks);
+  if r <> abOK then begin
+    LibError(r, msgs, Resp);
+    exit;
+  end;
+
+  FileResult(r, msgs, Utf8(html), ContentHtml, Resp);
   AddHeader(Resp.Headers, 'Content-Security-Policy', HtmlCsp);
 end;
 

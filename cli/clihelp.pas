@@ -229,11 +229,16 @@ begin
   OptForce;
   Opt('--open', 'open the page in the browser');
   Opt('--lang de|en', 'language of the page, default de');
-  Opt('--no-check', 'leave out the check results');
-  Opt('--payment', 'only what is to be paid (to print or pay)');
+  Opt('--theme light|dark', 'colours of the page, default light (printed: light)');
+  Opt('--blocks <names>', 'only these blocks, in this order, separated by commas;');
+  More('none = an empty page (template). The blocks, default all:');
+  More('header, check, parties, details, delivery, lines,');
+  More('totals, payment, notes, documents, technical, footer');
   ExitCodes(['page written'], ['no (readable) e-invoice']);
-  Heading('Example');
+  Heading('Examples');
   Writeln('  abdecker html invoice.pdf --open --lang en');
+  Writeln('  abdecker html invoice.xml --blocks header,payment --theme dark -o pay.html');
+  Writeln('  abdecker html invoice.pdf --blocks header,parties,lines,totals,payment,footer');
 end;
 
 procedure HelpJson;

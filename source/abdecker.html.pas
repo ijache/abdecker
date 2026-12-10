@@ -11,12 +11,19 @@ unit abdecker.html;
     - a Content-Security-Policy forbids scripts and any loading from outside
     - attachments are offered as data URIs with an allowed MIME type only,
       external links only for http(s)
-  Labels in German or English.
+  Labels in German or English, light or dark (the dark colours only on the
+  screen: printed, the page is light).
+
+  The page is made of blocks, chosen and ordered by the caller; without
+  blocks it is an empty template. The blocks stand between the comments
+  <!-- abdecker:content --> and <!-- /abdecker:content -->, the comment
+  <!-- abdecker:head --> marks the end of the head: there others can find
+  the places for their own content and styles.
 
   Payment: what is to be paid (abdecker.payment) right below the totals; for
   a credit transfer like a transfer form, with a GiroCode as inline SVG and
   the values to copy marked with user-select: all (one click selects the
-  whole value, no script needed). PaymentOnly: a page with just that. }
+  whole value, no script needed). }
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -33,8 +40,24 @@ uses
 {$ENDIF}
   abdecker;
 
-function InvoiceHtml(const Inv: TEInvoice; const Rep: TAbCheckReport; WithCheck: Boolean;
-  const Lang: string; PaymentOnly: Boolean): string;
+type
+  { the blocks of the page; their names in AbHtmlBlocks }
+  THtmlBlock = (hbHeader, hbCheck, hbParties, hbDetails, hbDelivery, hbLines, hbTotals, hbPayment, hbNotes,
+    hbDocuments, hbTechnical, hbFooter);
+  THtmlBlocks = array of THtmlBlock;
+
+{ a known language and theme ('' counts as the default) }
+function ValidHtmlOptions(const Options: TAbHtmlOptions): Boolean;
+
+{ the block names, separated by commas, in their order; '' = none. False
+  for an unknown or empty name }
+function ParseHtmlBlocks(const s: string; out Blocks: THtmlBlocks): Boolean;
+
+function HasHtmlBlock(const Blocks: THtmlBlocks; b: THtmlBlock): Boolean;
+
+{ Rep is shown by the block hbCheck }
+function InvoiceHtml(const Inv: TEInvoice; const Rep: TAbCheckReport; const Options: TAbHtmlOptions;
+  const Blocks: THtmlBlocks): string;
 
 implementation
 
@@ -210,6 +233,26 @@ const
     '.paynote{font-size:15px;margin:8px 0}' +
     '@media print{body{background:#fff}main{box-shadow:none;margin:0;max-width:none}details{display:none}' +
     '.pay{background:none}}';
+
+  // theme dark: only on the screen, printed the page stays light; the QR
+  // code keeps its own white background
+  DarkCSS =
+    '@media screen{body{background:#35363a;color:#e8eaed}' +
+    'main{background:#292a2d;box-shadow:0 1px 4px rgba(0,0,0,.5)}' +
+    'h2{border-color:#4a4c50}' +
+    '.sub,.small,small,summary{color:#9aa0a6}' +
+    'th,td{border-color:#3c4043}th{color:#9aa0a6;border-color:#5f6368}' +
+    'table.meta td:first-child{color:#9aa0a6}' +
+    '.ok{background:#1e3a26;color:#81c995}.bad{background:#4a1f1f;color:#f28b82}' +
+    '.warn{background:#43381a;color:#fdd663}' +
+    'a{color:#8ab4f8}' +
+    '.party{border-color:#4a4c50}.party h3{color:#9aa0a6}' +
+    'table.totals tr.strong td{border-top-color:#e8eaed}' +
+    '.pay{background:#2b302b;border-color:#45503f}.pay td:first-child,.qr{color:#9aa0a6}' +
+    'footer,footer a{color:#80868b}}';
+
+  BlockNames: array[THtmlBlock] of string = ('header', 'check', 'parties', 'details', 'delivery', 'lines', 'totals',
+    'payment', 'notes', 'documents', 'technical', 'footer');
 
 type
   THtml = record
@@ -1002,6 +1045,110 @@ begin
   end;
 end;
 
+procedure Header(var h: THtml; const Inv: TEInvoice);
+var
+  s: string;
+begin
+  h.W('<h1>' + Esc(TypeName(Inv.TypeCode, h.En) + ' ' + Inv.Number) + '</h1><div class="sub">');
+  s := h.Date(Inv.IssueDate);
+  if Inv.Seller.Name <> '' then s := Inv.Seller.Name + ' · ' + s;
+  h.W(Esc(s) + '</div>');
+end;
+
+procedure Parties(var h: THtml; const Inv: TEInvoice);
+begin
+  h.W('<div class="parties">');
+  Party(h, h.L('seller'), Inv.Seller);
+  Party(h, h.L('buyer'), Inv.Buyer);
+  h.W('</div>');
+
+  if HasPartyData(Inv.Payee) or HasPartyData(Inv.TaxRepresentative) then begin
+    h.W('<div class="parties">');
+
+    if HasPartyData(Inv.Payee) then begin
+      Party(h, h.L('payee'), Inv.Payee);
+    end;
+
+    if HasPartyData(Inv.TaxRepresentative) then begin
+      Party(h, h.L('taxrep'), Inv.TaxRepresentative);
+    end;
+
+    h.W('</div>');
+  end;
+end;
+
+procedure Details(var h: THtml; const Inv: TEInvoice);
+var
+  i: Integer;
+begin
+  h.W('<h2>' + Esc(TypeName(Inv.TypeCode, h.En)) + '</h2><table class="meta">');
+  h.Row(h.L('number'), Inv.Number);
+  h.Row(h.L('issuedate'), h.Date(Inv.IssueDate));
+  h.Row(h.L('deliverydate'), h.Date(Inv.Delivery.Date));
+
+  if (Inv.PeriodStart <> '') or (Inv.PeriodEnd <> '') then begin
+    h.Row(h.L('period'), h.Date(Inv.PeriodStart) + ' – ' + h.Date(Inv.PeriodEnd));
+  end;
+
+  h.Row(h.L('taxpoint'), h.Date(Inv.TaxPointDate));
+  h.Row(h.L('buyerref'), Inv.BuyerReference);
+  h.Row(h.L('orderref'), Inv.OrderRef);
+  h.Row(h.L('salesorder'), Inv.SalesOrderRef);
+  h.Row(h.L('contract'), Inv.ContractRef);
+  h.Row(h.L('project'), Inv.ProjectRef);
+  h.Row(h.L('despatch'), Inv.DespatchAdviceRef);
+  h.Row(h.L('receiving'), Inv.ReceivingAdviceRef);
+  h.Row(h.L('tender'), Inv.TenderRef);
+  h.Row(h.L('object'), Inv.InvoicedObject.Value);
+  h.Row(h.L('accounting'), Inv.AccountingRef);
+
+  for i := 0 to High(Inv.PrecedingInvoices) do begin
+    h.Row(h.L('preceding'), Trim(Inv.PrecedingInvoices[i].Number + IfThen(Inv.PrecedingInvoices[i].Date <> '',
+      ' ' + h.L('of') + ' ' + h.Date(Inv.PrecedingInvoices[i].Date), '')));
+  end;
+
+  h.Row(h.L('currency'), Inv.Currency);
+  h.Row(h.L('taxcurrency'), Inv.TaxCurrency);
+  h.W('</table>');
+end;
+
+procedure Delivery(var h: THtml; const Inv: TEInvoice);
+var
+  s: string;
+  has: Boolean;
+begin
+  has := (Inv.Delivery.PartyName <> '') or (Inv.Delivery.Address.City <> '') or (Inv.Delivery.LocationID.Value <> '');
+  if not has then exit;
+  h.W('<h2>' + Esc(h.L('deliverto')) + '</h2><table class="meta">');
+  h.Row(h.L('recipient'), Inv.Delivery.PartyName);
+  h.Row(h.L('location'), Inv.Delivery.LocationID.Value);
+  s := Inv.Delivery.Address.Line1;
+  if Inv.Delivery.Address.Line2 <> '' then s := s + #10 + Inv.Delivery.Address.Line2;
+  if Inv.Delivery.Address.Line3 <> '' then s := s + #10 + Inv.Delivery.Address.Line3;
+  s := Trim(s + #10 + Trim(Inv.Delivery.Address.PostCode + ' ' + Inv.Delivery.Address.City) + #10 +
+    Inv.Delivery.Address.Country);
+  h.Row(h.L('delivery'), s);
+  h.W('</table>');
+end;
+
+procedure Notes(var h: THtml; const Inv: TEInvoice);
+var
+  i: Integer;
+begin
+  if Length(Inv.Notes) = 0 then exit;
+  h.W('<h2>' + Esc(h.L('notes')) + '</h2>');
+
+  for i := 0 to High(Inv.Notes) do begin
+    h.W('<p>');
+
+    if Inv.Notes[i].SubjectCode <> '' then begin
+      h.W('<span class="small">' + Esc(Inv.Notes[i].SubjectCode) + '</span> ');
+    end;
+
+    h.W(EscLines(Inv.Notes[i].Text) + '</p>');
+  end;
+end;
+
 procedure Footer(var h: THtml);
 begin
   h.W('<footer>' + Esc(h.L('created')) + ' abdecker ' + Esc(AbdeckerVersion) + ' ' + Esc(h.L('by')) + ' ' +
@@ -1009,130 +1156,102 @@ begin
     '</a> &middot; <a href="' + AbdeckerHome + '">' + Esc(Copy(AbdeckerHome, 9, MaxInt)) + '</a></footer>'#10);
 end;
 
-function InvoiceHtml(const Inv: TEInvoice; const Rep: TAbCheckReport; WithCheck: Boolean;
-  const Lang: string; PaymentOnly: Boolean): string;
+{ ---- options and blocks ---- }
+
+function ValidHtmlOptions(const Options: TAbHtmlOptions): Boolean;
+var
+  lang, theme: string;
+begin
+  lang := LowerCase(Options.Lang);
+  theme := LowerCase(Options.Theme);
+  result := ((lang = '') or (lang = 'de') or (lang = 'en')) and ((theme = '') or (theme = 'light') or (theme = 'dark'));
+end;
+
+function ParseHtmlBlocks(const s: string; out Blocks: THtmlBlocks): Boolean;
+var
+  rest, name: string;
+  i: Integer;
+  b: THtmlBlock;
+  found: Boolean;
+begin
+  Blocks := nil;
+  if Trim(s) = '' then exit(true);
+  rest := s + ',';
+
+  while rest <> '' do begin
+    i := Pos(',', rest);
+    name := LowerCase(Trim(Copy(rest, 1, i - 1)));
+    Delete(rest, 1, i);
+    found := false;
+
+    for b := Low(THtmlBlock) to High(THtmlBlock) do begin
+      if BlockNames[b] = name then begin
+        SetLength(Blocks, Length(Blocks) + 1);
+        Blocks[High(Blocks)] := b;
+        found := true;
+        break;
+      end;
+    end;
+
+    if not found then begin
+      Blocks := nil;
+      exit(false);
+    end;
+  end;
+
+  result := true;
+end;
+
+function HasHtmlBlock(const Blocks: THtmlBlocks; b: THtmlBlock): Boolean;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Blocks) do begin
+    if Blocks[i] = b then exit(true);
+  end;
+
+  result := false;
+end;
+
+function InvoiceHtml(const Inv: TEInvoice; const Rep: TAbCheckReport; const Options: TAbHtmlOptions;
+  const Blocks: THtmlBlocks): string;
 var
   h: THtml;
   i: Integer;
-  s, title: string;
+  dark: Boolean;
 begin
-  h.En := LowerCase(Lang) = 'en';
+  h.En := LowerCase(Options.Lang) = 'en';
+  dark := LowerCase(Options.Theme) = 'dark';
   h.SB := TStringBuilder.Create;
 
   try
-    title := TypeName(Inv.TypeCode, h.En) + ' ' + Inv.Number;
-    s := title;
-    if PaymentOnly then s := h.L('payment') + ': ' + title;
     h.W('<!DOCTYPE html>'#10'<html lang="' + IfThen(h.En, 'en', 'de') + '"><head><meta charset="utf-8">'#10 +
       '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; ' +
       'img-src data:">'#10'<meta name="viewport" content="width=device-width, initial-scale=1">'#10 +
+      '<meta name="color-scheme" content="' + IfThen(dark, 'dark', 'light') + '">'#10 +
       '<meta name="generator" content="abdecker ' + Esc(AbdeckerVersion) + '">'#10 +
-      '<title>' + Esc(s) + '</title>'#10'<style>' + CSS + '</style></head>'#10'<body><main>'#10);
+      '<title>' + Esc(Trim(TypeName(Inv.TypeCode, h.En) + ' ' + Inv.Number)) + '</title>'#10 +
+      '<style>' + CSS + IfThen(dark, DarkCSS, '') + '</style>'#10'<!-- abdecker:head -->'#10'</head>'#10 +
+      '<body><main>'#10'<!-- abdecker:content -->'#10);
 
-    // header
-    h.W('<h1>' + Esc(title) + '</h1><div class="sub">');
-    s := h.Date(Inv.IssueDate);
-    if Inv.Seller.Name <> '' then s := Inv.Seller.Name + ' · ' + s;
-    h.W(Esc(s) + '</div>');
-
-    if WithCheck then begin
-      CheckSection(h, Rep);
-    end;
-
-    if PaymentOnly then begin
-      Payment(h, Inv);
-      Footer(h);
-      h.W('</main></body></html>'#10);
-      exit(h.SB.ToString);
-    end;
-
-    // parties
-    h.W('<div class="parties">');
-    Party(h, h.L('seller'), Inv.Seller);
-    Party(h, h.L('buyer'), Inv.Buyer);
-    h.W('</div>');
-
-    if HasPartyData(Inv.Payee) or HasPartyData(Inv.TaxRepresentative) then begin
-      h.W('<div class="parties">');
-
-      if HasPartyData(Inv.Payee) then begin
-        Party(h, h.L('payee'), Inv.Payee);
-      end;
-
-      if HasPartyData(Inv.TaxRepresentative) then begin
-        Party(h, h.L('taxrep'), Inv.TaxRepresentative);
-      end;
-
-      h.W('</div>');
-    end;
-
-    // details
-    h.W('<h2>' + Esc(TypeName(Inv.TypeCode, h.En)) + '</h2><table class="meta">');
-    h.Row(h.L('number'), Inv.Number);
-    h.Row(h.L('issuedate'), h.Date(Inv.IssueDate));
-    h.Row(h.L('deliverydate'), h.Date(Inv.Delivery.Date));
-
-    if (Inv.PeriodStart <> '') or (Inv.PeriodEnd <> '') then begin
-      h.Row(h.L('period'), h.Date(Inv.PeriodStart) + ' – ' + h.Date(Inv.PeriodEnd));
-    end;
-
-    h.Row(h.L('taxpoint'), h.Date(Inv.TaxPointDate));
-    h.Row(h.L('buyerref'), Inv.BuyerReference);
-    h.Row(h.L('orderref'), Inv.OrderRef);
-    h.Row(h.L('salesorder'), Inv.SalesOrderRef);
-    h.Row(h.L('contract'), Inv.ContractRef);
-    h.Row(h.L('project'), Inv.ProjectRef);
-    h.Row(h.L('despatch'), Inv.DespatchAdviceRef);
-    h.Row(h.L('receiving'), Inv.ReceivingAdviceRef);
-    h.Row(h.L('tender'), Inv.TenderRef);
-    h.Row(h.L('object'), Inv.InvoicedObject.Value);
-    h.Row(h.L('accounting'), Inv.AccountingRef);
-
-    for i := 0 to High(Inv.PrecedingInvoices) do begin
-      h.Row(h.L('preceding'), Trim(Inv.PrecedingInvoices[i].Number + IfThen(Inv.PrecedingInvoices[i].Date <> '',
-        ' ' + h.L('of') + ' ' + h.Date(Inv.PrecedingInvoices[i].Date), '')));
-    end;
-
-    h.Row(h.L('currency'), Inv.Currency);
-    h.Row(h.L('taxcurrency'), Inv.TaxCurrency);
-    h.W('</table>');
-
-    // delivery
-    if (Inv.Delivery.PartyName <> '') or (Inv.Delivery.Address.City <> '') or (Inv.Delivery.LocationID.Value <> '') then begin
-      h.W('<h2>' + Esc(h.L('deliverto')) + '</h2><table class="meta">');
-      h.Row(h.L('recipient'), Inv.Delivery.PartyName);
-      h.Row(h.L('location'), Inv.Delivery.LocationID.Value);
-      s := Inv.Delivery.Address.Line1;
-      if Inv.Delivery.Address.Line2 <> '' then s := s + #10 + Inv.Delivery.Address.Line2;
-      if Inv.Delivery.Address.Line3 <> '' then s := s + #10 + Inv.Delivery.Address.Line3;
-      s := Trim(s + #10 + Trim(Inv.Delivery.Address.PostCode + ' ' + Inv.Delivery.Address.City) + #10 +
-        Inv.Delivery.Address.Country);
-      h.Row(h.L('delivery'), s);
-      h.W('</table>');
-    end;
-
-    Lines(h, Inv);
-    Totals(h, Inv);
-    Payment(h, Inv);
-
-    if Length(Inv.Notes) > 0 then begin
-      h.W('<h2>' + Esc(h.L('notes')) + '</h2>');
-
-      for i := 0 to High(Inv.Notes) do begin
-        h.W('<p>');
-
-        if Inv.Notes[i].SubjectCode <> '' then begin
-          h.W('<span class="small">' + Esc(Inv.Notes[i].SubjectCode) + '</span> ');
-        end;
-
-        h.W(EscLines(Inv.Notes[i].Text) + '</p>');
+    for i := 0 to High(Blocks) do begin
+      case Blocks[i] of
+        hbHeader: Header(h, Inv);
+        hbCheck: CheckSection(h, Rep);
+        hbParties: Parties(h, Inv);
+        hbDetails: Details(h, Inv);
+        hbDelivery: Delivery(h, Inv);
+        hbLines: Lines(h, Inv);
+        hbTotals: Totals(h, Inv);
+        hbPayment: Payment(h, Inv);
+        hbNotes: Notes(h, Inv);
+        hbDocuments: Documents(h, Inv);
+        hbTechnical: Technical(h, Inv);
+        hbFooter: Footer(h);
       end;
     end;
 
-    Documents(h, Inv);
-    Technical(h, Inv);
-    Footer(h);
-    h.W('</main></body></html>'#10);
+    h.W('<!-- /abdecker:content -->'#10'</main></body></html>'#10);
     result := h.SB.ToString;
   finally
     h.SB.Free;

@@ -53,6 +53,9 @@ const
   AbdeckerRepo = 'https://github.com/ijache/abdecker';
   AbdeckerHome = 'https://abdecker.jache.de';
 
+  { The blocks of the HTML page (ToHtml), in their default order }
+  AbHtmlBlocks = 'header,check,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer';
+
 type
   TAbResult = (
     abOK,             // success
@@ -414,6 +417,12 @@ type
     BaseDir: string;    // folder for attachments given as "file"; '' = not allowed (e.g. server)
   end;
 
+  { Options for ToHtml }
+  TAbHtmlOptions = record
+    Lang: string;       // 'de' or 'en'; '' = 'de'
+    Theme: string;      // 'light' or 'dark'; '' = 'light'
+  end;
+
   { Input comes as a file name or as bytes (TBytes), as two overloads of the
     same function; the file overload reads the file and calls the other. }
   TAbdecker = class
@@ -530,13 +539,21 @@ type
     class function VarsFromJson(const Json: TBytes; out Vars: TAbStrings;
       out Msgs: TAbMessages): TAbResult; static;
 
-    { The invoice as a standalone HTML page (CSS inside, no JavaScript).
-      Lang: 'de' or 'en'. WithCheck: show the result of the plausibility check.
-      Below the totals, what is to be paid; for a credit transfer like a
-      transfer form, with GiroCode. PaymentOnly: a page with just that (and
-      the check result), to print or for the viewer. }
-    class function ToHtml(const Inv: TEInvoice; const Lang: string = 'de';
-      WithCheck: Boolean = true; PaymentOnly: Boolean = false): string; static;
+    { The invoice as a standalone HTML page (CSS inside, no JavaScript),
+      light or dark, in German or English (Options).
+      The page is made of blocks: Blocks names them, separated by commas, in
+      the order wanted; left out, all of them in the default order
+      (AbHtmlBlocks). 'check' runs the plausibility check and shows its
+      result. 'payment' is what is to be paid, for a credit transfer like a
+      transfer form with GiroCode; 'header,check,payment,footer' makes a page
+      to print or pay. Blocks = '' gives the empty page, a template for own
+      content.
+      The blocks stand between the comments <!-- abdecker:content --> and
+      <!-- /abdecker:content -->; <!-- abdecker:head --> marks the end of the
+      head, where own styles can go.
+      abUnsupported, and Html = '', for an unknown language, theme or block. }
+    class function ToHtml(const Inv: TEInvoice; const Options: TAbHtmlOptions; out Html: string;
+      const Blocks: string = AbHtmlBlocks): TAbResult; static;
     { The text of the GiroCode (EPC QR code, version 002, UTF-8) to pay the
       invoice by SEPA credit transfer; '' if there is none: not a credit
       transfer, not EUR, no valid IBAN, nothing due, credit note. Draw it with
@@ -1674,18 +1691,31 @@ begin
   end;
 end;
 
-class function TAbdecker.ToHtml(const Inv: TEInvoice; const Lang: string;
-  WithCheck: Boolean; PaymentOnly: Boolean): string;
+class function TAbdecker.ToHtml(const Inv: TEInvoice; const Options: TAbHtmlOptions; out Html: string;
+  const Blocks: string): TAbResult;
 var
+  list: THtmlBlocks;
   rep: TAbCheckReport;
 begin
-  rep := Default(TAbCheckReport);
+  Html := '';
+  if not ValidHtmlOptions(Options) then exit(abUnsupported);
+  if not ParseHtmlBlocks(Blocks, list) then exit(abUnsupported);
 
-  if WithCheck then begin
-    Check(Inv, rep);
+  try
+    rep := Default(TAbCheckReport);
+
+    if HasHtmlBlock(list, hbCheck) then begin
+      Check(Inv, rep);
+    end;
+
+    Html := InvoiceHtml(Inv, rep, Options, list);
+    result := abOK;
+  except
+    on e: Exception do begin
+      Html := '';
+      result := abInternalError;
+    end;
   end;
-
-  result := InvoiceHtml(Inv, rep, WithCheck, Lang, PaymentOnly);
 end;
 
 class function TAbdecker.GiroCode(const Inv: TEInvoice): string;

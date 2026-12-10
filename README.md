@@ -96,7 +96,7 @@ abdecker check rechnung.pdf [--json] [-v] [--fail-on warning]
 abdecker embed brief.pdf rechnung.xml -o rechnung.pdf
 abdecker attachments rechnung.xml [-o anhaenge]
 abdecker attachments rechnung.pdf --index 2 -o stundenzettel.pdf
-abdecker html rechnung.pdf --open [--lang en] [--payment]
+abdecker html rechnung.pdf --open [--lang en] [--theme dark] [--blocks header,payment]
 abdecker json rechnung.pdf [-o rechnung.json]
 abdecker create templates/minimal.json --var today=2026-11-14 -o rechnung.xml
 abdecker serve [--port 8080]

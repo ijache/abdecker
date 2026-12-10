@@ -23,9 +23,11 @@ type
     Command: string;
     Positional: array of string;
     Output: string;      // -o, '' = default of the command
-    Json, Force, Open, NoCheck: Boolean;
-    Payment: Boolean;    // html --payment: only what is to be paid
+    Json, Force, Open: Boolean;
     Lang: string;        // html: 'de' or 'en', '' = de
+    Theme: string;       // html: 'light' or 'dark', '' = light
+    Blocks: string;      // html --blocks: the blocks of the page for ToHtml ('' = none) ...
+    HasBlocks: Boolean;  // ... if given; else all of them
     Index: Integer;      // attachments --index: number in the list (from 1), 0 = all
     FailOn: TAbSeverity; // check, create: lowest severity that fails (abError or abWarning)
     // create
@@ -402,7 +404,8 @@ var
   inv: TEInvoice;
   msgs: TAbMessages;
   r: TAbResult;
-  target, html, lang: string;
+  target, html, blocks: string;
+  opt: TAbHtmlOptions;
 begin
   if Length(o.Positional) <> 1 then begin
     exit(UsageError('html'));
@@ -417,9 +420,21 @@ begin
     exit(ExitCodeFor(r));
   end;
 
-  lang := o.Lang;
-  if lang = '' then lang := 'de';
-  html := TAbdecker.ToHtml(inv, lang, not o.NoCheck, o.Payment);
+  if o.HasBlocks then begin
+    blocks := o.Blocks;
+  end else begin
+    blocks := AbHtmlBlocks;
+  end;
+
+  opt.Lang := o.Lang;
+  opt.Theme := o.Theme;
+  r := TAbdecker.ToHtml(inv, opt, html, blocks);
+
+  if r <> abOK then begin
+    Writeln(ErrOutput, TAbdecker.ResultText(r));
+    exit(ExitCodeFor(r));
+  end;
+
   // standard output unless -o names a file; --open needs a file: temp folder
   target := o.Output;
   if target = '' then begin

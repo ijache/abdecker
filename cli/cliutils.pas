@@ -15,10 +15,11 @@ interface
 
 uses
 {$IFDEF FPC}
-  SysUtils, Classes;
+  SysUtils, Classes,
 {$ELSE}
-  System.SysUtils, System.Classes;
+  System.SysUtils, System.Classes,
 {$ENDIF}
+  abdecker;
 
 { Switch the console to UTF-8 (Windows). }
 procedure SetupConsole;
@@ -58,6 +59,12 @@ function TempFolder: string;
   characters that are invalid on Windows, not empty, not "." or "..".
   Fallback if nothing usable is left. }
 function SafeFileName(const Name, Fallback: string): string;
+
+{ html --blocks, serve /html?blocks=: block names, separated by commas, for
+  ToHtml. "none" (or '') is the empty page: Blocks = '' (Windows cannot pass
+  an empty argument to a Delphi program). False if a name is no block of
+  AbHtmlBlocks; the first such name in Unknown ('' if a name is empty). }
+function HtmlBlocksParam(const Param: string; out Blocks, Unknown: string): Boolean;
 
 implementation
 
@@ -303,6 +310,31 @@ begin
 
   result := Trim(result);
   if (result = '') or (result = '.') or (result = '..') then result := Fallback;
+end;
+
+function HtmlBlocksParam(const Param: string; out Blocks, Unknown: string): Boolean;
+var
+  rest, name: string;
+  i: Integer;
+begin
+  Blocks := '';
+  Unknown := '';
+  if (Trim(Param) = '') or (LowerCase(Trim(Param)) = 'none') then exit(true);
+  rest := Param + ',';
+
+  while rest <> '' do begin
+    i := Pos(',', rest);
+    name := LowerCase(Trim(Copy(rest, 1, i - 1)));
+    Delete(rest, 1, i);
+
+    if (name = '') or (Pos(',' + name + ',', ',' + AbHtmlBlocks + ',') = 0) then begin
+      Unknown := name;
+      exit(false);
+    end;
+  end;
+
+  Blocks := Param;
+  result := true;
 end;
 
 end.

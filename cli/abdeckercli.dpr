@@ -76,10 +76,6 @@ begin
       o.Json := true;
     end else if a = '--open' then begin
       o.Open := true;
-    end else if a = '--no-check' then begin
-      o.NoCheck := true;
-    end else if a = '--payment' then begin
-      o.Payment := true;
     end else if a = '--fail-on' then begin
       Inc(i);
       if i > ParamCount then begin
@@ -104,6 +100,33 @@ begin
       o.Lang := LowerCase(ParamStr(i));
       if (o.Lang <> 'de') and (o.Lang <> 'en') then begin
         Writeln(ErrOutput, 'Error: --lang must be de or en');
+        exit;
+      end;
+    end else if a = '--theme' then begin
+      Inc(i);
+      if i > ParamCount then begin
+        Writeln(ErrOutput, 'Error: theme missing after --theme (light or dark)');
+        exit;
+      end;
+      o.Theme := LowerCase(ParamStr(i));
+      if (o.Theme <> 'light') and (o.Theme <> 'dark') then begin
+        Writeln(ErrOutput, 'Error: --theme must be light or dark');
+        exit;
+      end;
+    end else if a = '--blocks' then begin
+      Inc(i);
+      if i > ParamCount then begin
+        Writeln(ErrOutput, 'Error: block names missing after --blocks (e.g. header,payment or none)');
+        exit;
+      end;
+      o.HasBlocks := true;
+      if not HtmlBlocksParam(ParamStr(i), o.Blocks, a) then begin
+        if a = '' then begin
+          Writeln(ErrOutput, 'Error: empty block name in --blocks');
+        end else begin
+          Writeln(ErrOutput, 'Error: unknown block "', a, '" in --blocks');
+        end;
+        Writeln(ErrOutput, 'Blocks: ', StringReplace(AbHtmlBlocks, ',', ', ', [rfReplaceAll]));
         exit;
       end;
     end else if a = '--host' then begin

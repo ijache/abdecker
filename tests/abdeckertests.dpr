@@ -1646,6 +1646,80 @@ begin
   end;
 end;
 
+const
+  NoCheckBlocks = 'header,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer';
+
+{ the page, or the result code if there is none }
+function PageOf(const Inv: TEInvoice; const Lang: string = 'de'; const Blocks: string = AbHtmlBlocks;
+  const Theme: string = ''): string;
+var
+  opt: TAbHtmlOptions;
+  r: TAbResult;
+begin
+  opt.Lang := Lang;
+  opt.Theme := Theme;
+  r := TAbdecker.ToHtml(Inv, opt, result, Blocks);
+  if r <> abOK then result := 'result: ' + TAbdecker.ResultText(r);
+end;
+
+{ the text between the content comments }
+function PageContent(const h: string): string;
+var
+  a, b: Integer;
+begin
+  a := Pos('<!-- abdecker:content -->', h);
+  b := Pos('<!-- /abdecker:content -->', h);
+  if (a = 0) or (b < a) then exit('?');
+  a := a + Length('<!-- abdecker:content -->');
+  result := Trim(Copy(h, a, b - a));
+end;
+
+procedure TestHtmlBlocks;
+var
+  inv: TEInvoice;
+  opt: TAbHtmlOptions;
+  h, unsupported: string;
+  r: TAbResult;
+begin
+  Writeln('HTML: Blöcke und Theme');
+  unsupported := 'result: ' + TAbdecker.ResultText(abUnsupported);
+  inv := ValidInvoice;
+  h := PageOf(inv);
+  Check((Pos('<!-- abdecker:head -->'#10'</head>', h) > 0) and (Pos('<main>'#10'<!-- abdecker:content -->', h) > 0) and
+    (Pos('<!-- /abdecker:content -->'#10'</main>', h) > 0), 'Markierungen für Kopf und Inhalt');
+  Check((Pos('<h1>', PageContent(h)) = 1) and (Pos('<footer>', PageContent(h)) > 0),
+    'Alle Blöcke zwischen den Markierungen');
+  Check(PageOf(inv, 'de', 'header,check,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer') = h,
+    'Standard = alle Blöcke in der Reihenfolge von AbHtmlBlocks');
+
+  h := PageOf(inv, 'de', '');
+  Check((Pos('<!DOCTYPE html>', h) = 1) and (PageContent(h) = '') and (Pos('</html>', h) > 0) and
+    (Pos('<style>', h) > 0), 'Keine Blöcke: leere Vorlage mit CSS', h);
+
+  h := PageOf(inv, 'de', 'payment,header');
+  Check((Pos('<div class="pay">', h) > 0) and (Pos('<div class="pay">', h) < Pos('<h1>', h)) and
+    (Pos('Positionen', h) = 0) and (Pos('Prüfung:', h) = 0) and (Pos('<footer>', h) = 0),
+    'Nur die genannten Blöcke, in ihrer Reihenfolge');
+  Check(PageOf(inv, 'de', ' Header , FOOTER ') = PageOf(inv, 'de', 'header,footer'),
+    'Blocknamen: Leerzeichen und Groß-/Kleinschreibung egal');
+  Check(Pos('Prüfung:', PageOf(inv, 'de', 'check')) > 0, 'Block check prüft');
+
+  opt.Lang := 'de';
+  opt.Theme := '';
+  r := TAbdecker.ToHtml(inv, opt, h, 'header,foo');
+  Check((r = abUnsupported) and (h = ''), 'Unbekannter Block: abUnsupported, kein HTML');
+  Check(PageOf(inv, 'de', 'header,,footer') = unsupported, 'Leerer Blockname: abUnsupported');
+  Check(PageOf(inv, 'fr') = unsupported, 'Unbekannte Sprache: abUnsupported');
+  Check(PageOf(inv, 'de', AbHtmlBlocks, 'blue') = unsupported, 'Unbekanntes Theme: abUnsupported');
+
+  h := PageOf(inv);
+  Check((Pos('<meta name="color-scheme" content="light">', h) > 0) and (Pos('@media screen', h) = 0) and
+    (PageOf(inv, 'de', AbHtmlBlocks, 'light') = h), 'Theme: Standard hell');
+  h := PageOf(inv, 'de', AbHtmlBlocks, 'Dark');
+  Check((Pos('<meta name="color-scheme" content="dark">', h) > 0) and
+    (Pos('@media screen{body{background:#35363a', h) > 0), 'Theme dunkel, nur auf dem Bildschirm');
+end;
+
 procedure TestHtml;
 var
   inv: TEInvoice;
@@ -1665,7 +1739,7 @@ begin
   inv.Documents[1].MimeType := 'text/html';
   inv.Documents[1].Content := U8('<script>alert(1)</script>');
   inv.Documents[1].URI := 'javascript:alert(1)';
-  h := TAbdecker.ToHtml(inv);
+  h := PageOf(inv);
   Check(Pos('<!DOCTYPE html>', h) = 1, 'HTML beginnt mit DOCTYPE');
   Check(Pos('Content-Security-Policy', h) > 0, 'CSP gesetzt');
   Check(Pos('<script', h) = 0, 'Kein Skript-Tag, auch nicht aus Daten');
@@ -1684,7 +1758,7 @@ begin
   Check((Pos('<meta name="generator" content="abdecker ' + AbdeckerVersion + '">', h) > 0) and
     (Pos('<a href="' + AbdeckerRepo + '">', h) > 0) and (Pos('<a href="' + AbdeckerHome + '">', h) > 0),
     'Generator und Links auf abdecker');
-  h := TAbdecker.ToHtml(inv, 'en', false);
+  h := PageOf(inv, 'en', NoCheckBlocks);
   Check((Pos('1,130.50 EUR', h) > 0) and (Pos('2024-03-01', h) > 0) and (Pos('Amount due', h) > 0),
     'Englisch: Betrag, Datum, Beschriftung');
   Check(Pos('No errors found', h) = 0, 'Ohne Prüfung kein Prüfergebnis');
@@ -1713,7 +1787,7 @@ begin
   inv := ValidInvoice;
   Check(TAbdecker.GiroCode(inv) = Head + #10'Muster GmbH'#10'DE02120300000000202051'#10'EUR1130.50'#10#10#10'R-1',
     'GiroCode: ohne BIC, Rechnungsnummer als Verwendungszweck', TAbdecker.GiroCode(inv));
-  h := TAbdecker.ToHtml(inv);
+  h := PageOf(inv);
   Check((Pos('<div class="pay">', h) > 0) and (Pos('<svg', h) > 0) and (Pos('Mit der Banking-App scannen', h) > 0),
     'HTML: Überweisungsträger mit QR-Code');
   Check(Pos('<span class="sel iban"><span>DE02</span><span>1203</span>', h) > 0, 'HTML: IBAN in Vierergruppen');
@@ -1742,71 +1816,71 @@ begin
   v.Totals.DuePayable := D('1130.5');
   Check(Pos(#10'EUR1130.50', TAbdecker.GiroCode(v)) > 0, 'GiroCode: Betrag mit zwei Nachkommastellen');
   v.Totals.DuePayable := D('1130.505');
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('Der Zahlbetrag fehlt oder ist unbrauchbar', h) > 0),
     'Betrag mit drei Nachkommastellen: kein Code, Hinweis');
 
   v := ValidInvoice;
   v.Currency := 'USD';
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('nur für Euro', h) > 0) and (Pos('<svg', h) = 0),
     'Fremdwährung: kein Code, Hinweis');
 
   v := ValidInvoice;
   v.Payment.Accounts[0].IBAN := 'DE02120300000000202052';
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('IBAN ungültig', h) > 0) and (Pos('<svg', h) = 0),
     'Ungültige IBAN: kein Code, deutliche Warnung');
   v.Payment.Accounts[0].IBAN := '52491234';
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('IBAN ungültig', h) = 0) and (Pos('Das Konto ist keine IBAN', h) > 0) and
     (Pos('<td>Konto</td><td><span class="sel">52491234</span>', h) > 0), 'Kontonummer ohne IBAN: kein Code, keine Warnung');
 
   v := ValidInvoice;
   v.Payment.Accounts := nil;
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('nennt kein Konto', h) > 0), 'SEPA-Überweisung ohne Konto: Hinweis');
 
   v := ValidInvoice;
   SetLength(v.Payment.Accounts, 2);
   v.Payment.Accounts[1].IBAN := 'DE89370400440532013000';
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((Pos(#10'DE02120300000000202051'#10, TAbdecker.GiroCode(v)) > 0) and (Pos('Weiteres Konto', h) > 0) and
     (Pos('DE89370400440532013000', h) > 0), 'Mehrere Konten: das erste im Code, die anderen gezeigt');
 
   v := ValidInvoice;
   v.Payment.MeansCode := '59';
   v.Payment.MandateID := 'M-1';
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('Wird per Lastschrift eingezogen: <b>1.130,50 EUR</b>', h) > 0) and
     (Pos('M-1', h) > 0), 'Lastschrift: kein Code, Hinweis und Mandat');
 
   v := ValidInvoice;
   v.Totals.DuePayable := D('0.00');
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('Nichts zu zahlen', h) > 0), 'Zahlbetrag 0: nichts zu zahlen');
 
   v := ValidInvoice;
   v.TypeCode := '381';
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   Check((TAbdecker.GiroCode(v) = '') and (Pos('Gutschrift zugunsten des Käufers', h) > 0) and (Pos('<svg', h) = 0),
     'Gutschrift: kein Code');
 
   v := ValidInvoice;
   v.PaymentTerms := '2 % Skonto bei Zahlung in 10 Tagen'#10'#SKONTO#TAGE=10#PROZENT=2.00#'#10 +
     '#SKONTO#TAGE=20#PROZENT=1.00#BASISBETRAG=1000.00#'#10;
-  h := TAbdecker.ToHtml(v);
+  h := PageOf(v);
   // 1130.50 - 22.61 = 1107.89; 1130.50 - 10.00 = 1120.50; invoice date 2024-03-01
   Check((Pos('2 % bis 11.03.2024 (10 Tage): <span class="sel">1107,89</span> EUR', h) > 0) and
     (Pos('1 % bis 21.03.2024 (20 Tage): <span class="sel">1120,50</span> EUR', h) > 0),
     'Skonto: Betrag und Frist (vom Zahlbetrag bzw. Basisbetrag, ab Rechnungsdatum)');
   Check(CountOf('<svg', h) = 3, 'Skonto: ein Code je Betrag', IntToStr(CountOf('<svg', h)));
 
-  h := TAbdecker.ToHtml(inv, 'de', true, true);
-  Check((Pos('<title>Zahlung: Rechnung R-1</title>', h) > 0) and (Pos('<div class="pay">', h) > 0) and
+  h := PageOf(inv, 'de', 'header,check,payment,footer');
+  Check((Pos('<title>Rechnung R-1</title>', h) > 0) and (Pos('<div class="pay">', h) > 0) and
     (Pos('Positionen', h) = 0) and (Pos('Prüfung:', h) > 0) and (Pos('</html>', h) > 0),
     'Nur Zahlung: Überweisungsträger und Prüfergebnis, keine Positionen');
-  h := TAbdecker.ToHtml(inv, 'en', false, true);
+  h := PageOf(inv, 'en', 'header,payment,footer');
   Check((Pos('Scan with your banking app', h) > 0) and (Pos('<span class="sel">1130.50</span> EUR', h) > 0),
     'Nur Zahlung, englisch');
 
@@ -2420,7 +2494,7 @@ begin
       end else begin
         Inc(withErrors);
       end;
-      html := TAbdecker.ToHtml(inv, 'de', false);
+      html := PageOf(inv, 'de', NoCheckBlocks);
       Check((Pos('</html>', html) > 0) and (CountOf('<table', html) = CountOf('</table>', html)) and
         (CountOf('<div', html) = CountOf('</div>', html)), 'HTML wohlgeformt: ' + rel);
     end;
@@ -3207,6 +3281,7 @@ begin
     TestStrip;
     TestAttach;
     TestHtml;
+    TestHtmlBlocks;
     TestPayment;
     TestJson;
     TestJsonRead;

@@ -91,8 +91,8 @@ const
     '        "operationId": "html",' + #10 +
     '        "parameters": [' + #10 +
     '          {"name": "lang", "in": "query", "description": "Language of the page", "schema": {"type": "string", "enum": ["de", "en"], "default": "de"}},' + #10 +
-    '          {"name": "check", "in": "query", "description": "1 = show the check results, 0 = without", "schema": {"type": "string", "enum": ["0", "1"], "default": "1"}},' + #10 +
-    '          {"name": "payment", "in": "query", "description": "1 = only what is to be paid (transfer form with GiroCode), 0 = the whole invoice", "schema": {"type": "string", "enum": ["0", "1"], "defaul' + 't": "0"}}' + #10 +
+    '          {"name": "theme", "in": "query", "description": "Colours of the page on the screen; printed, it is always light", "schema": {"type": "string", "enum": ["light", "dark"], "default": "light"}}' + ',' + #10 +
+    '          {"name": "blocks", "in": "query", "description": "Only these blocks, in this order, separated by commas: header, check, parties, details, delivery, lines, totals, payment, notes, documents, ' + 'technical, footer. Left out: all of them in this order; empty or `none`: an empty page (a template). The blocks stand between the comments `<!-- abdecker:content -->` and `<!-- /abdecker:content -->`,' + ' `<!-- abdecker:head -->` marks the end of the head.", "schema": {"type": "string"}, "example": "header,payment"}' + #10 +
     '        ],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/InvoiceFile"},' + #10 +
     '        "responses": {' + #10 +

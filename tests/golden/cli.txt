@@ -971,51 +971,98 @@ stderr:
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
 exit: 0
 stdout:
-  <text 10 lines, 6120 bytes, sha256 5d17c9c87d89cb9f>
+  <text 15 lines, 6240 bytes, sha256 019dd38f167a4c5b>
 == html -o
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf -o $OUT/page.html
 exit: 0
 stdout:
   Saved as $OUT/page.html
 file $OUT/page.html:
-  <text 10 lines, 6120 bytes, sha256 5d17c9c87d89cb9f>
-== html --lang en --no-check
-$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml --lang en --no-check -o $OUT/page-en.html
+  <text 15 lines, 6240 bytes, sha256 019dd38f167a4c5b>
+== html --lang en, without check
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml --lang en --blocks header,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer -o $OUT/page-en.html
 exit: 0
 stdout:
   Saved as $OUT/page-en.html
 file $OUT/page-en.html:
-  <text 11 lines, 7201 bytes, sha256 f40efd509105c889>
+  <text 16 lines, 7321 bytes, sha256 17760cb437ebd699>
 == html with check findings
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml -o $OUT/page-teil.html
 exit: 0
 stdout:
   Saved as $OUT/page-teil.html
 file $OUT/page-teil.html:
-  <text 11 lines, 7703 bytes, sha256 3f301084515e60c5>
+  <text 16 lines, 7823 bytes, sha256 26b55a312e1f2c6f>
 == html stdin
 $ abdecker html - < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0
 stdout:
-  <text 10 lines, 11894 bytes, sha256 7a79bf7247a531f5>
-== html --payment
-$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --payment -o $OUT/pay.html
+  <text 15 lines, 12014 bytes, sha256 ece2a75642d4ee92>
+== html payment only
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,check,payment,footer -o $OUT/pay.html
 exit: 0
 stdout:
   Saved as $OUT/pay.html
 file $OUT/pay.html:
-  <text 10 lines, 8658 bytes, sha256 43ab2e184c253883>
-== html --payment --lang en --no-check
-$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --payment --lang en --no-check
+  <text 15 lines, 8769 bytes, sha256 c91edea2f8aa21f6>
+== html payment only, en
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,payment,footer --lang en
 exit: 0
 stdout:
-  <text 10 lines, 8587 bytes, sha256 d7aa63f02ac8ca06>
+  <text 15 lines, 8698 bytes, sha256 0335d71de0dfe6e2>
 == html no invoice
 $ abdecker html testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 1
 stderr:
     [Info] PDF-NO-INVOICE: The PDF contains no embedded e-invoice
   No e-invoice found
+== html --theme dark
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --theme dark
+exit: 0
+stdout:
+  <text 15 lines, 12641 bytes, sha256 2320460754474b41>
+== html --theme invalid
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --theme blue
+exit: 2
+stderr:
+  Error: --theme must be light or dark
+  Usage: abdecker html <input.pdf|input.xml> [-o <output.html>] [options]
+  Run "abdecker help html" for details.
+== html --blocks
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,payment -o $OUT/blocks.html
+exit: 0
+stdout:
+  Saved as $OUT/blocks.html
+file $OUT/blocks.html:
+  <text 14 lines, 8487 bytes, sha256 ad6f352312c18732>
+== html --blocks none
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks none
+exit: 0
+stdout:
+  <text 14 lines, 2698 bytes, sha256 7f67cee9d8a853f8>
+== html --blocks unknown
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,foo
+exit: 2
+stderr:
+  Error: unknown block "foo" in --blocks
+  Blocks: header, check, parties, details, delivery, lines, totals, payment, notes, documents, technical, footer
+  Usage: abdecker html <input.pdf|input.xml> [-o <output.html>] [options]
+  Run "abdecker help html" for details.
+== html --blocks empty name
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,,footer
+exit: 2
+stderr:
+  Error: empty block name in --blocks
+  Blocks: header, check, parties, details, delivery, lines, totals, payment, notes, documents, technical, footer
+  Usage: abdecker html <input.pdf|input.xml> [-o <output.html>] [options]
+  Run "abdecker help html" for details.
+== html --payment (removed)
+$ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --payment
+exit: 2
+stderr:
+  Error: unknown option --payment
+  Usage: abdecker html <input.pdf|input.xml> [-o <output.html>] [options]
+  Run "abdecker help html" for details.
 == json to stdout
 $ abdecker json testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0

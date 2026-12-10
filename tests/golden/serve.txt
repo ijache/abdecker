@@ -341,13 +341,13 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 10 lines, 6120 bytes, sha256 5d17c9c87d89cb9f>
-== POST /html?lang=en&check=0
+  <text 15 lines, 6240 bytes, sha256 019dd38f167a4c5b>
+== POST /html?lang=en, without check
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 11 lines, 7201 bytes, sha256 f40efd509105c889>
+  <text 16 lines, 7321 bytes, sha256 17760cb437ebd699>
 == POST /html?lang=fr
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -358,32 +358,12 @@ body:
       {"severity": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "text": "lang must be de or en"}
     ]
   }
-== POST /html?check=2
-status: 400 Bad Request
-content-type: application/json; charset=utf-8
-body:
-  {
-    "result": "bad-request",
-    "messages": [
-      {"severity": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "text": "check must be 0 or 1"}
-    ]
-  }
-== POST /html?payment=1
+== POST /html payment only
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 10 lines, 8658 bytes, sha256 43ab2e184c253883>
-== POST /html?payment=2
-status: 400 Bad Request
-content-type: application/json; charset=utf-8
-body:
-  {
-    "result": "bad-request",
-    "messages": [
-      {"severity": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "text": "payment must be 0 or 1"}
-    ]
-  }
+  <text 15 lines, 8769 bytes, sha256 c91edea2f8aa21f6>
 == POST /html no invoice
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -392,6 +372,50 @@ body:
     "result": "no-invoice",
     "messages": [
       {"severity": "info", "code": "PDF-NO-INVOICE", "origin": "file", "text": "The PDF contains no embedded e-invoice"}
+    ]
+  }
+== POST /html?theme=dark
+status: 200 OK
+content-type: text/html; charset=utf-8
+content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
+body:
+  <text 15 lines, 12641 bytes, sha256 2320460754474b41>
+== POST /html?theme=blue
+status: 400 Bad Request
+content-type: application/json; charset=utf-8
+body:
+  {
+    "result": "bad-request",
+    "messages": [
+      {"severity": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "text": "theme must be light or dark"}
+    ]
+  }
+== POST /html?blocks=header,payment
+status: 200 OK
+content-type: text/html; charset=utf-8
+content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
+body:
+  <text 14 lines, 8487 bytes, sha256 ad6f352312c18732>
+== POST /html?blocks=none
+status: 200 OK
+content-type: text/html; charset=utf-8
+content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
+body:
+  <text 14 lines, 2698 bytes, sha256 7f67cee9d8a853f8>
+== POST /html?blocks=
+status: 200 OK
+content-type: text/html; charset=utf-8
+content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
+body:
+  <text 14 lines, 2698 bytes, sha256 7f67cee9d8a853f8>
+== POST /html?blocks=header,foo
+status: 400 Bad Request
+content-type: application/json; charset=utf-8
+body:
+  {
+    "result": "bad-request",
+    "messages": [
+      {"severity": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "text": "unknown block \"foo\"; blocks: header,check,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer or none"}
     ]
   }
 == POST /json
