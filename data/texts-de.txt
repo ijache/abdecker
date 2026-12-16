@@ -1,0 +1,390 @@
+# German texts of the check report. Sections:
+#   [rules]     ID <TAB> text           (English: data/texts-en.txt)
+#   [messages]  CODE <TAB> text         (English: data/texts-en.txt; %s as in the code)
+#   [hints]     key <TAB> text          (English: data/texts-en.txt)
+#   [phrases]   key <TAB> text          (English: data/texts-en.txt; %s as there)
+#
+# Tone (IJ, 2026-12-13): the text says what is, in one sentence, without field
+# numbers (those come from data/rules.txt, shown small). The hint says why
+# it matters, as a fact: no demand, no legal advice beyond what the law says.
+# Edit this file, then run: python tools/gen-data.py
+
+[rules]
+BR-01	Die Kennung der Spezifikation fehlt.
+BR-02	Die Rechnungsnummer fehlt.
+BR-03	Das Rechnungsdatum fehlt.
+BR-04	Die Rechnungsart fehlt.
+BR-05	Die Währung der Rechnung fehlt.
+BR-06	Der Name des Verkäufers fehlt.
+BR-07	Der Name des Käufers fehlt.
+BR-08	Die Anschrift des Verkäufers fehlt.
+BR-09	Das Land in der Anschrift des Verkäufers fehlt.
+BR-10	Die Anschrift des Käufers fehlt.
+BR-11	Das Land in der Anschrift des Käufers fehlt.
+BR-12	Die Summe der Positionen fehlt.
+BR-13	Der Nettobetrag der Rechnung fehlt.
+BR-14	Der Bruttobetrag der Rechnung fehlt.
+BR-15	Der fällige Betrag fehlt.
+BR-16	Die Rechnung hat keine Positionen.
+BR-17	Ein abweichender Zahlungsempfänger ist angegeben, aber ohne Namen.
+BR-18	Der Name des Steuervertreters fehlt.
+BR-19	Die Anschrift des Steuervertreters fehlt.
+BR-20	Das Land in der Anschrift des Steuervertreters fehlt.
+BR-21	Eine Position hat keine Positionsnummer.
+BR-22	Bei einer Position fehlt die Menge.
+BR-23	Bei einer Position fehlt die Mengeneinheit.
+BR-24	Bei einer Position fehlt der Nettobetrag.
+BR-25	Bei einer Position fehlt die Bezeichnung der Ware oder Leistung.
+BR-26	Bei einer Position fehlt der Nettopreis.
+BR-27	Der Nettopreis einer Position ist negativ.
+BR-28	Der Bruttopreis einer Position ist negativ.
+BR-29	Der Leistungszeitraum endet vor seinem Beginn.
+BR-30	Der Zeitraum einer Position endet vor seinem Beginn.
+BR-31	Bei einem Nachlass auf die Rechnung fehlt der Betrag.
+BR-32	Bei einem Nachlass auf die Rechnung fehlt die Steuerkategorie.
+BR-33	Ein Nachlass auf die Rechnung hat keinen Grund.
+BR-36	Bei einem Zuschlag auf die Rechnung fehlt der Betrag.
+BR-37	Bei einem Zuschlag auf die Rechnung fehlt die Steuerkategorie.
+BR-38	Ein Zuschlag auf die Rechnung hat keinen Grund.
+BR-41	Bei einem Nachlass auf eine Position fehlt der Betrag.
+BR-42	Ein Nachlass auf eine Position hat keinen Grund.
+BR-43	Bei einem Zuschlag auf eine Position fehlt der Betrag.
+BR-44	Ein Zuschlag auf eine Position hat keinen Grund.
+BR-45	In der Aufschlüsselung der Umsatzsteuer fehlt der Nettobetrag.
+BR-46	In der Aufschlüsselung der Umsatzsteuer fehlt der Steuerbetrag.
+BR-47	In der Aufschlüsselung der Umsatzsteuer fehlt die Steuerkategorie.
+BR-48	In der Aufschlüsselung der Umsatzsteuer fehlt der Steuersatz.
+BR-49	Die Zahlungsart fehlt.
+BR-50	Zahlungsart Überweisung, aber kein Konto angegeben.
+BR-51	Die Kartennummer zeigt mehr als die ersten 6 und die letzten 4 Ziffern.
+BR-52	Ein Anhang hat keine Kennung.
+BR-53	Eine Buchungswährung für die Umsatzsteuer ist angegeben, aber nicht die Steuer in dieser Währung.
+BR-55	Der Verweis auf eine vorausgegangene Rechnung nennt keine Rechnungsnummer.
+BR-56	Die USt-IdNr. des Steuervertreters fehlt.
+BR-57	Bei der Lieferanschrift fehlt das Land.
+BR-61	Zahlungsart Überweisung, aber kein Konto angegeben.
+BR-62	Die elektronische Adresse des Verkäufers nennt kein Schema.
+BR-63	Die elektronische Adresse des Käufers nennt kein Schema.
+BR-64	Die Artikelkennung einer Position nennt kein Schema.
+BR-65	Die Artikelklassifizierung einer Position nennt kein Schema.
+BR-CO-03	Datum und Code der Steuerfälligkeit sind beide angegeben.
+BR-CO-04	Eine Position hat keine Steuerkategorie.
+BR-CO-09	Eine USt-IdNr. beginnt nicht mit einem Länderkürzel.
+BR-CO-10	Die Summe der Positionen stimmt nicht mit den Positionen überein.
+BR-CO-11	Die Summe der Nachlässe stimmt nicht mit den Nachlässen überein.
+BR-CO-12	Die Summe der Zuschläge stimmt nicht mit den Zuschlägen überein.
+BR-CO-13	Der Nettobetrag der Rechnung ist nicht Summe der Positionen minus Nachlässe plus Zuschläge.
+BR-CO-14	Die Umsatzsteuer der Rechnung ist nicht die Summe der Aufschlüsselung.
+BR-CO-15	Der Bruttobetrag ist nicht die Summe aus Nettobetrag und Umsatzsteuer.
+BR-CO-16	Der fällige Betrag ist nicht Bruttobetrag minus bereits gezahlt plus Rundung.
+BR-CO-17	Der Steuerbetrag passt nicht zu Nettobetrag und Steuersatz.
+BR-CO-18	Die Rechnung hat keine Aufschlüsselung der Umsatzsteuer.
+BR-CO-21	Ein Nachlass auf die Rechnung hat keinen Grund.
+BR-CO-22	Ein Zuschlag auf die Rechnung hat keinen Grund.
+BR-CO-23	Ein Nachlass auf eine Position hat keinen Grund.
+BR-CO-24	Ein Zuschlag auf eine Position hat keinen Grund.
+BR-CO-26	Der Verkäufer ist nicht zu identifizieren: weder Kennung noch Registernummer noch USt-IdNr.
+BR-DEC-01	Der Betrag eines Nachlasses auf die Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-02	Der Grundbetrag eines Nachlasses auf die Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-05	Der Betrag eines Zuschlags auf die Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-06	Der Grundbetrag eines Zuschlags auf die Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-09	Die Summe der Positionen hat mehr als zwei Nachkommastellen.
+BR-DEC-10	Die Summe der Nachlässe hat mehr als zwei Nachkommastellen.
+BR-DEC-11	Die Summe der Zuschläge hat mehr als zwei Nachkommastellen.
+BR-DEC-12	Der Nettobetrag der Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-13	Die Umsatzsteuer der Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-14	Der Bruttobetrag der Rechnung hat mehr als zwei Nachkommastellen.
+BR-DEC-15	Die Umsatzsteuer in Buchungswährung hat mehr als zwei Nachkommastellen.
+BR-DEC-16	Der bereits gezahlte Betrag hat mehr als zwei Nachkommastellen.
+BR-DEC-17	Der Rundungsbetrag hat mehr als zwei Nachkommastellen.
+BR-DEC-18	Der fällige Betrag hat mehr als zwei Nachkommastellen.
+BR-DEC-19	Ein Nettobetrag in der Aufschlüsselung der Umsatzsteuer hat mehr als zwei Nachkommastellen.
+BR-DEC-20	Ein Steuerbetrag in der Aufschlüsselung der Umsatzsteuer hat mehr als zwei Nachkommastellen.
+BR-DEC-23	Der Nettobetrag einer Position hat mehr als zwei Nachkommastellen.
+BR-DEC-24	Der Betrag eines Nachlasses auf eine Position hat mehr als zwei Nachkommastellen.
+BR-DEC-25	Der Grundbetrag eines Nachlasses auf eine Position hat mehr als zwei Nachkommastellen.
+BR-DEC-27	Der Betrag eines Zuschlags auf eine Position hat mehr als zwei Nachkommastellen.
+BR-DEC-28	Der Grundbetrag eines Zuschlags auf eine Position hat mehr als zwei Nachkommastellen.
+BR-CL-01	Die Rechnungsart ist kein gültiger Code.
+BR-CL-04	Die Währung der Rechnung ist kein gültiger Code.
+BR-CL-05	Die Buchungswährung der Umsatzsteuer ist kein gültiger Code.
+BR-CL-06	Der Code der Steuerfälligkeit ist kein gültiger Code.
+BR-CL-07	Das Schema einer Objektkennung ist kein gültiger Code.
+BR-CL-08	Der Betreff einer Bemerkung ist kein gültiger Code.
+BR-CL-10	Das Schema einer Kennung ist kein gültiger Code.
+BR-CL-11	Das Schema einer Registernummer ist kein gültiger Code.
+BR-CL-13	Das Schema einer Artikelklassifizierung ist kein gültiger Code.
+BR-CL-14	Ein Land ist kein gültiger Code.
+BR-CL-15	Das Ursprungsland eines Artikels ist kein gültiger Code.
+BR-CL-16	Die Zahlungsart ist kein gültiger Code.
+BR-CL-17	Eine Steuerkategorie ist kein gültiger Code.
+BR-CL-18	Die Steuerkategorie einer Position ist kein gültiger Code.
+BR-CL-19	Der Grund eines Nachlasses ist kein gültiger Code.
+BR-CL-20	Der Grund eines Zuschlags ist kein gültiger Code.
+BR-CL-21	Das Schema einer Artikelkennung ist kein gültiger Code.
+BR-CL-22	Der Code des Befreiungsgrunds ist kein gültiger Code.
+BR-CL-23	Die Mengeneinheit einer Position ist kein gültiger Code.
+BR-CL-24	Der Dateityp eines Anhangs ist nicht erlaubt.
+BR-CL-25	Das Schema einer elektronischen Adresse ist kein gültiger Code.
+BR-CL-26	Das Schema der Kennung des Lieferorts ist kein gültiger Code.
+BR-S-01	Steuerkategorie „S“ (steuerpflichtig) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer passt nicht dazu.
+BR-S-02	Bei einer Position mit Steuerkategorie „S“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-S-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „S“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-S-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „S“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-S-05	Eine Position mit Steuerkategorie „S“ hat keinen Steuersatz über null.
+BR-S-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „S“ hat keinen Steuersatz über null.
+BR-S-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „S“ hat keinen Steuersatz über null.
+BR-S-08	Aufschlüsselung „S“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-S-09	Aufschlüsselung „S“: der Steuerbetrag ist nicht Nettobetrag mal Steuersatz.
+BR-S-10	Aufschlüsselung „S“ nennt einen Befreiungsgrund.
+BR-Z-01	Steuerkategorie „Z“ (Nullsatz) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht genau einmal.
+BR-Z-02	Bei einer Position mit Steuerkategorie „Z“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-Z-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „Z“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-Z-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „Z“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-Z-05	Eine Position mit Steuerkategorie „Z“ hat nicht den Steuersatz 0.
+BR-Z-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „Z“ hat nicht den Steuersatz 0.
+BR-Z-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „Z“ hat nicht den Steuersatz 0.
+BR-Z-08	Aufschlüsselung „Z“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-Z-09	Aufschlüsselung „Z“: der Steuerbetrag ist nicht 0.
+BR-Z-10	Aufschlüsselung „Z“ nennt einen Befreiungsgrund.
+BR-E-01	Steuerkategorie „E“ (steuerbefreit) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht genau einmal.
+BR-E-02	Bei einer Position mit Steuerkategorie „E“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-E-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „E“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-E-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „E“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-E-05	Eine Position mit Steuerkategorie „E“ hat nicht den Steuersatz 0.
+BR-E-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „E“ hat nicht den Steuersatz 0.
+BR-E-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „E“ hat nicht den Steuersatz 0.
+BR-E-08	Aufschlüsselung „E“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-E-09	Aufschlüsselung „E“: der Steuerbetrag ist nicht 0.
+BR-E-10	Aufschlüsselung „E“ nennt keinen Befreiungsgrund, weder als Text noch als Code.
+BR-AE-01	Steuerkategorie „AE“ (Umkehr der Steuerschuld) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht genau einmal.
+BR-AE-02	Bei einer Position mit Steuerkategorie „AE“ fehlen Steuer-Kennungen von Verkäufer oder Käufer.
+BR-AE-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „AE“ fehlen Steuer-Kennungen von Verkäufer oder Käufer.
+BR-AE-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „AE“ fehlen Steuer-Kennungen von Verkäufer oder Käufer.
+BR-AE-05	Eine Position mit Steuerkategorie „AE“ hat nicht den Steuersatz 0.
+BR-AE-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „AE“ hat nicht den Steuersatz 0.
+BR-AE-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „AE“ hat nicht den Steuersatz 0.
+BR-AE-08	Aufschlüsselung „AE“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-AE-09	Aufschlüsselung „AE“: der Steuerbetrag ist nicht 0.
+BR-AE-10	Aufschlüsselung „AE“ nennt keinen Befreiungsgrund, weder als Text noch als Code.
+BR-IC-01	Steuerkategorie „K“ (innergemeinschaftliche Lieferung) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht genau einmal.
+BR-IC-02	Bei einer Position mit Steuerkategorie „K“ fehlt die USt-IdNr. von Verkäufer oder Käufer.
+BR-IC-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „K“ fehlt die USt-IdNr. von Verkäufer oder Käufer.
+BR-IC-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „K“ fehlt die USt-IdNr. von Verkäufer oder Käufer.
+BR-IC-05	Eine Position mit Steuerkategorie „K“ hat nicht den Steuersatz 0.
+BR-IC-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „K“ hat nicht den Steuersatz 0.
+BR-IC-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „K“ hat nicht den Steuersatz 0.
+BR-IC-08	Aufschlüsselung „K“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-IC-09	Aufschlüsselung „K“: der Steuerbetrag ist nicht 0.
+BR-IC-10	Aufschlüsselung „K“ nennt keinen Befreiungsgrund, weder als Text noch als Code.
+BR-IC-11	Innergemeinschaftliche Lieferung ohne Lieferdatum oder Leistungszeitraum.
+BR-IC-12	Innergemeinschaftliche Lieferung ohne das Land, in das geliefert wird.
+BR-G-01	Steuerkategorie „G“ (Ausfuhr aus der EU) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht genau einmal.
+BR-G-02	Bei einer Position mit Steuerkategorie „G“ fehlt die USt-IdNr. des Verkäufers oder seines Steuervertreters.
+BR-G-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „G“ fehlt die USt-IdNr. des Verkäufers oder seines Steuervertreters.
+BR-G-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „G“ fehlt die USt-IdNr. des Verkäufers oder seines Steuervertreters.
+BR-G-05	Eine Position mit Steuerkategorie „G“ hat nicht den Steuersatz 0.
+BR-G-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „G“ hat nicht den Steuersatz 0.
+BR-G-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „G“ hat nicht den Steuersatz 0.
+BR-G-08	Aufschlüsselung „G“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-G-09	Aufschlüsselung „G“: der Steuerbetrag ist nicht 0.
+BR-G-10	Aufschlüsselung „G“ nennt keinen Befreiungsgrund, weder als Text noch als Code.
+BR-O-01	Steuerkategorie „O“ (nicht steuerbar) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht genau einmal.
+BR-O-02	Eine Position mit Steuerkategorie „O“ nennt trotzdem eine USt-IdNr. von Verkäufer, Steuervertreter oder Käufer.
+BR-O-03	Ein Nachlass auf die Rechnung mit Steuerkategorie „O“ nennt trotzdem eine USt-IdNr. von Verkäufer, Steuervertreter oder Käufer.
+BR-O-04	Ein Zuschlag auf die Rechnung mit Steuerkategorie „O“ nennt trotzdem eine USt-IdNr. von Verkäufer, Steuervertreter oder Käufer.
+BR-O-05	Eine Position mit Steuerkategorie „O“ hat einen Steuersatz.
+BR-O-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „O“ hat einen Steuersatz.
+BR-O-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „O“ hat einen Steuersatz.
+BR-O-08	Aufschlüsselung „O“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-O-09	Aufschlüsselung „O“: der Steuerbetrag ist nicht 0.
+BR-O-10	Aufschlüsselung „O“ nennt keinen Befreiungsgrund, weder als Text noch als Code.
+BR-O-11	Neben der Aufschlüsselung „O“ (nicht steuerbar) gibt es weitere Aufschlüsselungen.
+BR-O-12	Mit Aufschlüsselung „O“ haben nicht alle Positionen die Steuerkategorie „O“.
+BR-O-13	Mit Aufschlüsselung „O“ haben nicht alle Nachlässe die Steuerkategorie „O“.
+BR-O-14	Mit Aufschlüsselung „O“ haben nicht alle Zuschläge die Steuerkategorie „O“.
+BR-IG-01	Steuerkategorie „L“ (IGIC, Kanarische Inseln) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht.
+BR-IG-02	Bei einer Position mit Steuerkategorie „L“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-IG-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „L“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-IG-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „L“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-IG-05	Eine Position mit Steuerkategorie „L“ hat keinen Steuersatz von 0 oder mehr.
+BR-IG-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „L“ hat keinen Steuersatz von 0 oder mehr.
+BR-IG-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „L“ hat keinen Steuersatz von 0 oder mehr.
+BR-IG-08	Aufschlüsselung „L“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-IG-09	Aufschlüsselung „L“: der Steuerbetrag ist nicht Nettobetrag mal Steuersatz.
+BR-IG-10	Aufschlüsselung „L“ nennt einen Befreiungsgrund.
+BR-IP-01	Steuerkategorie „M“ (IPSI, Ceuta und Melilla) wird verwendet, aber die Aufschlüsselung der Umsatzsteuer enthält sie nicht.
+BR-IP-02	Bei einer Position mit Steuerkategorie „M“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-IP-03	Bei einem Nachlass auf die Rechnung mit Steuerkategorie „M“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-IP-04	Bei einem Zuschlag auf die Rechnung mit Steuerkategorie „M“ fehlen USt-IdNr. und Steuernummer des Verkäufers, und es ist kein Steuervertreter angegeben.
+BR-IP-05	Eine Position mit Steuerkategorie „M“ hat keinen Steuersatz von 0 oder mehr.
+BR-IP-06	Ein Nachlass auf die Rechnung mit Steuerkategorie „M“ hat keinen Steuersatz von 0 oder mehr.
+BR-IP-07	Ein Zuschlag auf die Rechnung mit Steuerkategorie „M“ hat keinen Steuersatz von 0 oder mehr.
+BR-IP-08	Aufschlüsselung „M“: der Nettobetrag passt nicht zu Positionen, Nachlässen und Zuschlägen.
+BR-IP-09	Aufschlüsselung „M“: der Steuerbetrag ist nicht Nettobetrag mal Steuersatz.
+BR-IP-10	Aufschlüsselung „M“ nennt einen Befreiungsgrund.
+BR-DE-1	Die Angaben zur Zahlung fehlen.
+BR-DE-2	Der Ansprechpartner beim Verkäufer fehlt.
+BR-DE-3	Der Ort in der Anschrift des Verkäufers fehlt.
+BR-DE-4	Die Postleitzahl in der Anschrift des Verkäufers fehlt.
+BR-DE-5	Der Name des Ansprechpartners beim Verkäufer fehlt.
+BR-DE-6	Die Telefonnummer des Ansprechpartners beim Verkäufer fehlt.
+BR-DE-7	Die E-Mail-Adresse des Ansprechpartners beim Verkäufer fehlt.
+BR-DE-8	Der Ort in der Anschrift des Käufers fehlt.
+BR-DE-9	Die Postleitzahl in der Anschrift des Käufers fehlt.
+BR-DE-10	Der Ort der Lieferanschrift fehlt.
+BR-DE-11	Die Postleitzahl der Lieferanschrift fehlt.
+BR-DE-14	In der Aufschlüsselung der Umsatzsteuer fehlt der Steuersatz.
+BR-DE-15	Die Leitweg-ID fehlt.
+BR-DE-16	Weder Steuernummer noch USt-IdNr. des Verkäufers angegeben.
+BR-DE-17	Die Rechnungsart ist keine der Arten, die die XRechnung vorsieht.
+BR-DE-18	Die Skontobedingungen sind nicht im Format der XRechnung angegeben.
+BR-DE-19	Das Konto für die Überweisung ist keine gültige IBAN.
+BR-DE-20	Das Konto für die Lastschrift ist keine gültige IBAN.
+BR-DE-21	Die Rechnung nennt eine andere Spezifikation als XRechnung 3.0.
+BR-DE-22	Mehrere Anhänge haben denselben Dateinamen.
+BR-DE-23-a	Zahlungsart Überweisung, aber die Angaben zur Überweisung fehlen.
+BR-DE-23-b	Zahlungsart Überweisung, aber auch Angaben zu Karte oder Lastschrift.
+BR-DE-24-a	Zahlungsart Karte, aber die Angaben zur Karte fehlen.
+BR-DE-24-b	Zahlungsart Karte, aber auch Angaben zu Überweisung oder Lastschrift.
+BR-DE-25-a	Zahlungsart Lastschrift, aber die Angaben zur Lastschrift fehlen.
+BR-DE-25-b	Zahlungsart Lastschrift, aber auch Angaben zu Überweisung oder Karte.
+BR-DE-26	Die Rechnungskorrektur verweist nicht auf die korrigierte Rechnung.
+BR-DE-27	Die Telefonnummer des Verkäufers hat weniger als drei Ziffern.
+BR-DE-28	Die E-Mail-Adresse des Verkäufers sieht nicht wie eine E-Mail-Adresse aus.
+BR-DE-30	Lastschrift ohne Gläubiger-Identifikationsnummer.
+BR-DE-31	Lastschrift ohne das Konto, das belastet wird.
+PEPPOL-EN16931-R001	Die Kennung des Geschäftsprozesses fehlt.
+PEPPOL-EN16931-R005	Die Buchungswährung der Umsatzsteuer ist dieselbe wie die Rechnungswährung.
+PEPPOL-EN16931-R010	Die elektronische Adresse des Käufers fehlt.
+PEPPOL-EN16931-R020	Die elektronische Adresse des Verkäufers fehlt.
+PEPPOL-EN16931-R040	Der Betrag eines Nachlasses oder Zuschlags ist nicht Grundbetrag mal Prozentsatz.
+PEPPOL-EN16931-R041	Ein Nachlass oder Zuschlag nennt einen Prozentsatz, aber keinen Grundbetrag.
+PEPPOL-EN16931-R042	Ein Nachlass oder Zuschlag nennt einen Grundbetrag, aber keinen Prozentsatz.
+PEPPOL-EN16931-R061	Lastschrift ohne Mandatsreferenz.
+PEPPOL-EN16931-R110	Der Zeitraum einer Position beginnt vor dem Leistungszeitraum der Rechnung.
+PEPPOL-EN16931-R111	Der Zeitraum einer Position endet nach dem Leistungszeitraum der Rechnung.
+PEPPOL-EN16931-R120	Der Betrag einer Position ist nicht Menge mal Preis.
+PEPPOL-EN16931-R121	Die Basismenge eines Preises ist nicht größer als null.
+
+[messages]
+PDF-STREAM	Der Anhang „%s“ im PDF lässt sich nicht lesen: %s
+PDF-NO-PDFA	Das PDF ist nicht als PDF/A gekennzeichnet.
+PDF-PDFA-PART	Das PDF ist als PDF/A-%s gekennzeichnet, nicht als PDF/A-3.
+ZF-XMP	Die Metadaten des PDFs enthalten keine Angaben zu ZUGFeRD oder Factur-X.
+ZF-XMP-PROFILE	Das Profil in den Metadaten des PDFs (%s) passt nicht zum Profil der Rechnung (%s).
+ZF-XMP-FILENAME	Der Dateiname in den Metadaten des PDFs (%s) weicht vom Namen der eingebetteten Rechnung ab (%s).
+ZF-AF	Die Rechnungsdatei ist im PDF nicht als zugehörige Datei eingetragen.
+ZF-AFREL	Ungewöhnliche Beziehung der Rechnungsdatei zum PDF: „%s“ (üblich: Alternative, Data oder Source).
+ZF-FILENAME	Ungewöhnlicher Dateiname der Rechnung im PDF: „%s“ (üblich: %s).
+PDF-BROKEN	Der Aufbau des PDFs lässt sich nicht lesen.
+PDF-ENCRYPTED	Das PDF ist verschlüsselt; verschlüsselte PDFs werden nicht unterstützt.
+PDF-XREF	Das Inhaltsverzeichnis des PDFs ist beschädigt; der Aufbau wurde wiederhergestellt.
+PDF-NO-INVOICE	Das PDF enthält keine E-Rechnung.
+FORMAT	Die Datei ist weder ein PDF noch eine XML-Datei.
+XML-SYNTAX	Die XML-Datei ist fehlerhaft: %s
+XML-UNKNOWN	Unbekanntes XML-Format (Wurzelelement „%s“, Namensraum „%s“).
+PROFILE-UNKNOWN	Das Profil der Rechnung ist nicht bekannt (Kennung „%s“).
+ZF-NOT-EINVOICE	Das Profil %s gilt nicht als E-Rechnung nach § 14 UStG, nur als Buchungshilfe.
+NUMBER	%s: „%s“ ist keine gültige Zahl.
+INTERNAL	Interner Fehler: %s
+FILE	Die Datei „%s“ lässt sich nicht lesen: %s
+
+[hints]
+tax	Das ist eine Pflichtangabe nach § 14 UStG und für den Vorsteuerabzug relevant.
+tax-address	Name und vollständige Anschrift von Verkäufer und Käufer sind Pflichtangaben nach § 14 UStG und für den Vorsteuerabzug relevant.
+tax-id	Steuernummer oder USt-IdNr. des leistenden Unternehmers sind Pflichtangaben nach § 14 UStG und für den Vorsteuerabzug relevant.
+tax-vatid	Eine USt-IdNr. beginnt mit dem Kürzel ihres Landes, etwa DE. Ohne es ist sie keine gültige USt-IdNr.
+tax-lines	Menge und Art der Lieferung oder Leistung sind Pflichtangaben nach § 14 UStG. Ohne Positionen stehen sie höchstens in einem Freitext.
+tax-lines-detail	Menge und Art der Lieferung oder Leistung sind Pflichtangaben nach § 14 UStG und für den Vorsteuerabzug relevant.
+tax-period	Der Zeitpunkt der Leistung ist eine Pflichtangabe nach § 14 UStG. So, wie er angegeben ist, ergibt er keinen Zeitraum.
+tax-delivery	Der Zeitpunkt der Lieferung ist eine Pflichtangabe nach § 14 UStG.
+tax-rate	Der Steuersatz ist eine Pflichtangabe nach § 14 UStG. Zur angegebenen Steuerkategorie passt er nicht.
+tax-rate-missing	Ohne Steuerkategorie ist nicht zu erkennen, welcher Steuersatz gilt. Der Steuersatz ist eine Pflichtangabe nach § 14 UStG.
+tax-breakdown	Nettobetrag und Steuerbetrag je Steuersatz sind Pflichtangaben nach § 14 UStG. Hier passt die Aufschlüsselung nicht zu den Positionen.
+tax-breakdown-missing	Nettobetrag, Steuersatz und Steuerbetrag je Steuersatz sind Pflichtangaben nach § 14 UStG und für den Vorsteuerabzug relevant.
+tax-amount	Der Steuerbetrag ist eine Pflichtangabe nach § 14 UStG. Hier weicht er von dem Betrag ab, der sich aus Nettobetrag und Steuersatz ergibt.
+tax-amount-zero	Bei dieser Steuerkategorie fällt keine Umsatzsteuer an; ein Steuerbetrag widerspricht ihr.
+tax-exempt	Bei steuerfreien Umsätzen verlangt § 14 UStG einen Hinweis auf die Steuerbefreiung.
+tax-reverse	Bei Umkehr der Steuerschuld verlangt § 14a UStG den Hinweis „Steuerschuldnerschaft des Leistungsempfängers“.
+tax-reverse-ids	Bei Umkehr der Steuerschuld schuldet der Empfänger die Umsatzsteuer. Ohne die Kennungen ist aus der Rechnung nicht zu erkennen, ob die Voraussetzungen dafür vorliegen.
+tax-ic	Bei innergemeinschaftlichen Lieferungen gehören die USt-IdNr. von Verkäufer und Käufer zu den Pflichtangaben (§ 14a UStG).
+vat-contradiction	Die Angaben zur Umsatzsteuer widersprechen sich. Welche gemeint ist, lässt sich aus der Rechnung allein nicht entscheiden.
+vat-reason	Die Norm verlangt für Umsätze ohne Umsatzsteuer einen Grund, als Text oder Code.
+not-einvoice	Die eingebetteten Daten enthalten nicht alle Angaben einer Rechnung; maßgeblich ist das PDF.
+calc	Die Rechnung rechnet in sich nicht. Aus der Rechnung allein ist nicht zu entscheiden, welcher Betrag gemeint ist.
+calc-line	Rabatte und Zuschläge der Position sind schon berücksichtigt. Die Abweichung kann aus Rundung kommen, aber auch aus einem falschen Preis oder einer falschen Menge.
+calc-missing	Ohne diese Angabe lässt sich die Rechnung nicht vollständig nachrechnen.
+total-missing	Ohne diese Summe ist der Rechnungsbetrag aus den Rechnungsdaten nicht eindeutig zu entnehmen.
+negative	Ein negativer Preis ist nach der Norm nicht vorgesehen; Rücknahmen und Gutschriften werden über die Menge oder die Rechnungsart angegeben.
+base-qty	Der Preis bezieht sich auf die Basismenge; mit null oder weniger ergibt sich kein Preis je Einheit.
+number	Mit dieser Zahl wurde nicht gerechnet; Berechnungen, die sie brauchen, sind ausgelassen.
+pay-account	Wohin gezahlt werden soll, geht aus den Rechnungsdaten nicht hervor. Im PDF oder Freitext kann es trotzdem stehen.
+pay-means	Wie gezahlt werden soll, geht aus den Rechnungsdaten nicht vollständig hervor. Im PDF oder Freitext kann es trotzdem stehen.
+pay-mixed	Die Angaben zur Zahlung widersprechen sich; welche Zahlungsart gemeint ist, ist nicht eindeutig.
+iban	Aufbau oder Prüfziffer der IBAN stimmen nicht. Eine Zahlung mit dieser Nummer würde die Bank ablehnen.
+skonto	Der Text der Zahlungsbedingungen bleibt lesbar; ein Programm kann das Skonto daraus aber nicht übernehmen. Das Format legt die XRechnung fest.
+card	Von einer Kartennummer dürfen nach der Norm nur die ersten 6 und die letzten 4 Ziffern in der Rechnung stehen.
+debit	Ohne diese Angabe ist die Lastschrift aus den Rechnungsdaten nicht nachvollziehbar.
+gov	Die XRechnung verlangt diese Angabe; für Rechnungen an Behörden ist sie Pflicht. Für den Inhalt der Rechnung spielt sie keine Rolle.
+gov-rule	Das ist eine Vorgabe der XRechnung; für Rechnungen an Behörden ist sie Pflicht.
+leitweg	Über die Leitweg-ID wird eine Rechnung innerhalb einer Behörde zugestellt; für Rechnungen an Behörden ist sie Pflicht. Für Rechnungen an Unternehmen spielt sie keine Rolle.
+peppol	Die Angabe dient der Zustellung über das Peppol-Netz; für Rechnungen an Behörden ist sie Pflicht. Für den Inhalt der Rechnung spielt sie keine Rolle.
+en16931	Die Norm für E-Rechnungen (EN 16931) verlangt diese Angabe.
+spec-id	Daran erkennt ein Programm, nach welchen Regeln die Rechnung aufgebaut ist.
+type-code	Daran erkennt ein Programm, ob es sich um eine Rechnung, eine Gutschrift oder eine Korrektur handelt.
+currency	Ohne Währung sind die Beträge nicht eindeutig.
+currency-same	Eine Buchungswährung wird nur angegeben, wenn sie von der Rechnungswährung abweicht.
+either	Die Norm lässt nur eine der beiden Angaben zu.
+taxrep	Ist ein Steuervertreter angegeben, verlangt die Norm seinen Namen, seine Anschrift und seine USt-IdNr.
+reason	Nachlässe und Zuschläge brauchen nach der Norm einen Grund, als Text oder Code.
+scheme	Zu einer Kennung gehört nach der Norm das Verzeichnis, nach dem sie vergeben ist. Ohne es ist die Kennung für Programme nicht eindeutig.
+seller-id	Ohne eine dieser Kennungen ist der Verkäufer aus den Rechnungsdaten nicht eindeutig zu bestimmen.
+period	Die Zeiträume in der Rechnung widersprechen sich.
+preceding	Ohne den Verweis ist nicht zu erkennen, auf welche Rechnung sich diese bezieht.
+attach-ref	Ohne Kennung lässt sich der Anhang nicht eindeutig zuordnen.
+attach-name	Anhänge mit demselben Dateinamen lassen sich nicht auseinanderhalten.
+attach-type	Die Norm lässt als Anhang nur bestimmte Dateitypen zu: PDF, PNG, JPEG, CSV, Excel- und OpenDocument-Tabellen.
+decimals	Die Norm erlaubt bei Beträgen höchstens zwei Nachkommastellen. Der Betrag ist trotzdem lesbar; manche Programme lehnen die Rechnung deshalb ab.
+code	Diese Angabe wird als Code aus einer festen Liste gemacht. Mit einem unbekannten Code ist sie für Programme nicht eindeutig.
+code-unit	Mengeneinheiten werden als Code angegeben (z. B. H87 für Stück, HUR für Stunde). Mit einem unbekannten Code ist die Menge nicht eindeutig.
+profile-unknown	Nach welchen Regeln die Rechnung aufgebaut ist, lässt sich daran nicht erkennen.
+pdfa	ZUGFeRD sieht PDF/A-3 vor, ein Format für die Langzeitarchivierung. Die Rechnungsdaten sind davon nicht betroffen.
+xmp	Programme, die sich nach den Metadaten richten, erkennen die Rechnung womöglich nicht oder lesen sie falsch ein. Die Rechnungsdaten sind davon nicht betroffen.
+af	PDF/A-3 verlangt diesen Eintrag. Die Rechnungsdaten sind davon nicht betroffen.
+filename	Programme, die nach dem üblichen Namen suchen, finden die Rechnung womöglich nicht. Die Rechnungsdaten sind davon nicht betroffen.
+file-minor	Die Rechnungsdaten sind davon nicht betroffen.
+file-read	Was in dieser Datei steht, ließ sich nicht lesen.
+xref	Die Rechnung ließ sich trotzdem lesen. Andere Programme kommen mit dem beschädigten PDF womöglich nicht zurecht.
+xml-broken	Eine fehlerhafte XML-Datei können Programme nicht einlesen.
+internal	Das ist ein Fehler im Programm, nicht in der Rechnung.
+
+[phrases]
+group.tax	Steuerliche Angaben
+group.amounts	Beträge
+group.payment	Zahlung
+group.authority	Vorgaben für Behörden
+group.form	Form
+group.file	Datei
+note.tax	Abklärung mit der Steuerberatung empfohlen.
+relaxed	Die Rechnung ist offenbar nicht an eine Behörde gerichtet; deshalb eine Stufe milder bewertet.
+summary.none	Es wurden keine Unstimmigkeiten in der Rechnung gefunden.
+summary.minor	Es wurden kleinere Unstimmigkeiten in der Rechnung gefunden.
+summary.major	Es wurden Unstimmigkeiten in der Rechnung gefunden.
+summary.unchecked	Der Inhalt der Rechnung wurde nicht geprüft: kein Regelwerk ist anwendbar.
+nc.numbers	Berechnungen mit ungültigen Zahlen wurden ausgelassen
+nc.sublines	Summen über Unterpositionen (CII mit ParentLineID)
+nc.thirdparty	Fälliger Betrag (BT-115) bei Zahlungen Dritter (Erweiterung der XRechnung)
+nc.splitpayment	Steuerkategorie B (Split Payment, Italien)
+nc.paymeans	Zahlungsanweisungen mit verschiedenen Zahlungsarten: die Zahlungsregeln der XRechnung wurden ausgelassen
+nc.zugferd1	ZUGFeRD 1.0 ist älter als die EN 16931: inhaltliche Regeln nicht angewandt
+nc.profile	Das Profil %s ist keine Rechnung nach EN 16931: inhaltliche Regeln nicht angewandt
+nc.spec	Unbekannte Spezifikation (BT-24): inhaltliche Regeln nicht angewandt
+nc.extcodes	Codelisten (das Profil EXTENDED hat eigene)
+nc.brdex	Regeln der Erweiterung der XRechnung (BR-DEX)
+nc.xrversion	XRechnung %s: die nationalen Regeln (BR-DE) gibt es nur für Version 3.0
+nc.peppol	Regeln von Peppol BIS
+nc.extended	Regeln nur für das Profil EXTENDED
+nc.xrsublines	Unterpositionen (Erweiterung der XRechnung)
+nc.taxcurrency	Umsatzsteuer in Buchungswährung (BT-111) wird nicht nachgerechnet
+nc.unmapped	%s Element(e) außerhalb der EN 16931, z. B. %s

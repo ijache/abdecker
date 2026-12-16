@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>abdecker 0.7.0: abdecker: Record TEInvoiceLine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<link rel="StyleSheet" type="text/css" href="bootstrap.min.css">
+<link rel="StyleSheet" type="text/css" href="pasdoc.css">
+</head>
+<body>
+<nav class="navbar d-md-none sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">abdecker 0.7.0</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+<div class="offcanvas-md offcanvas-start navigation" tabindex="-1" id="sidebarNav" data-bs-scroll="true">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">abdecker 0.7.0</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body py-2">
+<h2><a href="index.html">abdecker 0.7.0</a></h2><ul class="nav flex-column px-3"><li class="nav-item"><a class="nav-link px-2 py-1" href="AllUnits.html">Units</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="ClassHierarchy.html">Class Hierarchy</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllClasses.html">Classes, Interfaces, Objects and Records</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllTypes.html">Types</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllVariables.html">Variables</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllConstants.html">Constants</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllFunctions.html">Functions and Procedures</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllIdentifiers.html">Identifiers</a></li></ul></div></div>
+<main class="pasdoc-content content">
+<div class="container-fluid py-3 px-4">
+<span id="TEInvoiceLine"></span><h1 class="cio">Record TEInvoiceLine</h1>
+<div class="sections">
+<div class="one_section"><a class="section" href="#PasDoc-Description">Description</a></div><div class="one_section"><a class="section" href="#PasDoc-Fields">Fields</a></div></div>
+<span id="PasDoc-Description"></span><h2 class="unit">Unit</h2>
+<p class="unitlink">
+<a href="abdecker.html">abdecker</a></p>
+<h2 class="declaration">Declaration</h2>
+<p class="declaration">
+<code>type TEInvoiceLine = record</code></p>
+<h2 class="description">Description</h2>
+<p>
+An invoice line (BG-25), with price details (BG-29), VAT information (BG-30) and item information (BG-31)</p>
+<h2 class="overview">Overview</h2>
+<span id="PasDoc-Fields"></span><h3 class="summary">Fields</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#ID">ID</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#ParentID">ParentID</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#Note">Note</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#ObjectID">ObjectID</a></strong>: <a href="abdecker.TEInvoiceID.html">TEInvoiceID</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#Quantity">Quantity</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#UnitCode">UnitCode</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#NetAmount">NetAmount</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#OrderLineRef">OrderLineRef</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#AccountingRef">AccountingRef</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#PeriodStart">PeriodStart</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#PeriodEnd">PeriodEnd</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#AllowancesCharges">AllowancesCharges</a></strong>: <a href="abdecker.html#TEInvoiceAllowanceCharges">TEInvoiceAllowanceCharges</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#NetPrice">NetPrice</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#PriceDiscount">PriceDiscount</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#GrossPrice">GrossPrice</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#BaseQuantity">BaseQuantity</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#BaseQuantityUnit">BaseQuantityUnit</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#TaxCategory">TaxCategory</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#TaxRate">TaxRate</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#ItemName">ItemName</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#ItemDescription">ItemDescription</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#SellerItemID">SellerItemID</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#BuyerItemID">BuyerItemID</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#StandardItemID">StandardItemID</a></strong>: <a href="abdecker.TEInvoiceID.html">TEInvoiceID</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#Classifications">Classifications</a></strong>: <a href="abdecker.html#TEInvoiceIDs">TEInvoiceIDs</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#OriginCountry">OriginCountry</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceLine.html#Attributes">Attributes</a></strong>: <a href="abdecker.html#TEInvoiceItemAttributes">TEInvoiceItemAttributes</a>;</code></td>
+</tr>
+</table>
+<h2 class="description">Description</h2>
+<h3 class="detail">Fields</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ID"></span><code><strong>ID</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-126</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ParentID"></span><code><strong>ParentID</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+sub-line (XRechnung extension): ID of the parent line; '' = none</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Note"></span><code><strong>Note</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-127</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ObjectID"></span><code><strong>ObjectID</strong>: <a href="abdecker.TEInvoiceID.html">TEInvoiceID</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-128</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Quantity"></span><code><strong>Quantity</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-129</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="UnitCode"></span><code><strong>UnitCode</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-130 (UN/ECE Rec. 20, e.g. 'HUR' hour)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="NetAmount"></span><code><strong>NetAmount</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-131</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="OrderLineRef"></span><code><strong>OrderLineRef</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-132</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="AccountingRef"></span><code><strong>AccountingRef</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-133</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="PeriodStart"></span><code><strong>PeriodStart</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-134</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="PeriodEnd"></span><code><strong>PeriodEnd</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-135</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="AllowancesCharges"></span><code><strong>AllowancesCharges</strong>: <a href="abdecker.html#TEInvoiceAllowanceCharges">TEInvoiceAllowanceCharges</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BG-27, BG-28</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="NetPrice"></span><code><strong>NetPrice</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-146</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="PriceDiscount"></span><code><strong>PriceDiscount</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-147</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="GrossPrice"></span><code><strong>GrossPrice</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-148</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="BaseQuantity"></span><code><strong>BaseQuantity</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-149</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="BaseQuantityUnit"></span><code><strong>BaseQuantityUnit</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-150</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="TaxCategory"></span><code><strong>TaxCategory</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-151</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="TaxRate"></span><code><strong>TaxRate</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-152</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ItemName"></span><code><strong>ItemName</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-153</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ItemDescription"></span><code><strong>ItemDescription</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-154</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="SellerItemID"></span><code><strong>SellerItemID</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-155</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="BuyerItemID"></span><code><strong>BuyerItemID</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-156</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="StandardItemID"></span><code><strong>StandardItemID</strong>: <a href="abdecker.TEInvoiceID.html">TEInvoiceID</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-157</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Classifications"></span><code><strong>Classifications</strong>: <a href="abdecker.html#TEInvoiceIDs">TEInvoiceIDs</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-158</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="OriginCountry"></span><code><strong>OriginCountry</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-159</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Attributes"></span><code><strong>Attributes</strong>: <a href="abdecker.html#TEInvoiceItemAttributes">TEInvoiceItemAttributes</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BG-32</p>
+</td></tr>
+</table>
+</div></main>
+<script src="bootstrap.bundle.min.js"></script>
+</body></html>

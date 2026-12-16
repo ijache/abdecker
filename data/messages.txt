@@ -1,0 +1,29 @@
+# Messages of reading a file that end up in the check report: CODE <TAB> group <TAB> hint
+#
+# Group and hint as in data/rules.txt; '-' = no hint. The technical text is in
+# the code (AddMsg); the texts for a reader of the invoice are in
+# data/texts-de.txt and data/texts-en.txt, section [messages], with the same
+# placeholders (%s) in the same order (TAbMessage.Args).
+# Edit this file, then run: python tools/gen-data.py
+
+PDF-STREAM	file	file-read
+PDF-NO-PDFA	file	pdfa
+PDF-PDFA-PART	file	pdfa
+ZF-XMP	file	xmp
+ZF-XMP-PROFILE	file	xmp
+ZF-XMP-FILENAME	file	xmp
+ZF-AF	file	af
+ZF-AFREL	file	file-minor
+ZF-FILENAME	file	filename
+PDF-BROKEN	file	-
+PDF-ENCRYPTED	file	-
+PDF-XREF	file	xref
+PDF-NO-INVOICE	file	-
+FORMAT	file	-
+XML-SYNTAX	file	xml-broken
+XML-UNKNOWN	file	-
+PROFILE-UNKNOWN	form	profile-unknown
+ZF-NOT-EINVOICE	tax	not-einvoice
+NUMBER	amounts	number
+INTERNAL	file	internal
+FILE	file	-

@@ -1,0 +1,390 @@
+# English texts of the check report, for a reader of the invoice. Sections as
+# in data/texts-de.txt:
+#   [rules]     ID <TAB> text      (technical text with business terms: data/rules.txt)
+#   [messages]  CODE <TAB> text    (%s as in data/texts-de.txt)
+#   [hints]     key <TAB> text
+#   [phrases]   key <TAB> text     (%s as in data/texts-de.txt)
+#
+# Tone as in data/texts-de.txt: the text says what is, in one sentence,
+# without field numbers. Translated from the German texts (2026-12-16).
+# Edit this file, then run: python tools/gen-data.py
+
+[rules]
+BR-01	The specification identifier is missing.
+BR-02	The invoice number is missing.
+BR-03	The invoice date is missing.
+BR-04	The invoice type is missing.
+BR-05	The invoice currency is missing.
+BR-06	The seller's name is missing.
+BR-07	The buyer's name is missing.
+BR-08	The seller's address is missing.
+BR-09	The country in the seller's address is missing.
+BR-10	The buyer's address is missing.
+BR-11	The country in the buyer's address is missing.
+BR-12	The sum of the lines is missing.
+BR-13	The invoice total without VAT is missing.
+BR-14	The invoice total with VAT is missing.
+BR-15	The amount due is missing.
+BR-16	The invoice has no lines.
+BR-17	A separate payee is given, but without a name.
+BR-18	The tax representative's name is missing.
+BR-19	The tax representative's address is missing.
+BR-20	The country in the tax representative's address is missing.
+BR-21	A line has no line number.
+BR-22	A line has no quantity.
+BR-23	A line has no unit of measure.
+BR-24	A line has no net amount.
+BR-25	A line does not name the goods or services.
+BR-26	A line has no net price.
+BR-27	The net price of a line is negative.
+BR-28	The gross price of a line is negative.
+BR-29	The invoicing period ends before it starts.
+BR-30	The period of a line ends before it starts.
+BR-31	An allowance on the invoice has no amount.
+BR-32	An allowance on the invoice has no VAT category.
+BR-33	An allowance on the invoice has no reason.
+BR-36	A charge on the invoice has no amount.
+BR-37	A charge on the invoice has no VAT category.
+BR-38	A charge on the invoice has no reason.
+BR-41	An allowance on a line has no amount.
+BR-42	An allowance on a line has no reason.
+BR-43	A charge on a line has no amount.
+BR-44	A charge on a line has no reason.
+BR-45	The VAT breakdown lacks the taxable amount.
+BR-46	The VAT breakdown lacks the VAT amount.
+BR-47	The VAT breakdown lacks the VAT category.
+BR-48	The VAT breakdown lacks the VAT rate.
+BR-49	The means of payment is missing.
+BR-50	Payment by credit transfer, but no account is given.
+BR-51	The card number shows more than the first 6 and the last 4 digits.
+BR-52	An attachment has no identifier.
+BR-53	A VAT accounting currency is given, but not the VAT in that currency.
+BR-55	The reference to a preceding invoice gives no invoice number.
+BR-56	The tax representative's VAT ID is missing.
+BR-57	The country of the delivery address is missing.
+BR-61	Payment by credit transfer, but no account is given.
+BR-62	The seller's electronic address names no scheme.
+BR-63	The buyer's electronic address names no scheme.
+BR-64	The item identifier of a line names no scheme.
+BR-65	The item classification of a line names no scheme.
+BR-CO-03	Both a VAT point date and a VAT point date code are given.
+BR-CO-04	A line has no VAT category.
+BR-CO-09	A VAT ID does not start with a country code.
+BR-CO-10	The sum of the lines does not match the lines.
+BR-CO-11	The sum of the allowances does not match the allowances.
+BR-CO-12	The sum of the charges does not match the charges.
+BR-CO-13	The invoice total without VAT is not the sum of the lines minus allowances plus charges.
+BR-CO-14	The invoice's VAT is not the sum of the VAT breakdown.
+BR-CO-15	The total with VAT is not the total without VAT plus VAT.
+BR-CO-16	The amount due is not the total with VAT minus the amount paid plus rounding.
+BR-CO-17	The VAT amount does not match taxable amount and VAT rate.
+BR-CO-18	The invoice has no VAT breakdown.
+BR-CO-21	An allowance on the invoice has no reason.
+BR-CO-22	A charge on the invoice has no reason.
+BR-CO-23	An allowance on a line has no reason.
+BR-CO-24	A charge on a line has no reason.
+BR-CO-26	The seller cannot be identified: neither identifier nor registration number nor VAT ID.
+BR-DEC-01	The amount of an allowance on the invoice has more than two decimals.
+BR-DEC-02	The base amount of an allowance on the invoice has more than two decimals.
+BR-DEC-05	The amount of a charge on the invoice has more than two decimals.
+BR-DEC-06	The base amount of a charge on the invoice has more than two decimals.
+BR-DEC-09	The sum of the lines has more than two decimals.
+BR-DEC-10	The sum of the allowances has more than two decimals.
+BR-DEC-11	The sum of the charges has more than two decimals.
+BR-DEC-12	The invoice total without VAT has more than two decimals.
+BR-DEC-13	The invoice's VAT has more than two decimals.
+BR-DEC-14	The invoice total with VAT has more than two decimals.
+BR-DEC-15	The VAT in the accounting currency has more than two decimals.
+BR-DEC-16	The amount already paid has more than two decimals.
+BR-DEC-17	The rounding amount has more than two decimals.
+BR-DEC-18	The amount due has more than two decimals.
+BR-DEC-19	A taxable amount in the VAT breakdown has more than two decimals.
+BR-DEC-20	A VAT amount in the VAT breakdown has more than two decimals.
+BR-DEC-23	The net amount of a line has more than two decimals.
+BR-DEC-24	The amount of an allowance on a line has more than two decimals.
+BR-DEC-25	The base amount of an allowance on a line has more than two decimals.
+BR-DEC-27	The amount of a charge on a line has more than two decimals.
+BR-DEC-28	The base amount of a charge on a line has more than two decimals.
+BR-CL-01	The invoice type is not a valid code.
+BR-CL-04	The invoice currency is not a valid code.
+BR-CL-05	The VAT accounting currency is not a valid code.
+BR-CL-06	The VAT point date code is not a valid code.
+BR-CL-07	The scheme of an object identifier is not a valid code.
+BR-CL-08	The subject of a note is not a valid code.
+BR-CL-10	The scheme of an identifier is not a valid code.
+BR-CL-11	The scheme of a registration number is not a valid code.
+BR-CL-13	The scheme of an item classification is not a valid code.
+BR-CL-14	A country is not a valid code.
+BR-CL-15	The country of origin of an item is not a valid code.
+BR-CL-16	The means of payment is not a valid code.
+BR-CL-17	A VAT category is not a valid code.
+BR-CL-18	The VAT category of a line is not a valid code.
+BR-CL-19	The reason of an allowance is not a valid code.
+BR-CL-20	The reason of a charge is not a valid code.
+BR-CL-21	The scheme of an item identifier is not a valid code.
+BR-CL-22	The exemption reason code is not a valid code.
+BR-CL-23	The unit of measure of a line is not a valid code.
+BR-CL-24	The file type of an attachment is not allowed.
+BR-CL-25	The scheme of an electronic address is not a valid code.
+BR-CL-26	The scheme of the delivery location identifier is not a valid code.
+BR-S-01	VAT category "S" (standard rate) is used, but the VAT breakdown does not match it.
+BR-S-02	A line with VAT category "S" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-S-03	An allowance on the invoice with VAT category "S" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-S-04	A charge on the invoice with VAT category "S" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-S-05	A line with VAT category "S" has no VAT rate above zero.
+BR-S-06	An allowance on the invoice with VAT category "S" has no VAT rate above zero.
+BR-S-07	A charge on the invoice with VAT category "S" has no VAT rate above zero.
+BR-S-08	Breakdown "S": the taxable amount does not match lines, allowances and charges.
+BR-S-09	Breakdown "S": the VAT amount is not the taxable amount times the VAT rate.
+BR-S-10	Breakdown "S" gives an exemption reason.
+BR-Z-01	VAT category "Z" (zero rate) is used, but the VAT breakdown does not contain it exactly once.
+BR-Z-02	A line with VAT category "Z" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-Z-03	An allowance on the invoice with VAT category "Z" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-Z-04	A charge on the invoice with VAT category "Z" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-Z-05	A line with VAT category "Z" does not have the VAT rate 0.
+BR-Z-06	An allowance on the invoice with VAT category "Z" does not have the VAT rate 0.
+BR-Z-07	A charge on the invoice with VAT category "Z" does not have the VAT rate 0.
+BR-Z-08	Breakdown "Z": the taxable amount does not match lines, allowances and charges.
+BR-Z-09	Breakdown "Z": the VAT amount is not 0.
+BR-Z-10	Breakdown "Z" gives an exemption reason.
+BR-E-01	VAT category "E" (exempt) is used, but the VAT breakdown does not contain it exactly once.
+BR-E-02	A line with VAT category "E" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-E-03	An allowance on the invoice with VAT category "E" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-E-04	A charge on the invoice with VAT category "E" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-E-05	A line with VAT category "E" does not have the VAT rate 0.
+BR-E-06	An allowance on the invoice with VAT category "E" does not have the VAT rate 0.
+BR-E-07	A charge on the invoice with VAT category "E" does not have the VAT rate 0.
+BR-E-08	Breakdown "E": the taxable amount does not match lines, allowances and charges.
+BR-E-09	Breakdown "E": the VAT amount is not 0.
+BR-E-10	Breakdown "E" gives no exemption reason, neither as text nor as code.
+BR-AE-01	VAT category "AE" (reverse charge) is used, but the VAT breakdown does not contain it exactly once.
+BR-AE-02	A line with VAT category "AE" lacks tax identifiers of the seller or the buyer.
+BR-AE-03	An allowance on the invoice with VAT category "AE" lacks tax identifiers of the seller or the buyer.
+BR-AE-04	A charge on the invoice with VAT category "AE" lacks tax identifiers of the seller or the buyer.
+BR-AE-05	A line with VAT category "AE" does not have the VAT rate 0.
+BR-AE-06	An allowance on the invoice with VAT category "AE" does not have the VAT rate 0.
+BR-AE-07	A charge on the invoice with VAT category "AE" does not have the VAT rate 0.
+BR-AE-08	Breakdown "AE": the taxable amount does not match lines, allowances and charges.
+BR-AE-09	Breakdown "AE": the VAT amount is not 0.
+BR-AE-10	Breakdown "AE" gives no exemption reason, neither as text nor as code.
+BR-IC-01	VAT category "K" (intra-community supply) is used, but the VAT breakdown does not contain it exactly once.
+BR-IC-02	A line with VAT category "K" lacks the VAT ID of the seller or the buyer.
+BR-IC-03	An allowance on the invoice with VAT category "K" lacks the VAT ID of the seller or the buyer.
+BR-IC-04	A charge on the invoice with VAT category "K" lacks the VAT ID of the seller or the buyer.
+BR-IC-05	A line with VAT category "K" does not have the VAT rate 0.
+BR-IC-06	An allowance on the invoice with VAT category "K" does not have the VAT rate 0.
+BR-IC-07	A charge on the invoice with VAT category "K" does not have the VAT rate 0.
+BR-IC-08	Breakdown "K": the taxable amount does not match lines, allowances and charges.
+BR-IC-09	Breakdown "K": the VAT amount is not 0.
+BR-IC-10	Breakdown "K" gives no exemption reason, neither as text nor as code.
+BR-IC-11	Intra-community supply without a delivery date or invoicing period.
+BR-IC-12	Intra-community supply without the country of delivery.
+BR-G-01	VAT category "G" (export outside the EU) is used, but the VAT breakdown does not contain it exactly once.
+BR-G-02	A line with VAT category "G" lacks the VAT ID of the seller or of the tax representative.
+BR-G-03	An allowance on the invoice with VAT category "G" lacks the VAT ID of the seller or of the tax representative.
+BR-G-04	A charge on the invoice with VAT category "G" lacks the VAT ID of the seller or of the tax representative.
+BR-G-05	A line with VAT category "G" does not have the VAT rate 0.
+BR-G-06	An allowance on the invoice with VAT category "G" does not have the VAT rate 0.
+BR-G-07	A charge on the invoice with VAT category "G" does not have the VAT rate 0.
+BR-G-08	Breakdown "G": the taxable amount does not match lines, allowances and charges.
+BR-G-09	Breakdown "G": the VAT amount is not 0.
+BR-G-10	Breakdown "G" gives no exemption reason, neither as text nor as code.
+BR-O-01	VAT category "O" (not subject to VAT) is used, but the VAT breakdown does not contain it exactly once.
+BR-O-02	A line with VAT category "O" still gives a VAT ID of the seller, the tax representative or the buyer.
+BR-O-03	An allowance on the invoice with VAT category "O" still gives a VAT ID of the seller, the tax representative or the buyer.
+BR-O-04	A charge on the invoice with VAT category "O" still gives a VAT ID of the seller, the tax representative or the buyer.
+BR-O-05	A line with VAT category "O" has a VAT rate.
+BR-O-06	An allowance on the invoice with VAT category "O" has a VAT rate.
+BR-O-07	A charge on the invoice with VAT category "O" has a VAT rate.
+BR-O-08	Breakdown "O": the taxable amount does not match lines, allowances and charges.
+BR-O-09	Breakdown "O": the VAT amount is not 0.
+BR-O-10	Breakdown "O" gives no exemption reason, neither as text nor as code.
+BR-O-11	Besides breakdown "O" (not subject to VAT) there are other breakdowns.
+BR-O-12	With breakdown "O" not all lines have VAT category "O".
+BR-O-13	With breakdown "O" not all allowances have VAT category "O".
+BR-O-14	With breakdown "O" not all charges have VAT category "O".
+BR-IG-01	VAT category "L" (IGIC, Canary Islands) is used, but the VAT breakdown does not contain it.
+BR-IG-02	A line with VAT category "L" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-IG-03	An allowance on the invoice with VAT category "L" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-IG-04	A charge on the invoice with VAT category "L" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-IG-05	A line with VAT category "L" has no VAT rate of 0 or more.
+BR-IG-06	An allowance on the invoice with VAT category "L" has no VAT rate of 0 or more.
+BR-IG-07	A charge on the invoice with VAT category "L" has no VAT rate of 0 or more.
+BR-IG-08	Breakdown "L": the taxable amount does not match lines, allowances and charges.
+BR-IG-09	Breakdown "L": the VAT amount is not the taxable amount times the VAT rate.
+BR-IG-10	Breakdown "L" gives an exemption reason.
+BR-IP-01	VAT category "M" (IPSI, Ceuta and Melilla) is used, but the VAT breakdown does not contain it.
+BR-IP-02	A line with VAT category "M" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-IP-03	An allowance on the invoice with VAT category "M" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-IP-04	A charge on the invoice with VAT category "M" lacks the seller's VAT ID and tax number, and no tax representative is given.
+BR-IP-05	A line with VAT category "M" has no VAT rate of 0 or more.
+BR-IP-06	An allowance on the invoice with VAT category "M" has no VAT rate of 0 or more.
+BR-IP-07	A charge on the invoice with VAT category "M" has no VAT rate of 0 or more.
+BR-IP-08	Breakdown "M": the taxable amount does not match lines, allowances and charges.
+BR-IP-09	Breakdown "M": the VAT amount is not the taxable amount times the VAT rate.
+BR-IP-10	Breakdown "M" gives an exemption reason.
+BR-DE-1	The payment details are missing.
+BR-DE-2	The seller's contact is missing.
+BR-DE-3	The city in the seller's address is missing.
+BR-DE-4	The post code in the seller's address is missing.
+BR-DE-5	The name of the seller's contact is missing.
+BR-DE-6	The phone number of the seller's contact is missing.
+BR-DE-7	The email address of the seller's contact is missing.
+BR-DE-8	The city in the buyer's address is missing.
+BR-DE-9	The post code in the buyer's address is missing.
+BR-DE-10	The city of the delivery address is missing.
+BR-DE-11	The post code of the delivery address is missing.
+BR-DE-14	The VAT breakdown lacks the VAT rate.
+BR-DE-15	The Leitweg-ID is missing.
+BR-DE-16	Neither the seller's tax number nor VAT ID is given.
+BR-DE-17	The invoice type is not one of the types XRechnung provides for.
+BR-DE-18	The cash discount terms are not given in the XRechnung format.
+BR-DE-19	The account for the credit transfer is not a valid IBAN.
+BR-DE-20	The account for the direct debit is not a valid IBAN.
+BR-DE-21	The invoice names a specification other than XRechnung 3.0.
+BR-DE-22	Several attachments have the same file name.
+BR-DE-23-a	Payment by credit transfer, but the credit transfer details are missing.
+BR-DE-23-b	Payment by credit transfer, but there are also card or direct debit details.
+BR-DE-24-a	Payment by card, but the card details are missing.
+BR-DE-24-b	Payment by card, but there are also credit transfer or direct debit details.
+BR-DE-25-a	Payment by direct debit, but the direct debit details are missing.
+BR-DE-25-b	Payment by direct debit, but there are also credit transfer or card details.
+BR-DE-26	The corrected invoice does not refer to the invoice it corrects.
+BR-DE-27	The seller's phone number has fewer than three digits.
+BR-DE-28	The seller's email address does not look like an email address.
+BR-DE-30	Direct debit without a creditor identifier.
+BR-DE-31	Direct debit without the account to be debited.
+PEPPOL-EN16931-R001	The business process identifier is missing.
+PEPPOL-EN16931-R005	The VAT accounting currency is the same as the invoice currency.
+PEPPOL-EN16931-R010	The buyer's electronic address is missing.
+PEPPOL-EN16931-R020	The seller's electronic address is missing.
+PEPPOL-EN16931-R040	The amount of an allowance or charge is not the base amount times the percentage.
+PEPPOL-EN16931-R041	An allowance or charge gives a percentage, but no base amount.
+PEPPOL-EN16931-R042	An allowance or charge gives a base amount, but no percentage.
+PEPPOL-EN16931-R061	Direct debit without a mandate reference.
+PEPPOL-EN16931-R110	The period of a line starts before the invoicing period.
+PEPPOL-EN16931-R111	The period of a line ends after the invoicing period.
+PEPPOL-EN16931-R120	The amount of a line is not quantity times price.
+PEPPOL-EN16931-R121	The base quantity of a price is not greater than zero.
+
+[messages]
+PDF-STREAM	The attachment "%s" in the PDF cannot be read: %s
+PDF-NO-PDFA	The PDF is not marked as PDF/A.
+PDF-PDFA-PART	The PDF is marked as PDF/A-%s, not as PDF/A-3.
+ZF-XMP	The metadata of the PDF contain no details on ZUGFeRD or Factur-X.
+ZF-XMP-PROFILE	The profile in the metadata of the PDF (%s) does not match the profile of the invoice (%s).
+ZF-XMP-FILENAME	The file name in the metadata of the PDF (%s) differs from the name of the embedded invoice (%s).
+ZF-AF	The invoice file is not registered in the PDF as an associated file.
+ZF-AFREL	Unusual relationship of the invoice file to the PDF: "%s" (usual: Alternative, Data or Source).
+ZF-FILENAME	Unusual file name of the invoice in the PDF: "%s" (usual: %s).
+PDF-BROKEN	The structure of the PDF cannot be read.
+PDF-ENCRYPTED	The PDF is encrypted; encrypted PDFs are not supported.
+PDF-XREF	The table of contents of the PDF is damaged; the structure was restored.
+PDF-NO-INVOICE	The PDF contains no e-invoice.
+FORMAT	The file is neither a PDF nor an XML file.
+XML-SYNTAX	The XML file is broken: %s
+XML-UNKNOWN	Unknown XML format (root element "%s", namespace "%s").
+PROFILE-UNKNOWN	The profile of the invoice is not known (identifier "%s").
+ZF-NOT-EINVOICE	The profile %s does not count as an e-invoice under § 14 UStG, only as an aid for bookkeeping.
+NUMBER	%s: "%s" is not a valid number.
+INTERNAL	Internal error: %s
+FILE	The file "%s" cannot be read: %s
+
+[hints]
+tax	A mandatory detail of an invoice under § 14 UStG (German VAT Act), relevant for input tax deduction.
+tax-address	Name and full address of seller and buyer are mandatory details under § 14 UStG, relevant for input tax deduction.
+tax-id	The seller's tax number or VAT identifier is a mandatory detail under § 14 UStG, relevant for input tax deduction.
+tax-vatid	A VAT identifier starts with the code of its country, e.g. DE. Without it, it is no valid VAT identifier.
+tax-lines	Quantity and kind of the goods or services are mandatory details under § 14 UStG. Without lines they are at most in a free text.
+tax-lines-detail	Quantity and kind of the goods or services are mandatory details under § 14 UStG, relevant for input tax deduction.
+tax-period	The time of supply is a mandatory detail under § 14 UStG. As given, it makes no period.
+tax-delivery	The time of delivery is a mandatory detail under § 14 UStG.
+tax-rate	The VAT rate is a mandatory detail under § 14 UStG. It does not fit the VAT category given.
+tax-rate-missing	Without a VAT category it is unclear which VAT rate applies. The VAT rate is a mandatory detail under § 14 UStG.
+tax-breakdown	Taxable amount and VAT amount per rate are mandatory details under § 14 UStG. Here the breakdown does not fit the lines.
+tax-breakdown-missing	Taxable amount, rate and VAT amount per rate are mandatory details under § 14 UStG, relevant for input tax deduction.
+tax-amount	The VAT amount is a mandatory detail under § 14 UStG. Here it differs from the amount that taxable amount and rate give.
+tax-amount-zero	This VAT category has no VAT; a VAT amount contradicts it.
+tax-exempt	For tax-exempt supplies § 14 UStG requires a reference to the exemption.
+tax-reverse	With reverse charge § 14a UStG requires the note "Steuerschuldnerschaft des Leistungsempfängers".
+tax-reverse-ids	With reverse charge the buyer owes the VAT. Without the identifiers the invoice does not show whether the conditions are met.
+tax-ic	For intra-community supplies the VAT identifiers of seller and buyer are mandatory details (§ 14a UStG).
+vat-contradiction	The VAT details contradict each other. The invoice alone does not tell which one is meant.
+vat-reason	The standard requires a reason for supplies without VAT, as text or code.
+not-einvoice	The embedded data does not contain all details of an invoice; the PDF is what counts.
+calc	The invoice does not add up. The invoice alone does not tell which amount is meant.
+calc-line	Allowances and charges of the line are already taken into account. The difference may come from rounding, but also from a wrong price or quantity.
+calc-missing	Without this the invoice cannot be fully recalculated.
+total-missing	Without this total the invoice amount cannot be taken from the invoice data unambiguously.
+negative	The standard has no negative prices; returns and credits are given by the quantity or the invoice type.
+base-qty	The price refers to the base quantity; zero or less gives no price per unit.
+number	This number was not used; calculations that need it were skipped.
+pay-account	Where to pay is not in the invoice data. It may still be in the PDF or a free text.
+pay-means	How to pay is not fully in the invoice data. It may still be in the PDF or a free text.
+pay-mixed	The payment details contradict each other; it is unclear which means of payment is meant.
+iban	Structure or check digits of the IBAN are wrong. A bank would refuse a payment with this number.
+skonto	The text of the payment terms stays readable, but a program cannot take the discount from it. XRechnung defines the format.
+card	The standard allows only the first 6 and the last 4 digits of a card number in the invoice.
+debit	Without this the direct debit cannot be traced from the invoice data.
+gov	XRechnung requires this detail; it is mandatory for invoices to public authorities. It does not matter for the content of the invoice.
+gov-rule	A requirement of XRechnung; mandatory for invoices to public authorities.
+leitweg	The Leitweg-ID routes an invoice within a public authority; it is mandatory for invoices to public authorities. For invoices to companies it does not matter.
+peppol	The detail serves delivery through the Peppol network; it is mandatory for invoices to public authorities. It does not matter for the content of the invoice.
+en16931	The standard for e-invoices (EN 16931) requires this detail.
+spec-id	A program recognizes from it which rules the invoice follows.
+type-code	A program recognizes from it whether this is an invoice, a credit note or a correction.
+currency	Without a currency the amounts are ambiguous.
+currency-same	A VAT accounting currency is only given if it differs from the invoice currency.
+either	The standard allows only one of the two.
+taxrep	If a tax representative is given, the standard requires their name, address and VAT identifier.
+reason	Allowances and charges need a reason according to the standard, as text or code.
+scheme	According to the standard an identifier comes with the scheme it was issued under. Without it, the identifier is ambiguous for programs.
+seller-id	Without one of these identifiers the seller cannot be determined unambiguously from the invoice data.
+period	The periods in the invoice contradict each other.
+preceding	Without the reference it is unclear which invoice this one refers to.
+attach-ref	Without an identifier the attachment cannot be referred to unambiguously.
+attach-name	Attachments with the same file name cannot be told apart.
+attach-type	The standard allows only certain file types as attachments: PDF, PNG, JPEG, CSV, Excel and OpenDocument spreadsheets.
+decimals	The standard allows at most two decimals for amounts. The amount is still readable; some programs reject the invoice for this.
+code	This detail is a code from a fixed list. With an unknown code it is ambiguous for programs.
+code-unit	Units of measure are given as codes (e.g. H87 for piece, HUR for hour). With an unknown code the quantity is ambiguous.
+profile-unknown	It does not tell which rules the invoice follows.
+pdfa	ZUGFeRD provides for PDF/A-3, a format for long-term archiving. The invoice data is not affected.
+xmp	Programs that go by the metadata may not recognize the invoice or read it wrongly. The invoice data is not affected.
+af	PDF/A-3 requires this entry. The invoice data is not affected.
+filename	Programs that look for the usual name may not find the invoice. The invoice data is not affected.
+file-minor	The invoice data is not affected.
+file-read	What this file contains could not be read.
+xref	The invoice could still be read. Other programs may not cope with the damaged PDF.
+xml-broken	Programs cannot read a broken XML file.
+internal	This is an error in the program, not in the invoice.
+
+[phrases]
+group.tax	Tax details
+group.amounts	Amounts
+group.payment	Payment
+group.authority	Requirements for public authorities
+group.form	Form
+group.file	File
+note.tax	Clarification with a tax advisor recommended.
+relaxed	The invoice is evidently not addressed to a public authority, so this is rated one level lower.
+summary.none	No inconsistencies were found in the invoice.
+summary.minor	Minor inconsistencies were found in the invoice.
+summary.major	Inconsistencies were found in the invoice.
+summary.unchecked	The content of the invoice was not checked: no rule set applies.
+nc.numbers	Calculations with invalid numbers were skipped
+nc.sublines	Sums over sub-lines (CII with ParentLineID)
+nc.thirdparty	Amount due (BT-115) with third party payments (XRechnung extension)
+nc.splitpayment	VAT category B (split payment, Italy)
+nc.paymeans	Payment instructions with different type codes: XRechnung payment rules skipped
+nc.zugferd1	ZUGFeRD 1.0 predates EN 16931: content rules not applied
+nc.profile	Profile %s is not an EN 16931 invoice: content rules not applied
+nc.spec	Unknown specification identifier (BT-24): content rules not applied
+nc.extcodes	Code lists (the EXTENDED profile has its own)
+nc.brdex	Rules of the XRechnung extension (BR-DEX)
+nc.xrversion	XRechnung %s: national rules (BR-DE) are only implemented for version 3.0
+nc.peppol	Peppol BIS rules
+nc.extended	Rules specific to the EXTENDED profile
+nc.xrsublines	Sub-lines (XRechnung extension)
+nc.taxcurrency	VAT total in accounting currency (BT-111) is not recalculated
+nc.unmapped	%s element(s) outside EN 16931, e.g. %s

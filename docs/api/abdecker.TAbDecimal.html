@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>abdecker 0.7.0: abdecker: Record TAbDecimal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<link rel="StyleSheet" type="text/css" href="bootstrap.min.css">
+<link rel="StyleSheet" type="text/css" href="pasdoc.css">
+</head>
+<body>
+<nav class="navbar d-md-none sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">abdecker 0.7.0</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+<div class="offcanvas-md offcanvas-start navigation" tabindex="-1" id="sidebarNav" data-bs-scroll="true">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">abdecker 0.7.0</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body py-2">
+<h2><a href="index.html">abdecker 0.7.0</a></h2><ul class="nav flex-column px-3"><li class="nav-item"><a class="nav-link px-2 py-1" href="AllUnits.html">Units</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="ClassHierarchy.html">Class Hierarchy</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllClasses.html">Classes, Interfaces, Objects and Records</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllTypes.html">Types</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllVariables.html">Variables</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllConstants.html">Constants</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllFunctions.html">Functions and Procedures</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllIdentifiers.html">Identifiers</a></li></ul></div></div>
+<main class="pasdoc-content content">
+<div class="container-fluid py-3 px-4">
+<span id="TAbDecimal"></span><h1 class="cio">Record TAbDecimal</h1>
+<div class="sections">
+<div class="one_section"><a class="section" href="#PasDoc-Description">Description</a></div><div class="one_section"><a class="section" href="#PasDoc-Fields">Fields</a></div><div class="one_section"><a class="section" href="#PasDoc-Methods">Methods</a></div></div>
+<span id="PasDoc-Description"></span><h2 class="unit">Unit</h2>
+<p class="unitlink">
+<a href="abdecker.html">abdecker</a></p>
+<h2 class="declaration">Declaration</h2>
+<p class="declaration">
+<code>type TAbDecimal = record</code></p>
+<h2 class="description">Description</h2>
+<p>
+Decimal number without floating point: Value / 10&circ;Scale. Read directly from the text, so '12.50' stays 12.50 (Value 1250, Scale 2). An absent field (Present = False, e.g. from Default()) counts as zero in arithmetic. Results are invalid on overflow; invalid operands give invalid results.</p>
+<h2 class="overview">Overview</h2>
+<span id="PasDoc-Fields"></span><h3 class="summary">Fields</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbDecimal.html#Value">Value</a></strong>: Int64;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbDecimal.html#Scale">Scale</a></strong>: Integer;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbDecimal.html#Present">Present</a></strong>: Boolean;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbDecimal.html#Valid">Valid</a></strong>: Boolean;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbDecimal.html#Text">Text</a></strong>: string;</code></td>
+</tr>
+</table>
+<span id="PasDoc-Methods"></span><h3 class="summary">Methods</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbDecimal.html#Parse-string-">Parse</a></strong>(const s: string): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbDecimal.html#FromInt-Int64-Integer-">FromInt</a></strong>(v: Int64; AScale: Integer = 0): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#ToString">ToString</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#IsZero">IsZero</a></strong>: Boolean;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Sign">Sign</a></strong>: Integer;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Add-TAbDecimal-">Add</a></strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Sub-TAbDecimal-">Sub</a></strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Mul-TAbDecimal-">Mul</a></strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Divide-TAbDecimal-Integer-">Divide</a></strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>; Digits: Integer): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Rounded-Integer-">Rounded</a></strong>(Digits: Integer): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Normalized">Normalized</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Compare-TAbDecimal-">Compare</a></strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): Integer;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#Equals-TAbDecimal-">Equals</a></strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): Boolean;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbDecimal.html#IsUsable">IsUsable</a></strong>: Boolean;</code></td>
+</tr>
+</table>
+<h2 class="description">Description</h2>
+<h3 class="detail">Fields</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Value"></span><code><strong>Value</strong>: Int64;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+the digits as an integer</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Scale"></span><code><strong>Scale</strong>: Integer;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+digits after the decimal point (0..18)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Present"></span><code><strong>Present</strong>: Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+the field was given (non-empty text)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Valid"></span><code><strong>Valid</strong>: Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+well-formed number, no overflow (only meaningful if Present)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Text"></span><code><strong>Text</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+original text (trimmed), only set by Parse</p>
+</td></tr>
+</table>
+<h3 class="detail">Methods</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Parse-string-"></span><code>class function <strong>Parse</strong>(const s: string): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The number in s, e.g. '12.50' or '-3'; '' gives an absent number, anything else that is no number an invalid one</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="FromInt-Int64-Integer-"></span><code>class function <strong>FromInt</strong>(v: Int64; AScale: Integer = 0): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The number v / 10&circ;AScale</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ToString"></span><code>function <strong>ToString</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+'' if absent, original text if invalid</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="IsZero"></span><code>function <strong>IsZero</strong>: Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+zero or absent</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Sign"></span><code>function <strong>Sign</strong>: Integer;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+-1, 0, 1</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Add-TAbDecimal-"></span><code>function <strong>Add</strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+exact</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Sub-TAbDecimal-"></span><code>function <strong>Sub</strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+exact</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Mul-TAbDecimal-"></span><code>function <strong>Mul</strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+exact</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Divide-TAbDecimal-Integer-"></span><code>function <strong>Divide</strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>; Digits: Integer): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The quotient, rounded half away from zero to Digits decimals; invalid if b is zero</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Rounded-Integer-"></span><code>function <strong>Rounded</strong>(Digits: Integer): <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+half away from zero</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Normalized"></span><code>function <strong>Normalized</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+trailing zeros removed</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Compare-TAbDecimal-"></span><code>function <strong>Compare</strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): Integer;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+-1, 0, 1</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Equals-TAbDecimal-"></span><code>function <strong>Equals</strong>(const b: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>): Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+same value, whatever the scale</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="IsUsable"></span><code>function <strong>IsUsable</strong>: Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+absent or valid: can take part in calculations</p>
+</td></tr>
+</table>
+</div></main>
+<script src="bootstrap.bundle.min.js"></script>
+</body></html>

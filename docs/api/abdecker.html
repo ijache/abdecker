@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>abdecker 0.7.0: abdecker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<link rel="StyleSheet" type="text/css" href="bootstrap.min.css">
+<link rel="StyleSheet" type="text/css" href="pasdoc.css">
+</head>
+<body>
+<nav class="navbar d-md-none sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">abdecker 0.7.0</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+<div class="offcanvas-md offcanvas-start navigation" tabindex="-1" id="sidebarNav" data-bs-scroll="true">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">abdecker 0.7.0</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body py-2">
+<h2><a href="index.html">abdecker 0.7.0</a></h2><ul class="nav flex-column px-3"><li class="nav-item"><a class="nav-link px-2 py-1" href="AllUnits.html">Units</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="ClassHierarchy.html">Class Hierarchy</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllClasses.html">Classes, Interfaces, Objects and Records</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllTypes.html">Types</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllVariables.html">Variables</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllConstants.html">Constants</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllFunctions.html">Functions and Procedures</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllIdentifiers.html">Identifiers</a></li></ul></div></div>
+<main class="pasdoc-content content">
+<div class="container-fluid py-3 px-4">
+<h1 class="unit">Unit abdecker</h1>
+<div class="sections">
+<div class="one_section"><a class="section" href="#PasDoc-Description">Description</a></div><div class="one_section"><a class="section" href="#PasDoc-Classes">Classes, Interfaces, Objects and Records</a></div><div class="one_section"><a class="section" href="#PasDoc-Types">Types</a></div><div class="one_section"><a class="section" href="#PasDoc-Constants">Constants</a></div></div>
+<span id="PasDoc-Description"></span><h2 class="description">Description</h2>
+<p>
+abdecker - e-invoices (XRechnung, ZUGFeRD, Factur-X) for Delphi and FPC
+
+<p>This unit is the whole public API: types and the class TAbdecker. The other units are internal building blocks: </p>
+
+<pre class="preformatted">
+abdecker.util   helpers (messages, UTF-8, byte search, base64, files)
+abdecker.xml    minimal XML reader
+abdecker.pdf    PDF reader and stream filters
+abdecker.zlib   zlib compression (System.ZLib or paszlib, kept in one unit)
+abdecker.read   format detection, model reader, dispatch to the syntaxes
+abdecker.cii    CII and ZUGFeRD 1.0 -&gt; TEInvoice, TEInvoice -&gt; CII
+abdecker.ubl    UBL -&gt; TEInvoice
+abdecker.check  plausibility check (EN 16931, XRechnung)
+abdecker.embed  embed an invoice into a PDF, or remove it (incremental update)
+abdecker.attach add supporting documents (BG-24) to an invoice XML, or remove one
+abdecker.html   invoice as an HTML page
+abdecker.payment what is to be paid, the GiroCode text
+abdecker.qr     QR code encoder (byte mode, level M), SVG
+abdecker.json   results as JSON (common format of --json and serve), JSON reader
+abdecker.format the own invoice format (JSON) &lt;-&gt; TEInvoice</pre>
+
+<p>
+
+<p>Design rules: </p>
+
+<pre class="preformatted">
+- RTL only, no exceptions leave the public API (result code + messages)
+- no mutable global state; everything lives in records on the stack
+- the public API is a class with static class functions (no instance)
+- conservative language subset so that FPC (mode delphi) can follow</pre>
+
+<p></p>
+<span id="PasDoc-Uses"></span><h2 class="overview">Overview</h2>
+<span id="PasDoc-Classes"></span><h3 class="cio">Classes, Interfaces, Objects and Records</h3>
+<table class="classestable wide_list">
+<tr class="listheader">
+<th class="itemname">Name</th>
+<th class="itemdesc">Description</th>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TAbMessage.html"><code>TAbMessage</code></a></td>
+<td class="itemdesc">A message: a finding of the check, or something noticed while reading or writing a file</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TAbDecimal.html"><code>TAbDecimal</code></a></td>
+<td class="itemdesc">Decimal number without floating point: Value / 10&circ;Scale.</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceAttachment.html"><code>TEInvoiceAttachment</code></a></td>
+<td class="itemdesc">A file embedded in a PDF, without its content (see TEInvoiceFile for the content)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceInfo.html"><code>TEInvoiceInfo</code></a></td>
+<td class="itemdesc">What a file is, as TAbdecker.Info finds it without reading the whole invoice: container, syntax and profile; for a PDF its version, the PDF/A and ZUGFeRD/Factur-X metadata (XMP) and the embedded files; and the key facts of the invoice.</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceID.html"><code>TEInvoiceID</code></a></td>
+<td class="itemdesc">An identifier with its scheme: a GLN with scheme '0088', for example, or an electronic address with scheme 'EM' for email</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceAddress.html"><code>TEInvoiceAddress</code></a></td>
+<td class="itemdesc">A postal address: of the seller (BG-5), buyer (BG-8), tax representative (BG-12) or the place of delivery (BG-15).</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceContact.html"><code>TEInvoiceContact</code></a></td>
+<td class="itemdesc">A contact: of the seller (BG-6) or the buyer (BG-9), in this order</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceParty.html"><code>TEInvoiceParty</code></a></td>
+<td class="itemdesc">A party: seller (BG-4), buyer (BG-7), payee (BG-10) or tax representative (BG-11).</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceDelivery.html"><code>TEInvoiceDelivery</code></a></td>
+<td class="itemdesc">Delivery information (BG-13)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceNote.html"><code>TEInvoiceNote</code></a></td>
+<td class="itemdesc">An invoice note (BG-1)</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceReference.html"><code>TEInvoiceReference</code></a></td>
+<td class="itemdesc">A preceding invoice reference (BG-3)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceAccount.html"><code>TEInvoiceAccount</code></a></td>
+<td class="itemdesc">An account for credit transfer (BG-17)</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoicePayment.html"><code>TEInvoicePayment</code></a></td>
+<td class="itemdesc">Payment instructions (BG-16) with credit transfer (BG-17), payment card (BG-18) and direct debit (BG-19)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceAllowanceCharge.html"><code>TEInvoiceAllowanceCharge</code></a></td>
+<td class="itemdesc">An allowance or a charge.</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceTotals.html"><code>TEInvoiceTotals</code></a></td>
+<td class="itemdesc">Document totals (BG-22)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceTax.html"><code>TEInvoiceTax</code></a></td>
+<td class="itemdesc">One entry of the VAT breakdown (BG-23)</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceDocument.html"><code>TEInvoiceDocument</code></a></td>
+<td class="itemdesc">An additional supporting document (BG-24): embedded (Content) or external (URI)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceFile.html"><code>TEInvoiceFile</code></a></td>
+<td class="itemdesc">A file that comes with the invoice, with its content: an embedded file of the PDF (eisrcPDF, including the invoice XML itself) or a supporting document of the invoice (eisrcInvoice, BG-24).</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceItemAttribute.html"><code>TEInvoiceItemAttribute</code></a></td>
+<td class="itemdesc">An item attribute (BG-32)</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoiceLine.html"><code>TEInvoiceLine</code></a></td>
+<td class="itemdesc">An invoice line (BG-25), with price details (BG-29), VAT information (BG-30) and item information (BG-31)</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TEInvoice.html"><code>TEInvoice</code></a></td>
+<td class="itemdesc">An invoice: the semantic model of EN 16931, the same for every syntax (CII, UBL, ZUGFeRD 1.0).</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TAbRuleResult.html"><code>TAbRuleResult</code></a></td>
+<td class="itemdesc">One rule of the check and what became of it (TAbCheckReport.Rules)</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TAbCheckReport.html"><code>TAbCheckReport</code></a></td>
+<td class="itemdesc">Result of the plausibility check</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TAbJsonOptions.html"><code>TAbJsonOptions</code></a></td>
+<td class="itemdesc">Options for InvoiceFromJson</td>
+</tr>
+<tr class="list">
+<td class="itemname">Record&nbsp;<a class="bold" href="abdecker.TAbHtmlOptions.html"><code>TAbHtmlOptions</code></a></td>
+<td class="itemdesc">Options for ToHtml</td>
+</tr>
+<tr class="list2">
+<td class="itemname">Class&nbsp;<a class="bold" href="abdecker.TAbdecker.html"><code>TAbdecker</code></a></td>
+<td class="itemdesc">The public API of abdecker: read, check, convert and write e-invoices (XRechnung, ZUGFeRD, Factur-X; CII and UBL), embed them into PDFs, add and remove attachments, show them as HTML.</td>
+</tr>
+</table>
+<span id="PasDoc-Types"></span><h3 class="summary">Types</h3>
+<table class="summary wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbResult">TAbResult</a></strong> = (...);</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbSeverity">TAbSeverity</a></strong> = (...);</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbOrigin">TAbOrigin</a></strong> = (...);</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbStrings">TAbStrings</a></strong> = array of string;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbMessages">TAbMessages</a></strong> = array of <a href="abdecker.TAbMessage.html">TAbMessage</a>;</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceContainer">TEInvoiceContainer</a></strong> = (...);</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceSyntax">TEInvoiceSyntax</a></strong> = (...);</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceProfile">TEInvoiceProfile</a></strong> = (...);</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceAttachments">TEInvoiceAttachments</a></strong> = array of <a href="abdecker.TEInvoiceAttachment.html">TEInvoiceAttachment</a>;</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceIDs">TEInvoiceIDs</a></strong> = array of <a href="abdecker.TEInvoiceID.html">TEInvoiceID</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceNotes">TEInvoiceNotes</a></strong> = array of <a href="abdecker.TEInvoiceNote.html">TEInvoiceNote</a>;</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceReferences">TEInvoiceReferences</a></strong> = array of <a href="abdecker.TEInvoiceReference.html">TEInvoiceReference</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceAccounts">TEInvoiceAccounts</a></strong> = array of <a href="abdecker.TEInvoiceAccount.html">TEInvoiceAccount</a>;</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceAllowanceCharges">TEInvoiceAllowanceCharges</a></strong> = array of <a href="abdecker.TEInvoiceAllowanceCharge.html">TEInvoiceAllowanceCharge</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceTaxes">TEInvoiceTaxes</a></strong> = array of <a href="abdecker.TEInvoiceTax.html">TEInvoiceTax</a>;</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceDocuments">TEInvoiceDocuments</a></strong> = array of <a href="abdecker.TEInvoiceDocument.html">TEInvoiceDocument</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceFileSource">TEInvoiceFileSource</a></strong> = (...);</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a></strong> = array of <a href="abdecker.TEInvoiceFile.html">TEInvoiceFile</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceItemAttributes">TEInvoiceItemAttributes</a></strong> = array of <a href="abdecker.TEInvoiceItemAttribute.html">TEInvoiceItemAttribute</a>;</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TEInvoiceLines">TEInvoiceLines</a></strong> = array of <a href="abdecker.TEInvoiceLine.html">TEInvoiceLine</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbRuleStatus">TAbRuleStatus</a></strong> = (...);</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbRuleResults">TAbRuleResults</a></strong> = array of <a href="abdecker.TAbRuleResult.html">TAbRuleResult</a>;</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#TAbCheckSummary">TAbCheckSummary</a></strong> = (...);</code></td>
+</tr>
+</table>
+<span id="PasDoc-Constants"></span><h3 class="summary">Constants</h3>
+<table class="summary wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#AbdeckerVersion">AbdeckerVersion</a></strong> = '0.7.0';</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#AbdeckerAuthor">AbdeckerAuthor</a></strong> = 'Ingo Jache';</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#AbdeckerRepo">AbdeckerRepo</a></strong> = 'https://github.com/ijache/abdecker';</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#AbdeckerHome">AbdeckerHome</a></strong> = 'https://abdecker.jache.de';</code></td>
+</tr>
+<tr class="list visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#AbHtmlBlocks">AbHtmlBlocks</a></strong> = 'header,check,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer';</code></td>
+</tr>
+<tr class="list2 visibility-published">
+<td class="itemcode"><code><strong><a href="abdecker.html#AbGroups">AbGroups</a></strong>: array[0..5] of string = ('tax', 'amounts', 'payment', 'authority', 'form', 'file');</code></td>
+</tr>
+</table>
+<h2 class="description">Description</h2>
+<h3 class="detail">Types</h3>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbResult"></span><code><strong>TAbResult</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The result of an operation: whether it worked. What was noticed on the way is in the messages (TAbMessages).</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="abOK">abOK</span>: success</li>
+<li>
+<span id="abNoInvoice">abNoInvoice</span>: readable, but no e-invoice inside</li>
+<li>
+<span id="abUnknownFormat">abUnknownFormat</span>: neither PDF nor a known XML invoice format</li>
+<li>
+<span id="abFileError">abFileError</span>: file could not be read or written</li>
+<li>
+<span id="abBrokenPDF">abBrokenPDF</span>: PDF structure not readable</li>
+<li>
+<span id="abBrokenXML">abBrokenXML</span>: XML not well-formed</li>
+<li>
+<span id="abEncrypted">abEncrypted</span>: encrypted PDF (not supported)</li>
+<li>
+<span id="abUnsupported">abUnsupported</span>: operation not supported for this input</li>
+<li>
+<span id="abInvalidData">abInvalidData</span>: invoice data (own JSON format) broken or incomplete</li>
+<li>
+<span id="abInternalError">abInternalError</span>: bug - please report</li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbSeverity"></span><code><strong>TAbSeverity</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The severity of a message</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="abInfo">abInfo</span>: for information; does not count as a problem</li>
+<li>
+<span id="abWarning">abWarning</span>: something is unusual or should be different</li>
+<li>
+<span id="abError">abError</span>: a rule is violated, or the file is not usable</li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbOrigin"></span><code><strong>TAbOrigin</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+Where a message comes from: aboFile - reading the file (PDF structure, XMP, numbers ...) aboOfficial - a rule of an official rule set (EN 16931, XRechnung, Peppol), applied where that rule set applies aboExtra - an additional check of abdecker that no official rule set demands (own AB-* rules, or an official rule applied beyond its rule set, e.g. PEPPOL-EN16931-R120 on a ZUGFeRD invoice)</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="aboFile">aboFile</span></li>
+<li>
+<span id="aboOfficial">aboOfficial</span></li>
+<li>
+<span id="aboExtra">aboExtra</span></li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbStrings"></span><code><strong>TAbStrings</strong> = array of string;</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+A list of strings</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbMessages"></span><code><strong>TAbMessages</strong> = array of <a href="abdecker.TAbMessage.html">TAbMessage</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+A list of messages</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceContainer"></span><code><strong>TEInvoiceContainer</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+How the invoice came: as an XML file or inside a PDF (ZUGFeRD/Factur-X)</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="eicontUnknown">eicontUnknown</span>: neither PDF nor XML</li>
+<li>
+<span id="eicontXML">eicontXML</span>: an XML file</li>
+<li>
+<span id="eicontPDF">eicontPDF</span>: a PDF, with or without an embedded invoice</li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceSyntax"></span><code><strong>TEInvoiceSyntax</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The XML syntax of the invoice</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="eisynUnknown">eisynUnknown</span>: no known invoice syntax</li>
+<li>
+<span id="eisynCII">eisynCII</span>: UN/CEFACT Cross Industry Invoice (ZUGFeRD 2, Factur-X, XRechnung CII)</li>
+<li>
+<span id="eisynUBLInvoice">eisynUBLInvoice</span>: OASIS UBL 2.1, Invoice</li>
+<li>
+<span id="eisynUBLCreditNote">eisynUBLCreditNote</span>: OASIS UBL 2.1, CreditNote</li>
+<li>
+<span id="eisynZUGFeRD1">eisynZUGFeRD1</span>: ZUGFeRD 1.0 (CrossIndustryDocument)</li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceProfile"></span><code><strong>TEInvoiceProfile</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The profile of the invoice, from the specification identifier (BT-24)</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="eiprofUnknown">eiprofUnknown</span>: no or an unknown specification identifier</li>
+<li>
+<span id="eiprofMinimum">eiprofMinimum</span>: ZUGFeRD/Factur-X MINIMUM: no e-invoice under § 14 UStG</li>
+<li>
+<span id="eiprofBasicWL">eiprofBasicWL</span>: ZUGFeRD/Factur-X BASIC WL (without lines): no e-invoice under § 14 UStG</li>
+<li>
+<span id="eiprofBasic">eiprofBasic</span>: ZUGFeRD/Factur-X BASIC</li>
+<li>
+<span id="eiprofComfort">eiprofComfort</span>: ZUGFeRD 1.0 COMFORT</li>
+<li>
+<span id="eiprofEN16931">eiprofEN16931</span>: EN 16931, also the ZUGFeRD 2/Factur-X profile EN 16931</li>
+<li>
+<span id="eiprofExtended">eiprofExtended</span>: ZUGFeRD/Factur-X EXTENDED</li>
+<li>
+<span id="eiprofXRechnung">eiprofXRechnung</span>: XRechnung (version in TEInvoiceInfo.XRechnungVersion)</li>
+<li>
+<span id="eiprofPeppol">eiprofPeppol</span>: Peppol BIS Billing 3.0</li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceAttachments"></span><code><strong>TEInvoiceAttachments</strong> = array of <a href="abdecker.TEInvoiceAttachment.html">TEInvoiceAttachment</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceIDs"></span><code><strong>TEInvoiceIDs</strong> = array of <a href="abdecker.TEInvoiceID.html">TEInvoiceID</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceNotes"></span><code><strong>TEInvoiceNotes</strong> = array of <a href="abdecker.TEInvoiceNote.html">TEInvoiceNote</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceReferences"></span><code><strong>TEInvoiceReferences</strong> = array of <a href="abdecker.TEInvoiceReference.html">TEInvoiceReference</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceAccounts"></span><code><strong>TEInvoiceAccounts</strong> = array of <a href="abdecker.TEInvoiceAccount.html">TEInvoiceAccount</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceAllowanceCharges"></span><code><strong>TEInvoiceAllowanceCharges</strong> = array of <a href="abdecker.TEInvoiceAllowanceCharge.html">TEInvoiceAllowanceCharge</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceTaxes"></span><code><strong>TEInvoiceTaxes</strong> = array of <a href="abdecker.TEInvoiceTax.html">TEInvoiceTax</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceDocuments"></span><code><strong>TEInvoiceDocuments</strong> = array of <a href="abdecker.TEInvoiceDocument.html">TEInvoiceDocument</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceFileSource"></span><code><strong>TEInvoiceFileSource</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+Where a TEInvoiceFile comes from</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="eisrcPDF">eisrcPDF</span>: embedded in the PDF</li>
+<li>
+<span id="eisrcInvoice">eisrcInvoice</span>: a supporting document of the invoice (BG-24)</li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceFiles"></span><code><strong>TEInvoiceFiles</strong> = array of <a href="abdecker.TEInvoiceFile.html">TEInvoiceFile</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceItemAttributes"></span><code><strong>TEInvoiceItemAttributes</strong> = array of <a href="abdecker.TEInvoiceItemAttribute.html">TEInvoiceItemAttribute</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TEInvoiceLines"></span><code><strong>TEInvoiceLines</strong> = array of <a href="abdecker.TEInvoiceLine.html">TEInvoiceLine</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p class="nodescription">This item has no description.</p></td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbRuleStatus"></span><code><strong>TAbRuleStatus</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+What became of one rule of the check for an invoice. Applied means: the invoice contains what the rule is about and abdecker could decide it (rules that cannot be decided reliably stay not applied, see NotChecked).</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="arsNotApplied">arsNotApplied</span></li>
+<li>
+<span id="arsPassed">arsPassed</span></li>
+<li>
+<span id="arsFailed">arsFailed</span></li>
+</ul>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbRuleResults"></span><code><strong>TAbRuleResults</strong> = array of <a href="abdecker.TAbRuleResult.html">TAbRuleResult</a>;</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+A list of rule results</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="TAbCheckSummary"></span><code><strong>TAbCheckSummary</strong> = (...);</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+What the check found, for the recipient (TAbCheckReport.Summary), by the Level of the messages: acsNone no errors or warnings, acsMinor warnings only, acsMajor at least one error</p>
+<h6 class="description_section">Values</h6>
+<ul>
+<li>
+<span id="acsNone">acsNone</span></li>
+<li>
+<span id="acsMinor">acsMinor</span></li>
+<li>
+<span id="acsMajor">acsMajor</span></li>
+</ul>
+</td></tr>
+</table>
+<h3 class="detail">Constants</h3>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="AbdeckerVersion"></span><code><strong>AbdeckerVersion</strong> = '0.7.0';</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The version of abdecker</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="AbdeckerAuthor"></span><code><strong>AbdeckerAuthor</strong> = 'Ingo Jache';</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The author of abdecker</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="AbdeckerRepo"></span><code><strong>AbdeckerRepo</strong> = 'https://github.com/ijache/abdecker';</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The source code repository</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="AbdeckerHome"></span><code><strong>AbdeckerHome</strong> = 'https://abdecker.jache.de';</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The project page</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="AbHtmlBlocks"></span><code><strong>AbHtmlBlocks</strong> = 'header,check,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer';</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The blocks of the HTML page (ToHtml), in their default order</p>
+</td></tr>
+</table>
+<table class="detail visibility-published wide_list">
+<tr class="list visibility-published">
+<td class="itemcode"><span id="AbGroups"></span><code><strong>AbGroups</strong>: array[0..5] of string = ('tax', 'amounts', 'payment', 'authority', 'form', 'file');</code></td>
+</tr>
+<tr><td colspan="1">
+<p>
+The groups of the findings of the check (TAbdecker.MessageGroup), in the order of the report; what they are about, for the recipient: </p>
+
+<pre class="preformatted">
+tax        mandatory details under § 14 UStG (input tax deduction)
+amounts    the invoice does not add up
+payment    account, means of payment
+authority  requirements only for invoices to public authorities
+form       other requirements of the standard
+file       PDF/A, metadata, file structure</pre>
+
+<p></p>
+</td></tr>
+</table>
+</div></main>
+<script src="bootstrap.bundle.min.js"></script>
+</body></html>

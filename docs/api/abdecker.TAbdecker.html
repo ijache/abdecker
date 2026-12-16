@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>abdecker 0.7.0: abdecker: Class TAbdecker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<link rel="StyleSheet" type="text/css" href="bootstrap.min.css">
+<link rel="StyleSheet" type="text/css" href="pasdoc.css">
+</head>
+<body>
+<nav class="navbar d-md-none sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">abdecker 0.7.0</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+<div class="offcanvas-md offcanvas-start navigation" tabindex="-1" id="sidebarNav" data-bs-scroll="true">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">abdecker 0.7.0</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body py-2">
+<h2><a href="index.html">abdecker 0.7.0</a></h2><ul class="nav flex-column px-3"><li class="nav-item"><a class="nav-link px-2 py-1" href="AllUnits.html">Units</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="ClassHierarchy.html">Class Hierarchy</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllClasses.html">Classes, Interfaces, Objects and Records</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllTypes.html">Types</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllVariables.html">Variables</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllConstants.html">Constants</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllFunctions.html">Functions and Procedures</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllIdentifiers.html">Identifiers</a></li></ul></div></div>
+<main class="pasdoc-content content">
+<div class="container-fluid py-3 px-4">
+<span id="TAbdecker"></span><h1 class="cio">Class TAbdecker</h1>
+<div class="sections">
+<div class="one_section"><a class="section" href="#PasDoc-Description">Description</a></div><div class="one_section"><a class="section" href="#PasDoc-Hierarchy">Hierarchy</a></div><div class="one_section"><a class="section" href="#PasDoc-Methods">Methods</a></div></div>
+<span id="PasDoc-Description"></span><h2 class="unit">Unit</h2>
+<p class="unitlink">
+<a href="abdecker.html">abdecker</a></p>
+<h2 class="declaration">Declaration</h2>
+<p class="declaration">
+<code>type TAbdecker = class(TObject)</code></p>
+<h2 class="description">Description</h2>
+<p>
+The public API of abdecker: read, check, convert and write e-invoices (XRechnung, ZUGFeRD, Factur-X; CII and UBL), embed them into PDFs, add and remove attachments, show them as HTML.
+
+<p>All functions are static class functions; there is no instance. No exception leaves them: the result (TAbResult) says whether the operation worked, the messages (TAbMessages) say what was noticed on the way.
+
+<p>Input comes as a file name or as bytes (TBytes), as two overloads of the same function; the file overload reads the file and calls the other.</p>
+<span id="PasDoc-Hierarchy"></span><h2 class="hierarchy">Hierarchy</h2>
+<ul class="hierarchy"><li class="ancestor">TObject</li>
+<li class="thisitem">TAbdecker</li></ul><h2 class="overview">Overview</h2>
+<span id="PasDoc-Methods"></span><h3 class="summary">Methods</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Info-string-TEInvoiceInfo-TAbMessages-">Info</a></strong>(const FileName: string; out AInfo: <a href="abdecker.TEInvoiceInfo.html">TEInvoiceInfo</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Info-TBytes-TEInvoiceInfo-TAbMessages-">Info</a></strong>(const Data: TBytes; out AInfo: <a href="abdecker.TEInvoiceInfo.html">TEInvoiceInfo</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ExtractXML-string-TBytes-string-TAbMessages-">ExtractXML</a></strong>(const FileName: string; out Xml: TBytes; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ExtractXML-TBytes-TBytes-string-TAbMessages-">ExtractXML</a></strong>(const Data: TBytes; out Xml: TBytes; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Load-string-TEInvoice-TAbMessages-">Load</a></strong>(const FileName: string; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Load-TBytes-TEInvoice-TAbMessages-">Load</a></strong>(const Data: TBytes; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Check-TEInvoice-TAbCheckReport-">Check</a></strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Check-string-TEInvoice-TAbCheckReport-">Check</a></strong>(const FileName: string; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Check-TBytes-TEInvoice-TAbCheckReport-">Check</a></strong>(const Data: TBytes; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Embed-string-string-string-TAbMessages-">Embed</a></strong>(const PdfFile, XmlFile, OutFile: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Embed-TBytes-TBytes-TBytes-TAbMessages-">Embed</a></strong>(const Pdf, Xml: TBytes; out OutPdf: TBytes; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Strip-string-string-string-TAbMessages-">Strip</a></strong>(const PdfFile, OutFile: string; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Strip-TBytes-TBytes-string-TAbMessages-">Strip</a></strong>(const Pdf: TBytes; out OutPdf: TBytes; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Attach-string-arrayofstring-string-TAbMessages-">Attach</a></strong>(const XmlFile: string; const Files: array of string; const OutFile: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Attach-TBytes-TEInvoiceDocuments-TBytes-TAbMessages-">Attach</a></strong>(const Xml: TBytes; const Docs: <a href="abdecker.html#TEInvoiceDocuments">TEInvoiceDocuments</a>; out OutXml: TBytes; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Detach-string-Integer-string-string-TAbMessages-">Detach</a></strong>(const InFile: string; Index: Integer; const OutFile: string; out Name: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Detach-TBytes-Integer-TBytes-string-TAbMessages-">Detach</a></strong>(const Data: TBytes; Index: Integer; out OutData: TBytes; out Name: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Attachments-string-TEInvoiceFiles-TAbMessages-">Attachments</a></strong>(const FileName: string; out Files: <a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Attachments-TBytes-TEInvoiceFiles-TAbMessages-">Attachments</a></strong>(const Data: TBytes; out Files: <a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#WriteCII-TEInvoice-TBytes-TAbCheckReport-">WriteCII</a></strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Xml: TBytes; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#InvoiceFromJson-TBytes-TAbJsonOptions-TEInvoice-TAbMessages-">InvoiceFromJson</a></strong>(const Json: TBytes; const Options: <a href="abdecker.TAbJsonOptions.html">TAbJsonOptions</a>; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#VarsFromJson-TBytes-TAbStrings-TAbMessages-">VarsFromJson</a></strong>(const Json: TBytes; out Vars: <a href="abdecker.html#TAbStrings">TAbStrings</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ToHtml-TEInvoice-TAbHtmlOptions-string-string-">ToHtml</a></strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Options: <a href="abdecker.TAbHtmlOptions.html">TAbHtmlOptions</a>; out Html: string; const Blocks: string = <a href="abdecker.html#AbHtmlBlocks">AbHtmlBlocks</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ToHtml-TEInvoice-TAbCheckReport-TAbHtmlOptions-string-string-">ToHtml</a></strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>; const Options: <a href="abdecker.TAbHtmlOptions.html">TAbHtmlOptions</a>; out Html: string; const Blocks: string = <a href="abdecker.html#AbHtmlBlocks">AbHtmlBlocks</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#GiroCode-TEInvoice-">GiroCode</a></strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#QrCodeSvg-string-">QrCodeSvg</a></strong>(const Text: string): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#InfoToJson-string-TAbResult-TEInvoiceInfo-TAbMessages-">InfoToJson</a></strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const AInfo: <a href="abdecker.TEInvoiceInfo.html">TEInvoiceInfo</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#CheckToJson-string-TAbResult-TEInvoice-TAbCheckReport-Boolean-">CheckToJson</a></strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>; WithRules: Boolean = false): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#AttachmentsToJson-string-TAbResult-TEInvoiceFiles-TAbMessages-Boolean-">AttachmentsToJson</a></strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Files: <a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>; WithContent: Boolean = false): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#InvoiceToJson-string-TAbResult-TEInvoice-TAbMessages-">InvoiceToJson</a></strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessagesToJson-TAbResult-TAbMessages-">MessagesToJson</a></strong>(r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; overload; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessagesToJson-string-TAbMessages-">MessagesToJson</a></strong>(const AResult: string; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; overload; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ResultCode-TAbResult-">ResultCode</a></strong>(r: <a href="abdecker.html#TAbResult">TAbResult</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#SyntaxCode-TEInvoiceSyntax-">SyntaxCode</a></strong>(s: <a href="abdecker.html#TEInvoiceSyntax">TEInvoiceSyntax</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ProfileCode-TEInvoiceProfile-">ProfileCode</a></strong>(p: <a href="abdecker.html#TEInvoiceProfile">TEInvoiceProfile</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ContainerCode-TEInvoiceContainer-">ContainerCode</a></strong>(c: <a href="abdecker.html#TEInvoiceContainer">TEInvoiceContainer</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#SeverityCode-TAbSeverity-">SeverityCode</a></strong>(s: <a href="abdecker.html#TAbSeverity">TAbSeverity</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#OriginCode-TAbOrigin-">OriginCode</a></strong>(o: <a href="abdecker.html#TAbOrigin">TAbOrigin</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#RuleStatusCode-TAbRuleStatus-">RuleStatusCode</a></strong>(s: <a href="abdecker.html#TAbRuleStatus">TAbRuleStatus</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#SummaryCode-TAbCheckSummary-">SummaryCode</a></strong>(s: <a href="abdecker.html#TAbCheckSummary">TAbCheckSummary</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessageText-TAbMessage-string-">MessageText</a></strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessageHint-TAbMessage-string-">MessageHint</a></strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessageGroup-TAbMessage-">MessageGroup</a></strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessageFields-TAbMessage-">MessageFields</a></strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#MessageDetail-TAbMessage-string-">MessageDetail</a></strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#Phrase-string-string-">Phrase</a></strong>(const Key: string; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ResultText-TAbResult-">ResultText</a></strong>(r: <a href="abdecker.html#TAbResult">TAbResult</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#SyntaxName-TEInvoiceSyntax-">SyntaxName</a></strong>(s: <a href="abdecker.html#TEInvoiceSyntax">TEInvoiceSyntax</a>): string; static;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#ProfileName-TEInvoiceProfile-">ProfileName</a></strong>(p: <a href="abdecker.html#TEInvoiceProfile">TEInvoiceProfile</a>): string; static;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>class function <strong><a href="abdecker.TAbdecker.html#TypeCodeName-string-">TypeCodeName</a></strong>(const Code: string): string; static;</code></td>
+</tr>
+</table>
+<h2 class="description">Description</h2>
+<h3 class="detail">Methods</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Info-string-TEInvoiceInfo-TAbMessages-"></span><code>class function <strong>Info</strong>(const FileName: string; out AInfo: <a href="abdecker.TEInvoiceInfo.html">TEInvoiceInfo</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Analyse a PDF or XML file: container, syntax, profile, attachments.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Info-TBytes-TEInvoiceInfo-TAbMessages-"></span><code>class function <strong>Info</strong>(const Data: TBytes; out AInfo: <a href="abdecker.TEInvoiceInfo.html">TEInvoiceInfo</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Info for the content of a file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ExtractXML-string-TBytes-string-TAbMessages-"></span><code>class function <strong>ExtractXML</strong>(const FileName: string; out Xml: TBytes; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Extract the invoice XML embedded in a ZUGFeRD/Factur-X PDF. The bytes are returned unchanged, even if the XML itself is broken. XmlName: the name of the embedded file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ExtractXML-TBytes-TBytes-string-TAbMessages-"></span><code>class function <strong>ExtractXML</strong>(const Data: TBytes; out Xml: TBytes; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+ExtractXML for the content of a file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Load-string-TEInvoice-TAbMessages-"></span><code>class function <strong>Load</strong>(const FileName: string; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Read a complete invoice (PDF or XML) into the model. Inv.Info is filled as by Info. Malformed numbers are reported, everything else is left to the plausibility check.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Load-TBytes-TEInvoice-TAbMessages-"></span><code>class function <strong>Load</strong>(const Data: TBytes; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Load for the content of a file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Check-TEInvoice-TAbCheckReport-"></span><code>class function <strong>Check</strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Plausibility check of a loaded invoice: EN 16931 rules, code lists and, for XRechnung 3.0, the national rules. The result says whether the check could run (abOK, else abInternalError); whether the invoice passed is Report.Failed (errors fail, warnings are allowed). Only fully implemented rules report; Report.NotChecked lists what could not be checked for this invoice.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Check-string-TEInvoice-TAbCheckReport-"></span><code>class function <strong>Check</strong>(const FileName: string; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Load and check in one go; load messages (e.g. PDF/A) are part of the report. The result says whether the invoice could be loaded; check errors leave it abOK (see Report.Failed).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Check-TBytes-TEInvoice-TAbCheckReport-"></span><code>class function <strong>Check</strong>(const Data: TBytes; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Load and check the content of a file in one go, as with the file name.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Embed-string-string-string-TAbMessages-"></span><code>class function <strong>Embed</strong>(const PdfFile, XmlFile, OutFile: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Embed a CII invoice into an existing PDF (ZUGFeRD / Factur-X) by an incremental update: embedded file, /AF, XMP with the Factur-X schema. The XML is embedded unchanged, the original bytes stay untouched. The PDF is not converted to PDF/A; if it is not PDF/A already, a warning says so. UBL is converted to CII first (same content, both are bindings of EN 16931; info EMBED-UBL): what lies outside EN 16931 is lost (warning EMBED-UBL-LOST), Peppol BIS is embedded as EN 16931 (info EMBED-PEPPOL). The result is read back and compared before it is returned.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Embed-TBytes-TBytes-TBytes-TAbMessages-"></span><code>class function <strong>Embed</strong>(const Pdf, Xml: TBytes; out OutPdf: TBytes; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Embed for the content of the files; OutPdf: the new PDF.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Strip-string-string-string-TAbMessages-"></span><code>class function <strong>Strip</strong>(const PdfFile, OutFile: string; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Remove the invoice XML from a ZUGFeRD/Factur-X PDF, the counterpart of Embed: an incremental update takes the file out of the embedded files and /AF, and the ZUGFeRD/Factur-X properties out of the XMP metadata. Other attachments stay. The data of the XML is then overwritten in place (it is no longer referenced; same length, so the file structure stays valid). Exceptions, each with an info message: signed PDFs (the signature covers those bytes) and PDFs in which other parts still refer to the file; there the XML stays in the earlier revision of the file. XmlName: the name of the removed file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Strip-TBytes-TBytes-string-TAbMessages-"></span><code>class function <strong>Strip</strong>(const Pdf: TBytes; out OutPdf: TBytes; out XmlName: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Strip for the content of a file; OutPdf: the new PDF.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Attach-string-arrayofstring-string-TAbMessages-"></span><code>class function <strong>Attach</strong>(const XmlFile: string; const Files: array of string; const OutFile: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Add files to an invoice XML (CII or UBL) as supporting documents (BG-24, embedded base64), from their file names. ID is the file name, MimeType the type derived from the file extension. Allowed types (EN 16931): PDF, PNG, JPEG, CSV, XLSX, ODS. Not for the CII profiles MINIMUM, BASIC WL and BASIC, which have no attachments. The XML is not rebuilt: the documents are inserted as text, everything else stays byte for byte.
+
+<p>A ZUGFeRD/Factur-X PDF works as well (XmlFile and OutFile are then PDFs): the documents go into its invoice XML, never into the PDF itself; an incremental update puts the changed XML in place of the old one (same name, relationship and XMP), the old data is overwritten as with Strip.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Attach-TBytes-TEInvoiceDocuments-TBytes-TAbMessages-"></span><code>class function <strong>Attach</strong>(const Xml: TBytes; const Docs: <a href="abdecker.html#TEInvoiceDocuments">TEInvoiceDocuments</a>; out OutXml: TBytes; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Attach for the content of an invoice XML or PDF (Xml, OutXml), with the documents given in full. Per document Content and FileName are needed (a path in FileName is dropped); ID defaults to the file name, MimeType to the type derived from the file extension.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Detach-string-Integer-string-string-TAbMessages-"></span><code>class function <strong>Detach</strong>(const InFile: string; Index: Integer; const OutFile: string; out Name: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Remove one of the files that come with an invoice, the counterpart of Attach. Index: its position in the list of Attachments (from 0).
+
+<p>A supporting document (BG-24) of an invoice XML (CII or UBL): its element is cut out of the XML, everything else stays byte for byte.
+
+<p>A file embedded in a PDF: an incremental update takes it out of the embedded files and /AF; its data is then overwritten as with Strip (not in signed PDFs, not if other parts still refer to it).
+
+<p>A BG-24 document of the invoice inside a PDF: cut out of the XML as above; an incremental update puts the changed XML in place of the old one (same name, relationship and XMP), the old data is then overwritten as above.
+
+<p>Not: the invoice XML of a PDF (that is Strip). Name: the name of the removed file (its ID if it has none). The result is read back and compared before it is returned.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Detach-TBytes-Integer-TBytes-string-TAbMessages-"></span><code>class function <strong>Detach</strong>(const Data: TBytes; Index: Integer; out OutData: TBytes; out Name: string; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Detach for the content of a file; OutData: the new file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Attachments-string-TEInvoiceFiles-TAbMessages-"></span><code>class function <strong>Attachments</strong>(const FileName: string; out Files: <a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+All files that come with an invoice, with content: for a PDF its embedded files (the invoice XML marked IsInvoice) and the supporting documents (BG-24) of the invoice; for an XML its BG-24 documents. A PDF without invoice is fine (abOK, its embedded files).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Attachments-TBytes-TEInvoiceFiles-TAbMessages-"></span><code>class function <strong>Attachments</strong>(const Data: TBytes; out Files: <a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Attachments for the content of a file.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="WriteCII-TEInvoice-TBytes-TAbCheckReport-"></span><code>class function <strong>WriteCII</strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Xml: TBytes; out Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The invoice model as CII (UN/CEFACT D16B, as used by ZUGFeRD 2, Factur-X and XRechnung). The writer puts out every filled field of the model as it is: no calculation, no defaults, no decisions (the profile comes from Inv.Specification). The result is read back and must give the same model, else nothing is returned (abInternalError). Then it is checked: Report holds the findings, the XML is returned anyway (abOK); whether check errors stop is up to the caller (Report.Failed).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="InvoiceFromJson-TBytes-TAbJsonOptions-TEInvoice-TAbMessages-"></span><code>class function <strong>InvoiceFromJson</strong>(const Json: TBytes; const Options: <a href="abdecker.TAbJsonOptions.html">TAbJsonOptions</a>; out Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+An invoice in the own JSON format (see templates/) as model, ready for WriteCII: placeholders (today, own variables) replaced, defaults and calculated values filled in (line numbers, line amounts, VAT breakdown, totals, rounding). Errors of the format (JSON syntax, unknown or duplicate fields, wrong types, unusable numbers or dates, unknown placeholders, given totals that differ ...) give abInvalidData, each message with line and column. Whether the invoice is complete is up to the check (WriteCII).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="VarsFromJson-TBytes-TAbStrings-TAbMessages-"></span><code>class function <strong>VarsFromJson</strong>(const Json: TBytes; out Vars: <a href="abdecker.html#TAbStrings">TAbStrings</a>; out Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Placeholder values from a JSON object ('name=value' for TAbJsonOptions.Vars): only the strings and numbers at the top level, everything else is ignored. abInvalidData if the JSON is broken or not an object.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ToHtml-TEInvoice-TAbHtmlOptions-string-string-"></span><code>class function <strong>ToHtml</strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Options: <a href="abdecker.TAbHtmlOptions.html">TAbHtmlOptions</a>; out Html: string; const Blocks: string = <a href="abdecker.html#AbHtmlBlocks">AbHtmlBlocks</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The invoice as a standalone HTML page (CSS inside, no JavaScript), light or dark, in German or English (Options).
+
+<p>The page is made of blocks: Blocks names them, separated by commas, in the order wanted; left out, all of them in the default order (AbHtmlBlocks). 'check' runs the plausibility check and shows its result. 'payment' is what is to be paid, for a credit transfer like a transfer form with GiroCode; 'header,check,payment,footer' makes a page to print or pay. Blocks = '' gives the empty page, a template for own content.
+
+<p>The blocks stand between the comments &lt;!&ndash; abdecker:content &ndash;&gt; and &lt;!&ndash; /abdecker:content &ndash;&gt;; &lt;!&ndash; abdecker:head &ndash;&gt; marks the end of the head, where own styles can go.
+
+<p>abUnsupported, and Html = '', for an unknown language, theme or block.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ToHtml-TEInvoice-TAbCheckReport-TAbHtmlOptions-string-string-"></span><code>class function <strong>ToHtml</strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>; const Options: <a href="abdecker.TAbHtmlOptions.html">TAbHtmlOptions</a>; out Html: string; const Blocks: string = <a href="abdecker.html#AbHtmlBlocks">AbHtmlBlocks</a>): <a href="abdecker.html#TAbResult">TAbResult</a>; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+ToHtml with a check result of the caller for the block 'check' instead of Check(Inv): a report of Check(Data, ...) or Check(FileName, ...) shows the load messages (PDF/A, profile, broken numbers) as well.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="GiroCode-TEInvoice-"></span><code>class function <strong>GiroCode</strong>(const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The text of the GiroCode (EPC QR code, version 002, UTF-8) to pay the invoice by SEPA credit transfer; '' if there is none: not a credit transfer, not EUR, no valid IBAN, nothing due, credit note. Draw it with QrCodeSvg.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="QrCodeSvg-string-"></span><code>class function <strong>QrCodeSvg</strong>(const Text: string): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+A QR code as SVG: the text as UTF-8 in byte mode, error correction level M (as the GiroCode demands), quiet zone of four modules. '' if the text is too long (more than 2331 bytes).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="InfoToJson-string-TAbResult-TEInvoiceInfo-TAbMessages-"></span><code>class function <strong>InfoToJson</strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const AInfo: <a href="abdecker.TEInvoiceInfo.html">TEInvoiceInfo</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The result of Info as JSON. The JSON functions give the common format of the command line (&ndash;json) and the server. Fields are only ever added, never renamed. FileName goes into the field &quot;file&quot; (may be empty).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="CheckToJson-string-TAbResult-TEInvoice-TAbCheckReport-Boolean-"></span><code>class function <strong>CheckToJson</strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Report: <a href="abdecker.TAbCheckReport.html">TAbCheckReport</a>; WithRules: Boolean = false): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The result of Check as JSON. WithRules: also the field &quot;rules&quot;, the status of every rule (Report.Rules).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="AttachmentsToJson-string-TAbResult-TEInvoiceFiles-TAbMessages-Boolean-"></span><code>class function <strong>AttachmentsToJson</strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Files: <a href="abdecker.html#TEInvoiceFiles">TEInvoiceFiles</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>; WithContent: Boolean = false): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The result of Attachments as JSON. WithContent: the content base64-encoded in &quot;content&quot;.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="InvoiceToJson-string-TAbResult-TEInvoice-TAbMessages-"></span><code>class function <strong>InvoiceToJson</strong>(const FileName: string; r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Inv: <a href="abdecker.TEInvoice.html">TEInvoice</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The invoice for further processing (accounting import, scripts): a reduced, flat view, not the whole model. Field names as in the own format (InvoiceFromJson) where the meaning is the same, plus line amounts, VAT breakdown, document level allowances and charges, payment means, prepaid amount, attachments as metadata. Empty fields are left out, amounts are JSON numbers exactly as in the invoice. Not meant as input for InvoiceFromJson. Msgs: those of loading.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessagesToJson-TAbResult-TAbMessages-"></span><code>class function <strong>MessagesToJson</strong>(r: <a href="abdecker.html#TAbResult">TAbResult</a>; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Result code and messages only as JSON, e.g. for errors or binary results.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessagesToJson-string-TAbMessages-"></span><code>class function <strong>MessagesToJson</strong>(const AResult: string; const Msgs: <a href="abdecker.html#TAbMessages">TAbMessages</a>): string; overload; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The same with a result word of the caller, e.g. 'not-found' (serve).</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ResultCode-TAbResult-"></span><code>class function <strong>ResultCode</strong>(r: <a href="abdecker.html#TAbResult">TAbResult</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The stable code word of a result as in the JSON output, e.g. 'ok', 'no-invoice'. The ...Code functions give the code words of the JSON output; they do not change between versions.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="SyntaxCode-TEInvoiceSyntax-"></span><code>class function <strong>SyntaxCode</strong>(s: <a href="abdecker.html#TEInvoiceSyntax">TEInvoiceSyntax</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of a syntax, e.g. 'cii', 'ubl-invoice'; '' = unknown.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ProfileCode-TEInvoiceProfile-"></span><code>class function <strong>ProfileCode</strong>(p: <a href="abdecker.html#TEInvoiceProfile">TEInvoiceProfile</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of a profile, e.g. 'en16931', 'xrechnung'; '' = unknown.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ContainerCode-TEInvoiceContainer-"></span><code>class function <strong>ContainerCode</strong>(c: <a href="abdecker.html#TEInvoiceContainer">TEInvoiceContainer</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of a container: 'xml', 'pdf'; '' = unknown.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="SeverityCode-TAbSeverity-"></span><code>class function <strong>SeverityCode</strong>(s: <a href="abdecker.html#TAbSeverity">TAbSeverity</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of a severity: 'info', 'warning', 'error'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="OriginCode-TAbOrigin-"></span><code>class function <strong>OriginCode</strong>(o: <a href="abdecker.html#TAbOrigin">TAbOrigin</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of an origin: 'file', 'official', 'extra'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="RuleStatusCode-TAbRuleStatus-"></span><code>class function <strong>RuleStatusCode</strong>(s: <a href="abdecker.html#TAbRuleStatus">TAbRuleStatus</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of a rule status: 'not-applied', 'passed', 'failed'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="SummaryCode-TAbCheckSummary-"></span><code>class function <strong>SummaryCode</strong>(s: <a href="abdecker.html#TAbCheckSummary">TAbCheckSummary</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The code word of a summary: 'none', 'minor', 'major'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessageText-TAbMessage-string-"></span><code>class function <strong>MessageText</strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The text of a message for a reader of the invoice (its recipient): what is, in one sentence, without field numbers and without the Detail. Codes without a text of their own, and messages whose values do not fit the text: TAbMessage.Text (technical, English).
+
+<p>The texts of the check report (MessageText, MessageHint, Phrase) come in German or English: Lang 'de' or 'en', '' = 'de'. They are taken from data/rules.txt, data/messages.txt, data/texts-de.txt and data/texts-en.txt.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessageHint-TAbMessage-string-"></span><code>class function <strong>MessageHint</strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Why a message matters, as a fact, in German or English (see MessageText); '' = none.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessageGroup-TAbMessage-"></span><code>class function <strong>MessageGroup</strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+What a message is about: one of AbGroups. Codes without a text of their own: 'file' for messages of reading the file, else 'form'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessageFields-TAbMessage-"></span><code>class function <strong>MessageFields</strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The business terms of a rule, e.g. 'BT-1'; '' = none.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="MessageDetail-TAbMessage-string-"></span><code>class function <strong>MessageDetail</strong>(const m: <a href="abdecker.TAbMessage.html">TAbMessage</a>; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+Where in the invoice, from TAbMessage.Detail; in German with German words and decimal commas, e.g. 'Position 2: 99,50; erwartet 100,00'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Phrase-string-string-"></span><code>class function <strong>Phrase</strong>(const Key: string; const Lang: string = ''): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+A sentence of the check report, in German or English (see MessageText): 'group.&lt;group&gt;' (names of the groups), 'note.tax' (one sentence for the group tax), 'relaxed' (for a Relaxed finding), 'summary.none', 'summary.minor', 'summary.major' (the sentence on top, by TAbCheckReport.Summary); '' for an unknown key.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ResultText-TAbResult-"></span><code>class function <strong>ResultText</strong>(r: <a href="abdecker.html#TAbResult">TAbResult</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+A result in a few English words, e.g. 'Broken PDF'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="SyntaxName-TEInvoiceSyntax-"></span><code>class function <strong>SyntaxName</strong>(s: <a href="abdecker.html#TEInvoiceSyntax">TEInvoiceSyntax</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The name of a syntax, e.g. 'UN/CEFACT CII', 'UBL Invoice'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ProfileName-TEInvoiceProfile-"></span><code>class function <strong>ProfileName</strong>(p: <a href="abdecker.html#TEInvoiceProfile">TEInvoiceProfile</a>): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The name of a profile, e.g. 'EN 16931', 'XRECHNUNG', 'BASIC WL'.</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="TypeCodeName-string-"></span><code>class function <strong>TypeCodeName</strong>(const Code: string): string; static;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The English name of an invoice type code (BT-3), e.g. 'Credit note' for '381'; '' for a code without a name.</p>
+</td></tr>
+</table>
+</div></main>
+<script src="bootstrap.bundle.min.js"></script>
+</body></html>

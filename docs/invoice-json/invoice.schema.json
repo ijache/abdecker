@@ -1,0 +1,276 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://abdecker.jache.de/schema/invoice.schema.json",
+  "title": "abdecker – invoice to create",
+  "description": "The own JSON format of abdecker for `abdecker create` and `POST /create`. Documentation: docs/invoice-json/. The schema helps while writing (completion, typos, mandatory fields); what counts is abdecker itself: `create` reports format errors with line and column and checks the business rules (EN 16931, XRechnung) after creating.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["number", "seller", "buyer", "lines"],
+  "properties": {
+    "profile": {
+      "description": "Profile of the invoice. \"en16931\" (default): ZUGFeRD/Factur-X EN 16931, enough for B2B. \"xrechnung\": XRechnung 3.0, mandatory for German public authorities; also requires buyerReference, contact and electronic addresses.",
+      "enum": ["en16931", "xrechnung"],
+      "default": "en16931"
+    },
+    "type": {
+      "description": "Type of invoice (BT-3). \"invoice\" (default) = invoice (380), \"correction\" = corrected invoice (381), with positive amounts.",
+      "enum": ["invoice", "correction"],
+      "default": "invoice"
+    },
+    "number": {
+      "description": "Invoice number (BT-1), sequential and unique.",
+      "type": "string"
+    },
+    "issueDate": {
+      "description": "Invoice date (BT-2), YYYY-MM-DD. If missing, abdecker takes today's date.",
+      "$ref": "#/definitions/date"
+    },
+    "currency": {
+      "description": "Currency (BT-5), ISO 4217. Default: EUR.",
+      "type": "string",
+      "default": "EUR",
+      "examples": ["EUR"]
+    },
+    "buyerReference": {
+      "description": "Buyer reference (BT-10). Mandatory with \"xrechnung\": for public authorities the Leitweg-ID.",
+      "type": "string"
+    },
+    "orderReference": {
+      "description": "The customer's order number (BT-13).",
+      "type": "string"
+    },
+    "period": {
+      "description": "Invoicing period (BG-14). Alternatively deliveryDate.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "description": "Start (BT-73), YYYY-MM-DD.", "$ref": "#/definitions/date" },
+        "end": { "description": "End (BT-74), YYYY-MM-DD.", "$ref": "#/definitions/date" }
+      }
+    },
+    "deliveryDate": {
+      "description": "Delivery or service date (BT-72), YYYY-MM-DD. Alternatively period.",
+      "$ref": "#/definitions/date"
+    },
+    "precedingInvoice": {
+      "description": "The corrected invoice (BG-3), with \"type\": \"correction\".",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number"],
+      "properties": {
+        "number": { "description": "Number of the corrected invoice (BT-25).", "type": "string" },
+        "issueDate": { "description": "Date of the corrected invoice (BT-26), YYYY-MM-DD.", "$ref": "#/definitions/date" }
+      }
+    },
+    "note": {
+      "description": "Free text on the invoice (BT-22).",
+      "type": "string"
+    },
+    "dueDate": {
+      "description": "Due date (BT-9), YYYY-MM-DD.",
+      "$ref": "#/definitions/date"
+    },
+    "paymentTerms": {
+      "description": "Payment terms as text (BT-20), e.g. \"Payable within 14 days without deduction.\"",
+      "type": "string"
+    },
+    "cashDiscount": {
+      "description": "Cash discount (Skonto). abdecker appends the XRechnung line #SKONTO#TAGE=n#PROZENT=n.nn# to paymentTerms.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "percent"],
+      "properties": {
+        "days": { "description": "Cash discount period in days (whole number, at least 1).", "$ref": "#/definitions/decimal" },
+        "percent": { "description": "Cash discount rate in percent, e.g. 2.00.", "$ref": "#/definitions/decimal" }
+      }
+    },
+    "seller": { "$ref": "#/definitions/seller" },
+    "buyer": { "$ref": "#/definitions/buyer" },
+    "vatMode": {
+      "description": "VAT for the whole invoice. \"standard\" (default): rate per line in lines[].vat (category S). \"reverse-charge\": reverse charge (category AE, 0 %); buyer.vatId needed. \"small-business\": small business under § 19 UStG (category E, 0 %). With the last two, lines[].vat is left out.",
+      "enum": ["standard", "reverse-charge", "small-business"],
+      "default": "standard"
+    },
+    "lines": {
+      "description": "Invoice lines (BG-25), at least one. abdecker numbers them (1, 2, 3 …).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/line" }
+    },
+    "attachments": {
+      "description": "Attachments (BG-24): PDF, PNG, JPEG, CSV, XLSX or ODS. Each either \"file\" (command line only) or \"name\" and \"content\" (base64).",
+      "type": "array",
+      "items": { "$ref": "#/definitions/attachment" }
+    },
+    "totals": {
+      "description": "Totals for control, optional. abdecker calculates them itself; if the given ones differ, the invoice is not created.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "net": { "description": "Net total (BT-109).", "$ref": "#/definitions/decimal" },
+        "vat": { "description": "VAT (BT-110).", "$ref": "#/definitions/decimal" },
+        "gross": { "description": "Gross total (BT-112).", "$ref": "#/definitions/decimal" },
+        "due": { "description": "Amount due (BT-115).", "$ref": "#/definitions/decimal" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "Without \"type\": \"correction\" payment is by credit transfer: seller.iban is mandatory.",
+      "if": { "properties": { "type": { "const": "correction" } }, "required": ["type"] },
+      "else": { "properties": { "seller": { "required": ["iban"] } } }
+    },
+    {
+      "description": "\"standard\": every line needs \"vat\"; otherwise abdecker sets the VAT and \"vat\" is not allowed.",
+      "if": { "properties": { "vatMode": { "enum": ["reverse-charge", "small-business"] } }, "required": ["vatMode"] },
+      "then": { "properties": { "lines": { "items": { "not": { "required": ["vat"] } } } } },
+      "else": { "properties": { "lines": { "items": { "required": ["vat"] } } } }
+    },
+    {
+      "description": "Reverse charge needs the buyer's VAT ID.",
+      "if": { "properties": { "vatMode": { "const": "reverse-charge" } }, "required": ["vatMode"] },
+      "then": { "properties": { "buyer": { "required": ["vatId"] } } }
+    },
+    {
+      "description": "XRechnung requires buyer reference, contact, postcode, city and electronic addresses.",
+      "if": { "properties": { "profile": { "const": "xrechnung" } }, "required": ["profile"] },
+      "then": {
+        "required": ["buyerReference"],
+        "properties": {
+          "seller": { "required": ["postcode", "city", "contact", "electronicAddress"] },
+          "buyer": { "required": ["postcode", "city", "electronicAddress"] }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "placeholder": {
+      "description": "A string with a placeholder {{name}}, replaced when creating.",
+      "type": "string",
+      "pattern": "\\{\\{[^}]*\\}\\}"
+    },
+    "date": {
+      "anyOf": [
+        { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        { "$ref": "#/definitions/placeholder" }
+      ]
+    },
+    "decimal": {
+      "description": "Number with a point as decimal separator, no exponent. As JSON number or string; abdecker reads it exactly as text.",
+      "anyOf": [
+        { "type": "number" },
+        { "type": "string", "pattern": "^\\s*[+-]?([0-9]+\\.?[0-9]*|\\.[0-9]+)\\s*$" },
+        { "$ref": "#/definitions/placeholder" }
+      ]
+    },
+    "electronicAddress": {
+      "anyOf": [
+        { "description": "Email address (scheme EM).", "type": "string" },
+        {
+          "description": "Address with scheme (EAS code), e.g. 0204 = Leitweg-ID, 9930 = German VAT ID, 0088 = GLN.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "id"],
+          "properties": {
+            "scheme": { "description": "EAS code of the scheme.", "type": "string", "examples": ["0204", "9930", "0088", "EM"] },
+            "id": { "description": "The address itself.", "type": "string" }
+          }
+        }
+      ]
+    },
+    "contact": {
+      "description": "Contact of the seller (BG-6). Mandatory with \"xrechnung\", with name, phone and email.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "Name (BT-41).", "type": "string" },
+        "phone": { "description": "Phone (BT-42).", "type": "string" },
+        "email": { "description": "Email (BT-43).", "type": "string" }
+      }
+    },
+    "seller": {
+      "description": "Seller (BG-4): who issues the invoice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "description": "Name (BT-27).", "type": "string" },
+        "street": { "description": "Street and house number (BT-35).", "type": "string" },
+        "line2": { "description": "Additional address line (BT-36).", "type": "string" },
+        "postcode": { "description": "Postcode (BT-38).", "type": "string" },
+        "city": { "description": "City (BT-37).", "type": "string" },
+        "country": { "description": "Country (BT-40), ISO 3166-1 alpha-2. Default: DE.", "type": "string", "default": "DE" },
+        "vatId": { "description": "VAT identification number (BT-31). vatId or taxNumber is mandatory.", "type": "string" },
+        "taxNumber": { "description": "Tax number (BT-32). Without vatId and id it also becomes the seller identifier (BT-29).", "type": "string" },
+        "id": { "description": "Identifier of the seller (BT-29), e.g. the supplier number at the customer.", "type": "string" },
+        "legalInfo": { "description": "Legal details (BT-33), e.g. managing directors, register court, register number.", "type": "string" },
+        "contact": { "$ref": "#/definitions/contact" },
+        "electronicAddress": { "description": "Electronic address (BT-34): email as string or { \"scheme\", \"id\" }. Mandatory with \"xrechnung\".", "$ref": "#/definitions/electronicAddress" },
+        "iban": { "description": "IBAN for the credit transfer (BT-84). Mandatory except for a correction that is offset.", "type": "string" },
+        "bic": { "description": "BIC (BT-86), only with iban.", "type": "string" },
+        "accountName": { "description": "Account holder (BT-85), only with iban.", "type": "string" }
+      },
+      "dependencies": {
+        "bic": ["iban"],
+        "accountName": ["iban"]
+      },
+      "anyOf": [
+        { "required": ["vatId"] },
+        { "required": ["taxNumber"] }
+      ]
+    },
+    "buyer": {
+      "description": "Buyer (BG-7): who receives the invoice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "description": "Name (BT-44).", "type": "string" },
+        "street": { "description": "Street and house number (BT-50).", "type": "string" },
+        "line2": { "description": "Additional address line (BT-51).", "type": "string" },
+        "postcode": { "description": "Postcode (BT-53).", "type": "string" },
+        "city": { "description": "City (BT-52).", "type": "string" },
+        "country": { "description": "Country (BT-55), ISO 3166-1 alpha-2. Default: DE.", "type": "string", "default": "DE" },
+        "vatId": { "description": "VAT identification number (BT-48). Mandatory with reverse charge.", "type": "string" },
+        "electronicAddress": { "description": "Electronic address (BT-49): email as string or { \"scheme\", \"id\" }, e.g. the Leitweg-ID with scheme 0204. Mandatory with \"xrechnung\".", "$ref": "#/definitions/electronicAddress" }
+      }
+    },
+    "line": {
+      "description": "An invoice line (BG-25).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "quantity", "unit", "price"],
+      "properties": {
+        "name": { "description": "Name of the service or goods (BT-153).", "type": "string" },
+        "description": { "description": "Description (BT-154).", "type": "string" },
+        "itemNumber": { "description": "The seller's item number (BT-155).", "type": "string" },
+        "quantity": { "description": "Quantity (BT-129).", "$ref": "#/definitions/decimal" },
+        "unit": {
+          "description": "Unit (BT-130): \"hour\", \"day\", \"month\", \"piece\", \"lump\" (lump sum), \"km\" or a UNECE code such as \"MTR\".",
+          "anyOf": [
+            { "enum": ["hour", "day", "month", "piece", "lump", "km"] },
+            { "type": "string", "pattern": "^[A-Z0-9]{2,3}$" },
+            { "$ref": "#/definitions/placeholder" }
+          ]
+        },
+        "price": { "description": "Net price per unit (BT-146).", "$ref": "#/definitions/decimal" },
+        "vat": { "description": "VAT rate in percent (BT-152), e.g. 19 or 7. Only with vatMode \"standard\", mandatory there.", "$ref": "#/definitions/decimal" }
+      }
+    },
+    "attachment": {
+      "description": "An attachment (BG-24).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": { "description": "Path of the file, relative to the JSON file. Command line only, not on the server.", "type": "string" },
+        "name": { "description": "File name (with extension), together with content.", "type": "string" },
+        "content": { "description": "Content of the file, base64.", "type": "string", "contentEncoding": "base64" },
+        "description": { "description": "Description (BT-123).", "type": "string" }
+      },
+      "oneOf": [
+        { "required": ["file"], "not": { "anyOf": [{ "required": ["name"] }, { "required": ["content"] }] } },
+        { "required": ["name", "content"], "not": { "required": ["file"] } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>abdecker 0.7.0: abdecker: Record TEInvoiceAllowanceCharge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<link rel="StyleSheet" type="text/css" href="bootstrap.min.css">
+<link rel="StyleSheet" type="text/css" href="pasdoc.css">
+</head>
+<body>
+<nav class="navbar d-md-none sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">abdecker 0.7.0</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+<div class="offcanvas-md offcanvas-start navigation" tabindex="-1" id="sidebarNav" data-bs-scroll="true">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">abdecker 0.7.0</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body py-2">
+<h2><a href="index.html">abdecker 0.7.0</a></h2><ul class="nav flex-column px-3"><li class="nav-item"><a class="nav-link px-2 py-1" href="AllUnits.html">Units</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="ClassHierarchy.html">Class Hierarchy</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllClasses.html">Classes, Interfaces, Objects and Records</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllTypes.html">Types</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllVariables.html">Variables</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllConstants.html">Constants</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllFunctions.html">Functions and Procedures</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllIdentifiers.html">Identifiers</a></li></ul></div></div>
+<main class="pasdoc-content content">
+<div class="container-fluid py-3 px-4">
+<span id="TEInvoiceAllowanceCharge"></span><h1 class="cio">Record TEInvoiceAllowanceCharge</h1>
+<div class="sections">
+<div class="one_section"><a class="section" href="#PasDoc-Description">Description</a></div><div class="one_section"><a class="section" href="#PasDoc-Fields">Fields</a></div></div>
+<span id="PasDoc-Description"></span><h2 class="unit">Unit</h2>
+<p class="unitlink">
+<a href="abdecker.html">abdecker</a></p>
+<h2 class="declaration">Declaration</h2>
+<p class="declaration">
+<code>type TEInvoiceAllowanceCharge = record</code></p>
+<h2 class="description">Description</h2>
+<p>
+An allowance or a charge. Document level: allowance BG-20 / charge BG-21; line level: allowance BG-27 / charge BG-28. The business terms are given in this order.</p>
+<h2 class="overview">Overview</h2>
+<span id="PasDoc-Fields"></span><h3 class="summary">Fields</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#IsCharge">IsCharge</a></strong>: Boolean;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#Amount">Amount</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#BaseAmount">BaseAmount</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#Percent">Percent</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#TaxCategory">TaxCategory</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#TaxRate">TaxRate</a></strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#Reason">Reason</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TEInvoiceAllowanceCharge.html#ReasonCode">ReasonCode</a></strong>: string;</code></td>
+</tr>
+</table>
+<h2 class="description">Description</h2>
+<h3 class="detail">Fields</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="IsCharge"></span><code><strong>IsCharge</strong>: Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+charge (True) or allowance (False)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Amount"></span><code><strong>Amount</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-92 / BT-99 / BT-136 / BT-141</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="BaseAmount"></span><code><strong>BaseAmount</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-93 / BT-100 / BT-137 / BT-142</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Percent"></span><code><strong>Percent</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-94 / BT-101 / BT-138 / BT-143</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="TaxCategory"></span><code><strong>TaxCategory</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-95 / BT-102 (document level only)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="TaxRate"></span><code><strong>TaxRate</strong>: <a href="abdecker.TAbDecimal.html">TAbDecimal</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-96 / BT-103 (document level only)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Reason"></span><code><strong>Reason</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-97 / BT-104 / BT-139 / BT-144</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="ReasonCode"></span><code><strong>ReasonCode</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+BT-98 / BT-105 / BT-140 / BT-145</p>
+</td></tr>
+</table>
+</div></main>
+<script src="bootstrap.bundle.min.js"></script>
+</body></html>

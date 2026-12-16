@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>abdecker 0.7.0: abdecker: Record TAbMessage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<link rel="StyleSheet" type="text/css" href="bootstrap.min.css">
+<link rel="StyleSheet" type="text/css" href="pasdoc.css">
+</head>
+<body>
+<nav class="navbar d-md-none sticky-top bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">abdecker 0.7.0</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarNav" aria-controls="sidebarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+<div class="offcanvas-md offcanvas-start navigation" tabindex="-1" id="sidebarNav" data-bs-scroll="true">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">abdecker 0.7.0</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body py-2">
+<h2><a href="index.html">abdecker 0.7.0</a></h2><ul class="nav flex-column px-3"><li class="nav-item"><a class="nav-link px-2 py-1" href="AllUnits.html">Units</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="ClassHierarchy.html">Class Hierarchy</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllClasses.html">Classes, Interfaces, Objects and Records</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllTypes.html">Types</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllVariables.html">Variables</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllConstants.html">Constants</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllFunctions.html">Functions and Procedures</a></li><li class="nav-item"><a class="nav-link px-2 py-1" href="AllIdentifiers.html">Identifiers</a></li></ul></div></div>
+<main class="pasdoc-content content">
+<div class="container-fluid py-3 px-4">
+<span id="TAbMessage"></span><h1 class="cio">Record TAbMessage</h1>
+<div class="sections">
+<div class="one_section"><a class="section" href="#PasDoc-Description">Description</a></div><div class="one_section"><a class="section" href="#PasDoc-Fields">Fields</a></div><div class="one_section"><a class="section" href="#PasDoc-Methods">Methods</a></div></div>
+<span id="PasDoc-Description"></span><h2 class="unit">Unit</h2>
+<p class="unitlink">
+<a href="abdecker.html">abdecker</a></p>
+<h2 class="declaration">Declaration</h2>
+<p class="declaration">
+<code>type TAbMessage = record</code></p>
+<h2 class="description">Description</h2>
+<p>
+A message: a finding of the check, or something noticed while reading or writing a file</p>
+<h2 class="overview">Overview</h2>
+<span id="PasDoc-Fields"></span><h3 class="summary">Fields</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Severity">Severity</a></strong>: <a href="abdecker.html#TAbSeverity">TAbSeverity</a>;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Code">Code</a></strong>: string;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Text">Text</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Origin">Origin</a></strong>: <a href="abdecker.html#TAbOrigin">TAbOrigin</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Detail">Detail</a></strong>: string;</code></td>
+</tr>
+<tr class="list2 visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Args">Args</a></strong>: <a href="abdecker.html#TAbStrings">TAbStrings</a>;</code></td>
+</tr>
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code><strong><a href="abdecker.TAbMessage.html#Relaxed">Relaxed</a></strong>: Boolean;</code></td>
+</tr>
+</table>
+<span id="PasDoc-Methods"></span><h3 class="summary">Methods</h3>
+<table class="summary wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><code>function <strong><a href="abdecker.TAbMessage.html#Level">Level</a></strong>: <a href="abdecker.html#TAbSeverity">TAbSeverity</a>;</code></td>
+</tr>
+</table>
+<h2 class="description">Description</h2>
+<h3 class="detail">Fields</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Severity"></span><code><strong>Severity</strong>: <a href="abdecker.html#TAbSeverity">TAbSeverity</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+as the rule set says (see Relaxed)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Code"></span><code><strong>Code</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+stable identifier, e.g. 'PDF-XREF' or 'BR-CO-10'</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Text"></span><code><strong>Text</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+human readable (English); findings: with the Detail in [ ]</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Origin"></span><code><strong>Origin</strong>: <a href="abdecker.html#TAbOrigin">TAbOrigin</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+reading the file, an official rule, or an extra check</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Detail"></span><code><strong>Detail</strong>: string;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+findings: where, or which values, e.g. 'line 3' or 'BT-112 = 100.00, expected 119.00' (technical, English); '' = none</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Args"></span><code><strong>Args</strong>: <a href="abdecker.html#TAbStrings">TAbStrings</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+the values in Text, for the text in another language (MessageText)</p>
+</td></tr>
+</table>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Relaxed"></span><code><strong>Relaxed</strong>: Boolean;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+The rule is a requirement only for invoices to public authorities (group 'authority'), and the invoice evidently does not go to one (TAbCheckReport.ToAuthority): the finding counts one level lower, see Level. Severity stays as the rule set says.</p>
+</td></tr>
+</table>
+<h3 class="detail">Methods</h3>
+<table class="detail visibility-public wide_list">
+<tr class="list visibility-public">
+<td class="visibility"><span class="badge vis-public">Public</span></td>
+<td class="itemcode"><span id="Level"></span><code>function <strong>Level</strong>: <a href="abdecker.html#TAbSeverity">TAbSeverity</a>;</code></td>
+</tr>
+<tr><td colspan="2">
+<p>
+the severity for the recipient: Severity, one level lower if Relaxed</p>
+</td></tr>
+</table>
+</div></main>
+<script src="bootstrap.bundle.min.js"></script>
+</body></html>
