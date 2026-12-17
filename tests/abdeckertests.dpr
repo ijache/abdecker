@@ -3388,9 +3388,71 @@ begin
   r := FromJson('{"lines": [}', inv, msgs);
   Check((r = abInvalidData) and HasMsg(msgs, 'JSON-SYNTAX') and (Length(inv.Lines) = 0), 'Erstellen: kaputtes JSON',
     MsgTexts(msgs));
-  r := FromJson(Format(Base, [Line1, ', "totals": {"net": 10.00, "vat": 1.91}']), inv, msgs);
-  Check((r = abInvalidData) and (Pos('totals.vat: 1.91 given, 1.90 calculated', MsgTexts(msgs)) > 0),
+  r := FromJson(Format(Base, [Line1, ', "totals": {"net": 10.01, "gross": 11.90}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('totals.net: 10.01 given, 10.00 calculated', MsgTexts(msgs)) > 0),
     'Erstellen: Summen zur Kontrolle', MsgTexts(msgs));
+
+  // VAT as the seller states it (rounded per line, say): within the tolerance of BR-CO-17
+  r := FromJson(Format(Base, [Line1, ', "totals": {"net": 10.00, "vat": 1.91, "gross": 11.91}']), inv, msgs);
+  Check((r = abOK) and (inv.Taxes[0].TaxAmount.ToString = '1.91') and (inv.Totals.TaxTotal.ToString = '1.91') and
+    (inv.Totals.TaxInclusive.ToString = '11.91') and (inv.Totals.DuePayable.ToString = '11.91') and
+    (Pos('totals.vat: 1.91 taken as given, 1.90 calculated', MsgTexts(msgs)) > 0) and
+    (msgs[0].Severity = abInfo), 'Erstellen: MwSt aus totals.vat übernommen', MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  Check(rep.Errors = 0, 'Erstellen: übernommene MwSt ohne Prüffehler', Codes(rep));
+  r := FromJson(Format(Base, [Line1, ', "totals": {"vat": 2.90}']), inv, msgs);
+  Check((r = abInvalidData) and HasMsg(msgs, 'JSON-VAT') and (Pos('less than 1.00', MsgTexts(msgs)) > 0),
+    'Erstellen: MwSt außerhalb der Toleranz', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "totals": {"vat": 1.905}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('totals.vat: 1.905: an amount has at most two decimals', MsgTexts(msgs)) > 0),
+    'Erstellen: MwSt mit drei Nachkommastellen', MsgTexts(msgs));
+  s := Line1 + ', {"name": "B", "quantity": 1, "unit": "piece", "price": 9.99, "vat": 7}';
+  r := FromJson(Format(Base, [s, ', "vat": [{"rate": 7, "vat": 0.69}], "totals": {"vat": 2.59, "gross": 22.58}']),
+    inv, msgs);
+  Check((r = abOK) and (inv.Taxes[0].TaxAmount.ToString = '1.90') and (inv.Taxes[1].TaxAmount.ToString = '0.69') and
+    (inv.Totals.TaxInclusive.ToString = '22.58'), 'Erstellen: MwSt je Satz übernommen', MsgTexts(msgs));
+  r := FromJson(Format(Base, [s, ', "totals": {"vat": 2.61}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('per rate in "vat"', MsgTexts(msgs)) > 0),
+    'Erstellen: totals.vat bei mehreren Sätzen', MsgTexts(msgs));
+  r := FromJson(Format(Base, [s, ', "vat": [{"rate": 16, "vat": 1}, {"rate": 19, "vat": 1.91}, ' +
+    '{"rate": 19, "vat": 1.90}]']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('vat[1].rate: no line has the VAT rate 16', MsgTexts(msgs)) > 0) and
+    (Pos('vat[3].rate: VAT rate 19 given twice', MsgTexts(msgs)) > 0), 'Erstellen: vat[] mit falschem Satz',
+    MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "vat": [{"rate": 19, "vat": 1.91}], "totals": {"vat": 1.92}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('totals.vat: 1.92 given, 1.91 calculated', MsgTexts(msgs)) > 0),
+    'Erstellen: totals.vat widerspricht vat[]', MsgTexts(msgs));
+  r := FromJson(Format(Base, ['{"name": "A", "quantity": 1, "unit": "piece", "price": 10}',
+    ', "vatMode": "reverse-charge", "vat": [{"rate": 0, "vat": 0}], "totals": {"vat": 0.01}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('vat: not allowed with this vatMode', MsgTexts(msgs)) > 0) and
+    (Pos('totals.vat: 0.01 given, 0.00 calculated', MsgTexts(msgs)) > 0), 'Erstellen: MwSt bei Reverse Charge',
+    MsgTexts(msgs));
+
+  // already paid (BT-113): the amount due is what is left
+  r := FromJson(Format(Base, [Line1, ', "totals": {"prepaid": 11.90, "due": 0}']), inv, msgs);
+  Check((r = abOK) and (inv.Totals.Prepaid.ToString = '11.90') and (inv.Totals.DuePayable.ToString = '0.00'),
+    'Erstellen: bezahlt', MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  s := TEncoding.UTF8.GetString(xml);
+  Check((rep.Errors = 0) and (Pos('<ram:TotalPrepaidAmount>11.90</ram:TotalPrepaidAmount>', s) > 0) and
+    (Pos('<ram:DuePayableAmount>0.00</ram:DuePayableAmount>', s) > 0), 'Erstellen: bezahlt im XML', Codes(rep));
+  r := FromJson(Format(Base, [Line1, ', "totals": {"prepaid": 5, "due": 6.90}']), inv, msgs);
+  Check((r = abOK) and (inv.Totals.DuePayable.ToString = '6.90'), 'Erstellen: angezahlt', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "totals": {"prepaid": 12}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('12.00 is more than the gross total 11.90', MsgTexts(msgs)) > 0),
+    'Erstellen: mehr bezahlt als Brutto', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "totals": {"prepaid": -1}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('must not be negative', MsgTexts(msgs)) > 0), 'Erstellen: negativ bezahlt',
+    MsgTexts(msgs));
+
+  // messages for readers in the JSON: localText with a language only
+  r := FromJson(Format(Base, [Line1, ', "totals": {"vat": 1.91}']), inv, msgs);
+  s := TAbdecker.MessagesToJson(r, msgs);
+  Check(Pos('localText', s) = 0, 'Erstellen: JSON ohne localText', s);
+  TAbdecker.Check(TEncoding.UTF8.GetBytes(StringReplace(TEncoding.UTF8.GetString(xml), '<ram:DuePayableAmount>0.00',
+    '<ram:DuePayableAmount>1.00', [])), inv, rep);
+  s := TAbdecker.CheckToJson('', abOK, inv, rep, false, 'de');
+  Check((Pos('"code": "BR-CO-16"', s) > 0) and (Pos('"localText": "', s) > 0), 'Prüfen: JSON mit localText (de)', s);
   r := FromJson(StringReplace(Format(Base, [Line1, '']), ', "iban": "DE02120300000000202051"', '', []), inv, msgs);
   Check((r = abInvalidData) and (Pos('seller.iban: required', MsgTexts(msgs)) > 0), 'Erstellen: Rechnung ohne IBAN',
     MsgTexts(msgs));

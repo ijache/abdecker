@@ -39,7 +39,7 @@ function ReadVarsJson(const Json: TBytes; var Vars: TAbStrings; var Msgs: TAbMes
 { the invoice as JSON for further processing (result with file, result code,
   invoice and messages; the invoice is empty unless R = abOK) }
 function InvoiceJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
-  const Msgs: TAbMessages): string;
+  const Msgs: TAbMessages; const Lang: string = ''): string;
 
 implementation
 
@@ -53,9 +53,9 @@ const
   ReasonReverseCharge = 'Steuerschuldnerschaft des Leistungsempfängers';
   ReasonSmallBusiness = 'Kleinunternehmer gemäß § 19 UStG';
 
-  RootFields: array[0..19] of string = ('profile', 'type', 'number', 'issueDate', 'currency',
+  RootFields: array[0..20] of string = ('profile', 'type', 'number', 'issueDate', 'currency',
     'buyerReference', 'orderReference', 'period', 'deliveryDate', 'precedingInvoice', 'note', 'dueDate',
-    'paymentTerms', 'cashDiscount', 'seller', 'buyer', 'vatMode', 'lines', 'attachments', 'totals');
+    'paymentTerms', 'cashDiscount', 'seller', 'buyer', 'vatMode', 'lines', 'attachments', 'vat', 'totals');
   SellerFields: array[0..14] of string = ('name', 'street', 'line2', 'postcode', 'city', 'country', 'vatId',
     'taxNumber', 'id', 'legalInfo', 'contact', 'electronicAddress', 'iban', 'bic', 'accountName');
   BuyerFields: array[0..7] of string = ('name', 'street', 'line2', 'postcode', 'city', 'country', 'vatId',
@@ -67,7 +67,8 @@ const
   DiscountFields: array[0..1] of string = ('days', 'percent');
   LineFields: array[0..6] of string = ('name', 'description', 'itemNumber', 'quantity', 'unit', 'price', 'vat');
   AttachmentFields: array[0..3] of string = ('file', 'name', 'content', 'description');
-  TotalsFields: array[0..3] of string = ('net', 'vat', 'gross', 'due');
+  TotalsFields: array[0..4] of string = ('net', 'vat', 'gross', 'prepaid', 'due');
+  VatFields: array[0..1] of string = ('rate', 'vat');
 
 type
   TVatMode = (vmStandard, vmReverseCharge, vmSmallBusiness);
@@ -651,16 +652,28 @@ begin
   end;
 end;
 
+{ the totals from the net total, the VAT per rate and what is paid already }
+procedure SumTotals(var Inv: TEInvoice);
+var
+  j: Integer;
+  tax: TAbDecimal;
+begin
+  tax := TAbDecimal.FromInt(0, 2);
+  for j := 0 to High(Inv.Taxes) do tax := tax.Add(Inv.Taxes[j].TaxAmount);
+  Inv.Totals.TaxTotal := Amount2(tax);
+  Inv.Totals.TaxInclusive := Amount2(Inv.Totals.TaxExclusive.Add(Inv.Totals.TaxTotal));
+  Inv.Totals.DuePayable := Amount2(Inv.Totals.TaxInclusive.Sub(Inv.Totals.Prepaid));
+end;
+
 { VAT breakdown per category and rate (in the order of the lines) and the totals }
 procedure Calculate(Mode: TVatMode; var Inv: TEInvoice);
 var
   i, j: Integer;
   found: Boolean;
   t: TEInvoiceTax;
-  lines, tax: TAbDecimal;
+  lines: TAbDecimal;
 begin
   lines := TAbDecimal.FromInt(0, 2);
-  tax := TAbDecimal.FromInt(0, 2);
 
   for i := 0 to High(Inv.Lines) do begin
     found := false;
@@ -698,17 +711,165 @@ begin
   for j := 0 to High(Inv.Taxes) do begin
     Inv.Taxes[j].TaxableAmount := Amount2(Inv.Taxes[j].TaxableAmount);
     Inv.Taxes[j].TaxAmount := Amount2(Inv.Taxes[j].TaxableAmount.Mul(Inv.Taxes[j].Rate).Divide(TAbDecimal.FromInt(100), 2));
-    tax := tax.Add(Inv.Taxes[j].TaxAmount);
   end;
 
   Inv.Totals.LineTotal := Amount2(lines);
   Inv.Totals.TaxExclusive := Inv.Totals.LineTotal;
-  Inv.Totals.TaxTotal := Amount2(tax);
-  Inv.Totals.TaxInclusive := Amount2(Inv.Totals.TaxExclusive.Add(Inv.Totals.TaxTotal));
-  Inv.Totals.DuePayable := Inv.Totals.TaxInclusive;
+  SumTotals(Inv);
 end;
 
-{ given totals must match the calculated ones }
+{ ---- amounts sent along ---- }
+
+{ member Name of P as an amount: at most two decimals; scale 2 }
+function GivenAmount(var r: TFormatReader; p: Integer; const Path, Name: string): TAbDecimal;
+begin
+  result := Default(TAbDecimal);
+  if p < 0 then exit;
+  result := r.Num(p, Path, Name);
+  if not result.Present then exit;
+
+  if not Amount2(result).Equals(result) then begin
+    r.Err(r.Doc.Member(p, Name), 'JSON-VALUE', r.Sub(Path, Name),
+      Format('%s: an amount has at most two decimals', [result.ToString]));
+    exit(Default(TAbDecimal));
+  end;
+
+  result := Amount2(result);
+end;
+
+{ the object totals, -1 if absent or no object (CompareTotals reports that) }
+function TotalsNode(var r: TFormatReader; Root: Integer): Integer;
+begin
+  result := r.Doc.Member(Root, 'totals');
+  if (result >= 0) and (r.Doc.Nodes[result].Kind <> jkObject) then result := -1;
+end;
+
+{ The VAT amount of a rate as the seller states it, instead of the calculated
+  one (VAT rounded per line, say): taken if it differs by less than 1, the
+  tolerance of BR-CO-17; an info says so. N: the node, for the position }
+procedure TakeVat(var r: TFormatReader; n: Integer; const Path: string; var Tax: TEInvoiceTax;
+  const Given: TAbDecimal);
+var
+  diff: TAbDecimal;
+begin
+  if Given.Equals(Tax.TaxAmount) then exit;
+  diff := Given.Sub(Tax.TaxAmount);
+  if diff.Sign < 0 then diff := TAbDecimal.FromInt(0).Sub(diff);
+
+  if diff.Compare(TAbDecimal.FromInt(1)) >= 0 then begin
+    r.Err(n, 'JSON-VAT', Path, Format('%s given, %s calculated: they may differ by less than 1.00 (BR-CO-17)',
+      [Given.ToString, Tax.TaxAmount.ToString]));
+    exit;
+  end;
+
+  AddMsg(r.Msgs, abInfo, 'JSON-VAT', Format('%s: %s taken as given, %s calculated',
+    [Path, Given.ToString, Tax.TaxAmount.ToString]));
+  Tax.TaxAmount := Given;
+end;
+
+{ VAT amounts sent along: per rate in vat[], or for the only rate in
+  totals.vat. They replace the calculated ones (TakeVat). Only with
+  vatMode standard; otherwise totals.vat is compared like the other totals }
+procedure ApplyGivenVat(var r: TFormatReader; Root: Integer; Mode: TVatMode; var Inv: TEInvoice);
+var
+  a, p, n, t, i, j: Integer;
+  path: string;
+  rate, given: TAbDecimal;
+  taken: array of Boolean;
+begin
+  SetLength(taken, Length(Inv.Taxes));
+  for j := 0 to High(taken) do taken[j] := false;
+  a := r.Arr(Root, '', 'vat');
+
+  if (a >= 0) and (Mode <> vmStandard) then begin
+    r.ErrName(r.Doc.Member(Root, 'vat'), 'JSON-FIELD', 'vat', 'not allowed with this vatMode (there is no VAT)');
+    a := -1;
+  end;
+
+  if a >= 0 then begin
+    p := r.Doc.Nodes[a].FirstChild;
+    i := 0;
+
+    while p >= 0 do begin
+      path := Format('vat[%d]', [i + 1]);
+
+      if r.Doc.Nodes[p].Kind <> jkObject then begin
+        r.Err(p, 'JSON-TYPE', path, 'an object expected, not ' + KindName(r.Doc.Nodes[p].Kind));
+      end else begin
+        r.CheckFields(p, path, VatFields);
+        r.Need(p, path, 'rate');
+        r.Need(p, path, 'vat');
+        rate := r.Num(p, path, 'rate');
+        given := GivenAmount(r, p, path, 'vat');
+
+        if rate.Present and given.Present then begin
+          t := -1;
+
+          for j := 0 to High(Inv.Taxes) do begin
+            if Inv.Taxes[j].Rate.Equals(rate) then begin
+              t := j;
+              break;
+            end;
+          end;
+
+          n := r.Doc.Member(p, 'rate');
+
+          if t < 0 then begin
+            r.Err(n, 'JSON-VAT', path + '.rate', Format('no line has the VAT rate %s', [rate.ToString]));
+          end else if taken[t] then begin
+            r.Err(n, 'JSON-DUPLICATE', path + '.rate', Format('VAT rate %s given twice', [rate.ToString]));
+          end else begin
+            taken[t] := true;
+            TakeVat(r, r.Doc.Member(p, 'vat'), path + '.vat', Inv.Taxes[t], given);
+          end;
+        end;
+      end;
+
+      p := r.Doc.Nodes[p].Next;
+      Inc(i);
+    end;
+  end;
+
+  SumTotals(Inv);
+  p := TotalsNode(r, Root);
+  given := GivenAmount(r, p, 'totals', 'vat');
+  if not given.Present or given.Equals(Inv.Totals.TaxTotal) then exit;
+  n := r.Doc.Member(p, 'vat');
+
+  if (Mode <> vmStandard) or (Length(Inv.Taxes) = 0) or ((Length(Inv.Taxes) = 1) and taken[0]) then begin
+    r.Err(n, 'JSON-TOTALS', 'totals.vat', Format('%s given, %s calculated', [given.ToString,
+      Inv.Totals.TaxTotal.ToString]));
+  end else if Length(Inv.Taxes) > 1 then begin
+    r.Err(n, 'JSON-VAT', 'totals.vat', Format('%s given, %s calculated; with several VAT rates give the VAT ' +
+      'per rate in "vat"', [given.ToString, Inv.Totals.TaxTotal.ToString]));
+  end else begin
+    TakeVat(r, n, 'totals.vat', Inv.Taxes[0], given);
+    SumTotals(Inv);
+  end;
+end;
+
+{ totals.prepaid (BT-113): already paid; the amount due is what is left }
+procedure ApplyPrepaid(var r: TFormatReader; Root: Integer; var Inv: TEInvoice);
+var
+  p: Integer;
+  given: TAbDecimal;
+begin
+  p := TotalsNode(r, Root);
+  given := GivenAmount(r, p, 'totals', 'prepaid');
+  if not given.Present then exit;
+
+  if given.Sign < 0 then begin
+    r.Err(r.Doc.Member(p, 'prepaid'), 'JSON-VALUE', 'totals.prepaid', given.ToString + ': must not be negative');
+  end else if (Inv.Totals.TaxInclusive.Sign >= 0) and (given.Compare(Inv.Totals.TaxInclusive) > 0) then begin
+    r.Err(r.Doc.Member(p, 'prepaid'), 'JSON-VALUE', 'totals.prepaid', Format('%s is more than the gross total %s',
+      [given.ToString, Inv.Totals.TaxInclusive.ToString]));
+  end else begin
+    Inv.Totals.Prepaid := given;
+    SumTotals(Inv);
+  end;
+end;
+
+{ given totals must match the calculated ones; vat: ApplyGivenVat }
 procedure CompareTotals(var r: TFormatReader; Root: Integer; const Inv: TEInvoice);
 var
   p: Integer;
@@ -729,7 +890,6 @@ begin
   p := r.Obj(Root, '', 'totals', TotalsFields);
   if p < 0 then exit;
   One('net', Inv.Totals.TaxExclusive);
-  One('vat', Inv.Totals.TaxTotal);
   One('gross', Inv.Totals.TaxInclusive);
   One('due', Inv.Totals.DuePayable);
 end;
@@ -906,6 +1066,8 @@ begin
   Inv.PaymentTerms := terms;
 
   Calculate(mode, Inv);
+  ApplyGivenVat(r, root, mode, Inv);
+  ApplyPrepaid(r, root, Inv);
   CompareTotals(r, root, Inv);
 
   Msgs := Concat(Msgs, r.Msgs);
@@ -1190,7 +1352,7 @@ begin
 end;
 
 function InvoiceJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
-  const Msgs: TAbMessages): string;
+  const Msgs: TAbMessages; const Lang: string): string;
 var
   w: TFormatWriter;
   body, note, preceding: string;
@@ -1254,7 +1416,7 @@ begin
     '  "profile": ' + JsonStr(ProfileCodes[Inv.Info.Profile]) + ',' + LF +
     '  "xrechnungVersion": ' + JsonStr(Inv.Info.XRechnungVersion) + ',' + LF +
     '  "invoice": ' + body + ',' + LF +
-    MessageList(Concat(Msgs, w.Msgs)) + LF + '}';
+    MessageList(Concat(Msgs, w.Msgs), Lang) + LF + '}';
 end;
 
 end.

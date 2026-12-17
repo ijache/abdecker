@@ -71,7 +71,7 @@ meaning, but differences (see note); empty = only in the output.
 | `paymentMeans` | payment means as code: 58 credit transfer, 59 direct debit, 97 offset … | BT-81 | |
 | `lines` | lines, see below | BG-25 | ✓ |
 | `allowancesCharges` | allowances and charges on document level, see below | BG-20, BG-21 | |
-| `vat` | VAT breakdown, see below | BG-23 | |
+| `vat` | VAT breakdown, see below | BG-23 | ≈ `create` takes `rate` and `vat` |
 | `totals` | totals, see below | BG-22 | ✓ |
 | `attachments` | attachments, only the details, without content | BG-24 | ≈ other fields |
 
@@ -144,7 +144,7 @@ and `totals.vat`, which are a number each.
 | `net` | net total (after allowances and charges) | BT-109 | ✓ |
 | `vat` | VAT | BT-110 | ✓ |
 | `gross` | gross total | BT-112 | ✓ |
-| `prepaid` | already paid (prepayments) | BT-113 | |
+| `prepaid` | already paid (prepayments) | BT-113 | ✓ |
 | `rounding` | rounding amount | BT-114 | |
 | `due` | amount due | BT-115 | ✓ |
 

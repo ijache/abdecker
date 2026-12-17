@@ -27,6 +27,7 @@ const
     '        "summary": "Format, profile and key invoice data",' + #10 +
     '        "description": "The same as `abdecker info --json`. Also answers 422 with the full JSON when the file is no (readable) e-invoice.",' + #10 +
     '        "operationId": "info",' + #10 +
+    '        "parameters": [{"$ref": "#/components/parameters/Lang"}],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/InvoiceFile"},' + #10 +
     '        "responses": {' + #10 +
     '          "200": {"description": "E-invoice found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InfoResult"}}}},' + #10 +
@@ -46,7 +47,8 @@ const
     '        "description": "The same as `abdecker check --json` (with verbose=1: `check --json -v`). Answers 200 even with findings: the result is the report (see `errors` and `warnings`).",' + #10 +
     '        "operationId": "check",' + #10 +
     '        "parameters": [' + #10 +
-    '          {"name": "verbose", "in": "query", "description": "1 = also the status of every rule (field `rules`)", "schema": {"type": "string", "enum": ["0", "1"], "default": "0"}}' + #10 +
+    '          {"name": "verbose", "in": "query", "description": "1 = also the status of every rule (field `rules`)", "schema": {"type": "string", "enum": ["0", "1"], "default": "0"}},' + #10 +
+    '          {"$ref": "#/components/parameters/Lang"}' + #10 +
     '        ],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/InvoiceFile"},' + #10 +
     '        "responses": {' + #10 +
@@ -65,6 +67,7 @@ const
     '      "post": {' + #10 +
     '        "summary": "The invoice XML embedded in a ZUGFeRD/Factur-X PDF",' + #10 +
     '        "operationId": "extract",' + #10 +
+    '        "parameters": [{"$ref": "#/components/parameters/Lang"}],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/PdfFile"},' + #10 +
     '        "responses": {' + #10 +
     '          "200": {' + #10 +
@@ -90,7 +93,7 @@ const
     '        "summary": "The invoice as a standalone HTML page",' + #10 +
     '        "operationId": "html",' + #10 +
     '        "parameters": [' + #10 +
-    '          {"name": "lang", "in": "query", "description": "Language of the page", "schema": {"type": "string", "enum": ["de", "en"], "default": "de"}},' + #10 +
+    '          {"name": "lang", "in": "query", "description": "Language of the page; also of the field localText of the messages in X-Abdecker-Messages", "schema": {"type": "string", "enum": ["de", "en"], ' + '"default": "de"}},' + #10 +
     '          {"name": "theme", "in": "query", "description": "Colours of the page on the screen; printed, it is always light", "schema": {"type": "string", "enum": ["light", "dark"], "default": "light"}}' + ',' + #10 +
     '          {"name": "blocks", "in": "query", "description": "Only these blocks, in this order, separated by commas: header, check, parties, details, delivery, lines, totals, payment, notes, documents, ' + 'technical, footer. Left out: all of them in this order; empty or `none`: an empty page (a template). The blocks stand between the comments `<!-- abdecker:content -->` and `<!-- /abdecker:content -->`,' + ' `<!-- abdecker:head -->` marks the end of the head.", "schema": {"type": "string"}, "example": "header,payment"}' + #10 +
     '        ],' + #10 +
@@ -119,6 +122,7 @@ const
     '        "summary": "The invoice as JSON for further processing",' + #10 +
     '        "description": "The same as `abdecker json`: a reduced, flat view of the invoice (accounting import, scripts), not the whole model. Field names as in the own format of `/create` where the mean' + 'ing is the same; not meant as input for `/create`. Empty fields are left out.",' + #10 +
     '        "operationId": "json",' + #10 +
+    '        "parameters": [{"$ref": "#/components/parameters/Lang"}],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/InvoiceFile"},' + #10 +
     '        "responses": {' + #10 +
     '          "200": {"description": "The invoice", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InvoiceResult"}}}},' + #10 +
@@ -138,7 +142,8 @@ const
     '        "description": "For a PDF its embedded files (the invoice XML marked) and the attachments (BG-24) of the invoice; for an XML its BG-24 attachments. A PDF without invoice is fine (200, its embe' + 'dded files).",' + #10 +
     '        "operationId": "attachments",' + #10 +
     '        "parameters": [' + #10 +
-    '          {"name": "content", "in": "query", "description": "1 = include the content (base64)", "schema": {"type": "string", "enum": ["0", "1"], "default": "0"}}' + #10 +
+    '          {"name": "content", "in": "query", "description": "1 = include the content (base64)", "schema": {"type": "string", "enum": ["0", "1"], "default": "0"}},' + #10 +
+    '          {"$ref": "#/components/parameters/Lang"}' + #10 +
     '        ],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/InvoiceFile"},' + #10 +
     '        "responses": {' + #10 +
@@ -157,6 +162,7 @@ const
     '      "post": {' + #10 +
     '        "summary": "Remove the invoice XML from a ZUGFeRD/Factur-X PDF",' + #10 +
     '        "operationId": "strip",' + #10 +
+    '        "parameters": [{"$ref": "#/components/parameters/Lang"}],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/PdfFile"},' + #10 +
     '        "responses": {' + #10 +
     '          "200": {' + #10 +
@@ -180,7 +186,8 @@ const
     '        "description": "The counterpart of `/attach`, the same as `abdecker detach`: removes a supporting document (BG-24) from an invoice XML (CII or UBL; the rest stays byte for byte), a file embedd' + 'ed in a PDF (an incremental update; its data is overwritten, except in signed PDFs), or a supporting document of the invoice XML inside a PDF (the changed XML replaces the old one under the same name)' + '. Not for the invoice XML of a PDF (that is `/strip`). The answer is the changed file, PDF or XML as the input.",' + #10 +
     '        "operationId": "detach",' + #10 +
     '        "parameters": [' + #10 +
-    '          {"name": "index", "in": "query", "required": true, "description": "The attachment: its position in the list of `/attachments`, from 0", "schema": {"type": "integer", "minimum": 0}}' + #10 +
+    '          {"name": "index", "in": "query", "required": true, "description": "The attachment: its position in the list of `/attachments`, from 0", "schema": {"type": "integer", "minimum": 0}},' + #10 +
+    '          {"$ref": "#/components/parameters/Lang"}' + #10 +
     '        ],' + #10 +
     '        "requestBody": {"$ref": "#/components/requestBodies/InvoiceFile"},' + #10 +
     '        "responses": {' + #10 +
@@ -208,7 +215,8 @@ const
     '        "description": "The body is an invoice in the own JSON format (see the templates of abdecker). abdecker replaces the placeholders, fills in defaults and calculated values (line amounts, VAT br' + 'eakdown, totals), writes CII and checks it. The XML comes even with check findings; they are in X-Abdecker-Messages. Errors of the format itself (unknown fields, wrong types, unknown placeholders ...)' + ' give 422 with line and column. Attachments only as \"name\" and \"content\" (base64), not as \"file\".",' + #10 +
     '        "operationId": "create",' + #10 +
     '        "parameters": [' + #10 +
-    '          {"name": "vars", "in": "query", "style": "form", "explode": true, "description": "Every query parameter is the value of a placeholder {{name}}, e.g. ?nr=2026-0815, except today=2026-11-14: t' + 'he date of {{today}} and of all dates derived from it, instead of the date of the server", "schema": {"type": "object", "additionalProperties": {"type": "string"}}}' + #10 +
+    '          {"name": "vars", "in": "query", "style": "form", "explode": true, "description": "Every query parameter is the value of a placeholder {{name}}, e.g. ?nr=2026-0815, except today=2026-11-14: t' + 'he date of {{today}} and of all dates derived from it, instead of the date of the server, and lang (see there)", "schema": {"type": "object", "additionalProperties": {"type": "string"}}},' + #10 +
+    '          {"$ref": "#/components/parameters/Lang"}' + #10 +
     '        ],' + #10 +
     '        "requestBody": {' + #10 +
     '          "required": true,' + #10 +
@@ -235,6 +243,7 @@ const
     '        "summary": "Embed a CII invoice into a PDF (ZUGFeRD/Factur-X)",' + #10 +
     '        "description": "UBL is converted to CII first (the same content according to EN 16931; info EMBED-UBL). Content outside EN 16931 is left out (warning EMBED-UBL-LOST), Peppol BIS is embedded as' + ' EN 16931 (info EMBED-PEPPOL).",' + #10 +
     '        "operationId": "embed",' + #10 +
+    '        "parameters": [{"$ref": "#/components/parameters/Lang"}],' + #10 +
     '        "requestBody": {' + #10 +
     '          "required": true,' + #10 +
     '          "content": {' + #10 +
@@ -271,6 +280,7 @@ const
     '        "summary": "Add files to an invoice as attachments (BG-24)",' + #10 +
     '        "description": "The same as `abdecker attach`. Allowed types (EN 16931): PDF, PNG, JPEG, CSV, XLSX, ODS. The type comes from the file name of each part. The rest of the XML stays byte for byte' + '. For a ZUGFeRD/Factur-X PDF the files go into its invoice XML, never into the PDF itself; the changed XML replaces the old one under the same name (an incremental update). The answer is PDF or XML as' + ' the input.",' + #10 +
     '        "operationId": "attach",' + #10 +
+    '        "parameters": [{"$ref": "#/components/parameters/Lang"}],' + #10 +
     '        "requestBody": {' + #10 +
     '          "required": true,' + #10 +
     '          "content": {' + #10 +
@@ -326,6 +336,9 @@ const
     '    }' + #10 +
     '  },' + #10 +
     '  "components": {' + #10 +
+    '    "parameters": {' + #10 +
+    '      "Lang": {"name": "lang", "in": "query", "description": "de or en: every message also gets localText, its text for a reader in that language. Without: the technical English text alone", "schema":' + ' {"type": "string", "enum": ["de", "en"]}}' + #10 +
+    '    },' + #10 +
     '    "requestBodies": {' + #10 +
     '      "InvoiceFile": {' + #10 +
     '        "description": "The invoice: a PDF (ZUGFeRD/Factur-X) or an XML (CII, UBL, ZUGFeRD 1.0), as the raw body",' + #10 +
@@ -391,7 +404,8 @@ const
     '          "origin": {"type": "string", "enum": ["file", "official", "extra"], "description": "file: reading the file; official: rule of an official rule set; extra: additional check of abdecker"},' + #10 +
     '          "group": {"type": "string", "enum": ["tax", "amounts", "payment", "authority", "form", "file"], "description": "What the message is about, for the recipient of the invoice: tax (mandatory de' + 'tails under \u00a7 14 UStG), amounts (does not add up), payment, authority (requirements only for invoices to public authorities), form (other requirements of the standard), file (PDF/A, metadata, fil' + 'e structure)"},' + #10 +
     '          "relaxed": {"type": "boolean", "description": "Only present if true: a requirement only for invoices to public authorities, and the invoice evidently does not go to one (see toAuthority). le' + 'vel is one lower than severity, which stays as the rule set says"},' + #10 +
-    '          "text": {"type": "string"}' + #10 +
+    '          "text": {"type": "string", "description": "Technical English text, with the details in [...]"},' + #10 +
+    '          "localText": {"type": "string", "description": "Only with ?lang=: the text for a reader in that language, with the details in [...]"}' + #10 +
     '        }' + #10 +
     '      },' + #10 +
     '      "Error": {' + #10 +

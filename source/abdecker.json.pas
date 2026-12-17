@@ -60,15 +60,17 @@ type
 function JsonParse(const Data: TBytes; out Doc: TJDoc): Boolean;
 
 function JsonStr(const s: string): string;
-{ "  "messages": [ ... ]" with one message per line (member of a result) }
-function MessageList(const Msgs: TAbMessages): string;
+{ "  "messages": [ ... ]" with one message per line (member of a result).
+  Lang 'de' or 'en': each message also has "localText", its text for a reader
+  in that language (TAbdecker.MessageText and MessageDetail); '' none }
+function MessageList(const Msgs: TAbMessages; const Lang: string = ''): string;
 function InfoJson(const FileName: string; r: TAbResult; const Info: TEInvoiceInfo;
-  const Msgs: TAbMessages): string;
+  const Msgs: TAbMessages; const Lang: string = ''): string;
 function CheckJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
-  const Report: TAbCheckReport; WithRules: Boolean): string;
-function MessagesJson(const AResult: string; const Msgs: TAbMessages): string;
+  const Report: TAbCheckReport; WithRules: Boolean; const Lang: string = ''): string;
+function MessagesJson(const AResult: string; const Msgs: TAbMessages; const Lang: string = ''): string;
 function AttachmentsJson(const FileName: string; r: TAbResult; const Files: TEInvoiceFiles;
-  const Msgs: TAbMessages; WithContent: Boolean): string;
+  const Msgs: TAbMessages; WithContent: Boolean; const Lang: string = ''): string;
 
 const
   ResultCodes: array[TAbResult] of string = ('ok', 'no-invoice', 'unknown-format',
@@ -132,16 +134,28 @@ end;
 { "relaxed" only if true: a finding for public authorities on an invoice that
   evidently does not go to one (TAbMessage.Relaxed); "level" is then one
   lower than "severity" }
-function MessageJson(const m: TAbMessage): string;
+{ the text of M for a reader in Lang, with the details as in Text: '... [detail]' }
+function LocalText(const m: TAbMessage; const Lang: string): string;
+var
+  d: string;
+begin
+  result := TAbdecker.MessageText(m, Lang);
+  d := TAbdecker.MessageDetail(m, Lang);
+  if d <> '' then result := result + ' [' + d + ']';
+end;
+
+function MessageJson(const m: TAbMessage; const Lang: string): string;
 begin
   result := '{"severity": ' + JsonStr(SeverityCodes[m.Severity]) + ', "level": ' + JsonStr(SeverityCodes[m.Level]) +
     ', "code": ' + JsonStr(m.Code) +
     ', "origin": ' + JsonStr(OriginCodes[m.Origin]) + ', "group": ' + JsonStr(TAbdecker.MessageGroup(m));
   if m.Relaxed then result := result + ', "relaxed": true';
-  result := result + ', "text": ' + JsonStr(m.Text) + '}';
+  result := result + ', "text": ' + JsonStr(m.Text);
+  if Lang <> '' then result := result + ', "localText": ' + JsonStr(LocalText(m, Lang));
+  result := result + '}';
 end;
 
-function MessageList(const Msgs: TAbMessages): string;
+function MessageList(const Msgs: TAbMessages; const Lang: string): string;
 var
   i: Integer;
 begin
@@ -149,7 +163,7 @@ begin
 
   for i := 0 to High(Msgs) do begin
     if i > 0 then result := result + ',';
-    result := result + LF + '    ' + MessageJson(Msgs[i]);
+    result := result + LF + '    ' + MessageJson(Msgs[i], Lang);
   end;
 
   if Length(Msgs) > 0 then result := result + LF + '  ';
@@ -187,7 +201,7 @@ begin
 end;
 
 function InfoJson(const FileName: string; r: TAbResult; const Info: TEInvoiceInfo;
-  const Msgs: TAbMessages): string;
+  const Msgs: TAbMessages; const Lang: string): string;
 var
   i: Integer;
   a: TEInvoiceAttachment;
@@ -233,7 +247,7 @@ begin
   end;
 
   if Length(Info.Attachments) > 0 then result := result + LF + '  ';
-  result := result + '],' + LF + MessageList(Msgs) + LF + '}';
+  result := result + '],' + LF + MessageList(Msgs, Lang) + LF + '}';
 end;
 
 { "rules": one object per rule, one per line }
@@ -254,7 +268,7 @@ begin
 end;
 
 function CheckJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
-  const Report: TAbCheckReport; WithRules: Boolean): string;
+  const Report: TAbCheckReport; WithRules: Boolean; const Lang: string): string;
 var
   rules: string;
 begin
@@ -274,11 +288,11 @@ begin
     Member('ruleSets', StrList(Report.RuleSets)) +
     Member('notChecked', StrList(Report.NotChecked)) +
     rules +
-    MessageList(Report.Messages) + LF + '}';
+    MessageList(Report.Messages, Lang) + LF + '}';
 end;
 
 function AttachmentsJson(const FileName: string; r: TAbResult; const Files: TEInvoiceFiles;
-  const Msgs: TAbMessages; WithContent: Boolean): string;
+  const Msgs: TAbMessages; WithContent: Boolean; const Lang: string): string;
 var
   i: Integer;
   f: TEInvoiceFile;
@@ -305,12 +319,12 @@ begin
   end;
 
   if Length(Files) > 0 then result := result + LF + '  ';
-  result := result + '],' + LF + MessageList(Msgs) + LF + '}';
+  result := result + '],' + LF + MessageList(Msgs, Lang) + LF + '}';
 end;
 
-function MessagesJson(const AResult: string; const Msgs: TAbMessages): string;
+function MessagesJson(const AResult: string; const Msgs: TAbMessages; const Lang: string): string;
 begin
-  result := '{' + LF + Member('result', JsonStr(AResult)) + MessageList(Msgs) + LF + '}';
+  result := '{' + LF + Member('result', JsonStr(AResult)) + MessageList(Msgs, Lang) + LF + '}';
 end;
 
 { ===========================================================================

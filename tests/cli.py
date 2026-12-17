@@ -105,6 +105,8 @@ CASES = [
     ('check -v', ['check', CII, '-v'], None, []),
     ('check errors --verbose', ['check', EICAR, '--verbose'], None, []),
     ('check errors --json -v', ['check', EICAR, '--json', '-v'], None, []),
+    ('check errors --lang de', ['check', EICAR, '--lang', 'de'], None, []),
+    ('check errors --json --lang de', ['check', EICAR, '--json', '--lang', 'de'], None, []),
     ('check EN 16931 -v (R120 as extra check)', ['check', TEIL, '-v'], None, []),
     ('help check', ['help', 'check'], None, []),
     ('check extra-check warning', ['check', TEIL], None, []),
@@ -234,6 +236,8 @@ CASES = [
     ('create attachment file', ['create', CR + '/with-file.json', '-o', OUT + '/with-file.xml'], None, []),
     ('create, not to an authority: BR-DE-15 relaxed to a warning, exit 0', ['create', CR + '/no-buyer-reference.json', '-o', OUT + '/relaxed.xml'], None, []),
     ('create without input', ['create'], None, []),
+    ('create: VAT as on the shop invoice, paid', ['create', CR + '/shop-paid.json', '-o', OUT + '/shop.xml'], None, []),
+    ('create --lang de: errors and infos in German', ['create', CR + '/check-errors.json', '--lang', 'de', '-o', OUT + '/check-de.xml'], None, []),
 
     # serve: only the argument errors (the server itself: tests/serve.py)
     ('serve with input', ['serve', FX], None, []),

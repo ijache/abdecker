@@ -202,6 +202,7 @@ begin
   end;
 
   if not ParseArgs(o) then exit(UsageError(o.Command));
+  MessageLang := o.Lang;
   // serve: largest request (its own default); all others: largest input file
   if (o.MaxSize > 0) and (o.Command <> 'serve') then MaxInputSize := Int64(o.MaxSize) * 1024 * 1024;
 

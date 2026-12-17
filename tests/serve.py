@@ -147,6 +147,8 @@ def routes(srv):
         ('POST /html?lang=en, without check', 'POST', '/html?lang=en&blocks=header,parties,details,delivery,lines,totals,'
          'payment,notes,documents,technical,footer', read_file(TEIL), None),
         ('POST /html?lang=fr', 'POST', '/html?lang=fr', pdf, None),
+        ('POST /check?lang=de', 'POST', '/check?lang=de', read_file(EICAR), None),
+        ('POST /check?lang=fr', 'POST', '/check?lang=fr', pdf, None),
         ('POST /html payment only', 'POST', '/html?blocks=header,check,payment,footer', cii, None),
         ('POST /html no invoice', 'POST', '/html', plain, None),
         ('POST /html?theme=dark', 'POST', '/html?theme=dark', cii, None),
@@ -177,6 +179,8 @@ def routes(srv):
         ('POST /create?today=not a date', 'POST', '/create?today=14.11.2026', read_file(TPL + '/minimal.json'), None),
         ('POST /create format errors', 'POST', '/create', read_file(CR + '/format-errors.json'), None),
         ('POST /create check errors', 'POST', '/create', read_file(CR + '/check-errors.json'), None),
+        ('POST /create?lang=de check errors', 'POST', '/create?lang=de', read_file(CR + '/check-errors.json'), None),
+        ('POST /create shop invoice, VAT taken, paid', 'POST', '/create', read_file(CR + '/shop-paid.json'), None),
         ('POST /create attachment file', 'POST', '/create', read_file(CR + '/with-file.json'), None),
         ('POST /create not JSON', 'POST', '/create', plain, None),
     ]

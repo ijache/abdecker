@@ -117,11 +117,18 @@ begin
   end;
 end;
 
-procedure LibError(r: TAbResult; const Msgs: TAbMessages; var Resp: THttpResponse);
+{ ?lang=de|en: the messages also with their text for readers ("localText");
+  '' if not given (HandleRequest refuses other values) }
+function ReqLang(const Req: THttpRequest): string;
+begin
+  if not QueryParam(Req.Query, 'lang', result) then result := '';
+end;
+
+procedure LibError(r: TAbResult; const Msgs: TAbMessages; var Resp: THttpResponse; const Lang: string);
 begin
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
-  Resp.Body := Utf8(TAbdecker.MessagesToJson(r, Msgs));
+  Resp.Body := Utf8(TAbdecker.MessagesToJson(r, Msgs, Lang));
 end;
 
 { JSON on one line, ASCII only (non-ASCII as \uXXXX): fit for a header.
@@ -172,11 +179,12 @@ end;
 
 { X-Abdecker-Messages for binary results; shortened to the first messages
   that fit, then marked with "truncated": true }
-procedure AddMessageHeader(r: TAbResult; const Msgs: TAbMessages; var Resp: THttpResponse);
+procedure AddMessageHeader(r: TAbResult; const Msgs: TAbMessages; var Resp: THttpResponse; const Lang: string);
 
   function Shortened(n: Integer): string;
   begin
-    result := '{"truncated": true,' + Copy(CompactAscii(TAbdecker.MessagesToJson(r, Copy(Msgs, 0, n))), 2, MaxInt);
+    result := '{"truncated": true,' + Copy(CompactAscii(TAbdecker.MessagesToJson(r, Copy(Msgs, 0, n), Lang)), 2,
+      MaxInt);
   end;
 
 var
@@ -184,7 +192,7 @@ var
   s: string;
 begin
   if Length(Msgs) = 0 then exit;
-  s := CompactAscii(TAbdecker.MessagesToJson(r, Msgs));
+  s := CompactAscii(TAbdecker.MessagesToJson(r, Msgs, Lang));
 
   if Length(s) > MaxMessageHeader then begin
     // the most messages that fit (binary search: thousands of messages occur)
@@ -243,17 +251,17 @@ begin
 end;
 
 procedure FileResult(r: TAbResult; const Msgs: TAbMessages; const Data: TBytes; const ContentType: string;
-  var Resp: THttpResponse);
+  var Resp: THttpResponse; const Lang: string);
 begin
   if r <> abOK then begin
-    LibError(r, Msgs, Resp);
+    LibError(r, Msgs, Resp, Lang);
     exit;
   end;
 
   Resp.Status := 200;
   Resp.ContentType := ContentType;
   Resp.Body := Data;
-  AddMessageHeader(r, Msgs, Resp);
+  AddMessageHeader(r, Msgs, Resp, Lang);
 end;
 
 function FindPart(const Parts: THttpParts; const Name: string; out Part: THttpPart): Boolean;
@@ -302,7 +310,7 @@ begin
   r := TAbdecker.Info(Req.Body, info, msgs);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
-  Resp.Body := Utf8(TAbdecker.InfoToJson('', r, info, msgs));
+  Resp.Body := Utf8(TAbdecker.InfoToJson('', r, info, msgs, ReqLang(Req)));
 end;
 
 procedure RouteCheck(const Req: THttpRequest; var Resp: THttpResponse);
@@ -322,7 +330,7 @@ begin
   r := TAbdecker.Check(Req.Body, inv, rep);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
-  Resp.Body := Utf8(TAbdecker.CheckToJson('', r, inv, rep, verbose = '1'));
+  Resp.Body := Utf8(TAbdecker.CheckToJson('', r, inv, rep, verbose = '1', ReqLang(Req)));
 end;
 
 procedure RouteExtract(const Req: THttpRequest; var Resp: THttpResponse);
@@ -333,7 +341,7 @@ var
   r: TAbResult;
 begin
   r := TAbdecker.ExtractXML(Req.Body, xml, xmlName, msgs);
-  FileResult(r, msgs, xml, ContentXml, Resp);
+  FileResult(r, msgs, xml, ContentXml, Resp, ReqLang(Req));
 
   if r = abOK then begin
     AddHeader(Resp.Headers, 'Content-Disposition', AttachmentHeader(xmlName));
@@ -379,7 +387,7 @@ begin
 
   r := TAbdecker.Load(Req.Body, inv, msgs);
   if r <> abOK then begin
-    LibError(r, msgs, Resp);
+    LibError(r, msgs, Resp, ReqLang(Req));
     exit;
   end;
 
@@ -391,11 +399,11 @@ begin
 
   r := TAbdecker.ToHtml(inv, rep, opt, html, blocks);
   if r <> abOK then begin
-    LibError(r, msgs, Resp);
+    LibError(r, msgs, Resp, ReqLang(Req));
     exit;
   end;
 
-  FileResult(r, msgs, Utf8(html), ContentHtml, Resp);
+  FileResult(r, msgs, Utf8(html), ContentHtml, Resp, ReqLang(Req));
   AddHeader(Resp.Headers, 'Content-Security-Policy', HtmlCsp);
 end;
 
@@ -408,7 +416,7 @@ begin
   r := TAbdecker.Load(Req.Body, inv, msgs);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
-  Resp.Body := Utf8(TAbdecker.InvoiceToJson('', r, inv, msgs));
+  Resp.Body := Utf8(TAbdecker.InvoiceToJson('', r, inv, msgs, ReqLang(Req)));
 end;
 
 procedure RouteStrip(const Req: THttpRequest; var Resp: THttpResponse);
@@ -419,7 +427,7 @@ var
   r: TAbResult;
 begin
   r := TAbdecker.Strip(Req.Body, pdf, xmlName, msgs);
-  FileResult(r, msgs, pdf, ContentPdf, Resp);
+  FileResult(r, msgs, pdf, ContentPdf, Resp, ReqLang(Req));
 end;
 
 { index: the position in the list of /attachments, from 0. The result is
@@ -454,7 +462,7 @@ begin
   end;
 
   r := TAbdecker.Detach(Req.Body, index, res, name, msgs);
-  FileResult(r, msgs, res, ContentFor(Req.Body), Resp);
+  FileResult(r, msgs, res, ContentFor(Req.Body), Resp, ReqLang(Req));
 end;
 
 procedure RouteEmbed(const Req: THttpRequest; var Resp: THttpResponse);
@@ -475,7 +483,7 @@ begin
   end;
 
   r := TAbdecker.Embed(pdfPart.Data, xmlPart.Data, pdf, msgs);
-  FileResult(r, msgs, pdf, ContentPdf, Resp);
+  FileResult(r, msgs, pdf, ContentPdf, Resp, ReqLang(Req));
 end;
 
 procedure RouteAttach(const Req: THttpRequest; var Resp: THttpResponse);
@@ -515,7 +523,7 @@ begin
   end;
 
   r := TAbdecker.Attach(xmlPart.Data, docs, res, msgs);
-  FileResult(r, msgs, res, ContentFor(xmlPart.Data), Resp);
+  FileResult(r, msgs, res, ContentFor(xmlPart.Data), Resp, ReqLang(Req));
 end;
 
 procedure RouteAttachments(const Req: THttpRequest; var Resp: THttpResponse);
@@ -535,12 +543,13 @@ begin
   r := TAbdecker.Attachments(Req.Body, files, msgs);
   Resp.Status := StatusFor(r);
   Resp.ContentType := ContentJson;
-  Resp.Body := Utf8(TAbdecker.AttachmentsToJson('', r, files, msgs, content = '1'));
+  Resp.Body := Utf8(TAbdecker.AttachmentsToJson('', r, files, msgs, content = '1', ReqLang(Req)));
 end;
 
 { Body: the invoice in the own JSON format; every query parameter is a
   placeholder value, except today=2026-11-14: the date of today for all
-  built-in placeholders, instead of the date of the server.
+  built-in placeholders, instead of the date of the server, and lang=de|en
+  (ReqLang).
   The XML comes even with check findings, they are in X-Abdecker-Messages. }
 procedure RouteCreate(const Req: THttpRequest; var Resp: THttpResponse);
 var
@@ -561,7 +570,7 @@ begin
   for i := 0 to High(pairs) do begin
     if Copy(pairs[i], 1, 6) = 'today=' then begin
       opt.Today := Copy(pairs[i], 7, MaxInt);
-    end else begin
+    end else if Copy(pairs[i], 1, 5) <> 'lang=' then begin
       opt.Vars[n] := pairs[i];
       Inc(n);
     end;
@@ -572,18 +581,19 @@ begin
   r := TAbdecker.InvoiceFromJson(Req.Body, opt, inv, msgs);
 
   if r <> abOK then begin
-    LibError(r, msgs, Resp);
+    LibError(r, msgs, Resp, ReqLang(Req));
     exit;
   end;
 
+  // the infos of reading first (e.g. a VAT amount taken as given)
   r := TAbdecker.WriteCII(inv, xml, rep);
-  FileResult(r, rep.Messages, xml, ContentXml, Resp);
+  FileResult(r, Concat(msgs, rep.Messages), xml, ContentXml, Resp, ReqLang(Req));
 end;
 
 procedure HandleRequest(const Req: THttpRequest; var Resp: THttpResponse);
 var
   unknown: Boolean;
-  p, method: string;
+  p, method, lang: string;
   isGet: Boolean;
 begin
   p := Req.Path;
@@ -607,6 +617,12 @@ begin
 
     HttpError(405, 'HTTP-METHOD', 'Use ' + method + ' for ' + p, Resp);
     AddHeader(Resp.Headers, 'Allow', method);
+    exit;
+  end;
+
+  if not isGet and QueryParam(Req.Query, 'lang', lang) and (lang <> '') and (lang <> 'de') and (lang <> 'en') then
+  begin
+    HttpError(400, 'HTTP-BAD-REQUEST', 'lang must be de or en', Resp);
     exit;
   end;
 

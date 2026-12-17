@@ -104,7 +104,9 @@ The JSON holds only what only the seller can know. abdecker adds:
 - line amount: quantity × price, rounded to two decimals (half away from zero)
 - VAT breakdown per rate: sum of the line amounts, VAT on it rounded
 - totals: net total, VAT, gross total, amount due. If you send `totals` along (say from an
-  ERP system), they are checked; if they differ, no invoice is created
+  ERP system), they are checked; if they differ, no invoice is created. The VAT per rate
+  and what is already paid you can set yourself (`vat`, `totals.prepaid`; see
+  [fields](fields.md#vat-amounts-vat))
 - payment means: credit transfer (58) if `seller.iban` is given; for a correction without
   IBAN, offset (97)
 - VAT category per line; for reverse charge and small businesses also the exemption reason
@@ -204,6 +206,7 @@ The codes of the first stage:
 | `JSON-PLACEHOLDER` | placeholder without a value, or `{{` without `}}` |
 | `JSON-ATTACHMENT` | attachment unreadable, empty, duplicate, or file type not allowed |
 | `JSON-TOTALS` | a total sent along differs from the calculated one |
+| `JSON-VAT` | a VAT amount sent along differs by 1.00 or more, or its rate is in no line; as info: an amount taken as given |
 | `JSON-OPTION` | invalid option in the call (variable without `name=`, invalid "today") |
 
 ## Editor support

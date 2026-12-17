@@ -1,0 +1,26 @@
+{
+  "number": "R-2026-1001",
+  "issueDate": "2026-11-14",
+  "deliveryDate": "2026-11-12",
+  "seller": {
+    "name": "Muster Versand GmbH",
+    "street": "Musterstraße 1",
+    "postcode": "12345",
+    "city": "Musterstadt",
+    "vatId": "DE123456788",
+    "iban": "DE02120300000000202051"
+  },
+  "buyer": {
+    "name": "Erika Kundin",
+    "street": "Am Weg 2",
+    "postcode": "54321",
+    "city": "Beispielstadt"
+  },
+  "lines": [
+    { "name": "Kabel", "quantity": 1, "unit": "piece", "price": 8.03, "vat": 19 },
+    { "name": "Stecker", "quantity": 1, "unit": "piece", "price": 4.03, "vat": 19 },
+    { "name": "Versand", "quantity": 1, "unit": "lump", "price": 4.95, "vat": 19 }
+  ],
+  "vat": [ { "rate": 19, "vat": 3.24 } ],
+  "totals": { "prepaid": 20.25, "due": 0 }
+}

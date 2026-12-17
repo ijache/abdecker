@@ -44,6 +44,7 @@ def objects(schema):
         'AddressFields': d['electronicAddress']['anyOf'][1]['properties'],
         'LineFields': d['line']['properties'],
         'AttachmentFields': d['attachment']['properties'],
+        'VatFields': d['vatAmount']['properties'],
     }
 
 

@@ -9,7 +9,7 @@ beyond the RTL.
 - **A library** for Delphi and FPC, no dependencies beyond the RTL
 - **A command line tool** that offers every function from the shell
 - **A web service** that offers every function as a REST API
-- **Status:** 0.7.0. Tested against more than 300 invoices from public test corpora, on
+- **Status:** 0.8.0. Tested against more than 300 invoices from public test corpora, on
   Windows and Linux, with Delphi and FPC.
 
 ## Features

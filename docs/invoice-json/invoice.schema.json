@@ -102,15 +102,21 @@
       "type": "array",
       "items": { "$ref": "#/definitions/attachment" }
     },
+    "vat": {
+      "description": "The VAT amount per rate as the seller states it (BT-117), e.g. rounded per line. Optional; only with vatMode \"standard\". Taken instead of the calculated amount if it differs by less than 1.00 (the tolerance of rule BR-CO-17); rates not listed are calculated.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/vatAmount" }
+    },
     "totals": {
-      "description": "Totals for control, optional. abdecker calculates them itself; if the given ones differ, the invoice is not created.",
+      "description": "Totals, optional. abdecker calculates them itself; net, gross and due are for control: if a given one differs, the invoice is not created. vat is taken like an entry of \"vat\" when there is only one VAT rate; prepaid is what is already paid.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "net": { "description": "Net total (BT-109).", "$ref": "#/definitions/decimal" },
-        "vat": { "description": "VAT (BT-110).", "$ref": "#/definitions/decimal" },
-        "gross": { "description": "Gross total (BT-112).", "$ref": "#/definitions/decimal" },
-        "due": { "description": "Amount due (BT-115).", "$ref": "#/definitions/decimal" }
+        "net": { "description": "Net total (BT-109), for control.", "$ref": "#/definitions/decimal" },
+        "vat": { "description": "VAT (BT-110). With vatMode \"standard\" and one VAT rate taken as given if it differs by less than 1.00 from the calculated amount (BR-CO-17); otherwise for control.", "$ref": "#/definitions/decimal" },
+        "gross": { "description": "Gross total (BT-112), for control.", "$ref": "#/definitions/decimal" },
+        "prepaid": { "description": "Already paid (BT-113), at most the gross total. The amount due is the gross total minus this.", "$ref": "#/definitions/decimal" },
+        "due": { "description": "Amount due (BT-115), for control.", "$ref": "#/definitions/decimal" }
       }
     }
   },
@@ -121,9 +127,9 @@
       "else": { "properties": { "seller": { "required": ["iban"] } } }
     },
     {
-      "description": "\"standard\": every line needs \"vat\"; otherwise abdecker sets the VAT and \"vat\" is not allowed.",
+      "description": "\"standard\": every line needs \"vat\"; otherwise abdecker sets the VAT and \"vat\" is not allowed, neither in the lines nor at the top.",
       "if": { "properties": { "vatMode": { "enum": ["reverse-charge", "small-business"] } }, "required": ["vatMode"] },
-      "then": { "properties": { "lines": { "items": { "not": { "required": ["vat"] } } } } },
+      "then": { "properties": { "lines": { "items": { "not": { "required": ["vat"] } } } }, "not": { "required": ["vat"] } },
       "else": { "properties": { "lines": { "items": { "required": ["vat"] } } } }
     },
     {
@@ -233,6 +239,16 @@
         "country": { "description": "Country (BT-55), ISO 3166-1 alpha-2. Default: DE.", "type": "string", "default": "DE" },
         "vatId": { "description": "VAT identification number (BT-48). Mandatory with reverse charge.", "type": "string" },
         "electronicAddress": { "description": "Electronic address (BT-49): email as string or { \"scheme\", \"id\" }, e.g. the Leitweg-ID with scheme 0204. Mandatory with \"xrechnung\".", "$ref": "#/definitions/electronicAddress" }
+      }
+    },
+    "vatAmount": {
+      "description": "The VAT amount of one rate (BT-117).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rate", "vat"],
+      "properties": {
+        "rate": { "description": "VAT rate in percent (BT-119), as in lines[].vat.", "$ref": "#/definitions/decimal" },
+        "vat": { "description": "VAT amount of this rate (BT-117), at most two decimals.", "$ref": "#/definitions/decimal" }
       }
     },
     "line": {

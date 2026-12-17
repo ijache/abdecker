@@ -2,7 +2,7 @@
 status: 200 OK
 content-type: application/json; charset=utf-8
 body:
-  {"version": "0.7.0", "author": "Ingo Jache", "repository": "https://github.com/ijache/abdecker", "homepage": "https://abdecker.jache.de"}
+  {"version": "0.8.0", "author": "Ingo Jache", "repository": "https://github.com/ijache/abdecker", "homepage": "https://abdecker.jache.de"}
 == POST /info PDF
 status: 200 OK
 content-type: application/json; charset=utf-8
@@ -349,14 +349,46 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 8711 bytes, sha256 cef9555e8b062722>
+  <text 15 lines, 8711 bytes, sha256 af5443bf49f688ab>
 == POST /html?lang=en, without check
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 16 lines, 7563 bytes, sha256 3cd82787c186f592>
+  <text 16 lines, 7563 bytes, sha256 64743708012b66ae>
 == POST /html?lang=fr
+status: 400 Bad Request
+content-type: application/json; charset=utf-8
+body:
+  {
+    "result": "bad-request",
+    "messages": [
+      {"severity": "error", "level": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "group": "file", "text": "lang must be de or en"}
+    ]
+  }
+== POST /check?lang=de
+status: 200 OK
+content-type: application/json; charset=utf-8
+body:
+  {
+    "file": "",
+    "result": "ok",
+    "syntax": "cii",
+    "profile": "xrechnung",
+    "xrechnungVersion": "3.0",
+    "errors": 3,
+    "warnings": 0,
+    "summary": "major",
+    "toAuthority": true,
+    "ruleSets": ["EN 16931", "XRechnung 3.0"],
+    "notChecked": [],
+    "messages": [
+      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "localText": "Das Land in der Anschrift des Verkäufers fehlt."},
+      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "localText": "Das Land in der Anschrift des Käufers fehlt."},
+      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "localText": "Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]"}
+    ]
+  }
+== POST /check?lang=fr
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
 body:
@@ -371,7 +403,7 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 11672 bytes, sha256 d75a794b747dcce9>
+  <text 15 lines, 11672 bytes, sha256 ca9ea9895ce8d215>
 == POST /html no invoice
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -387,7 +419,7 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 15586 bytes, sha256 79bb40fb8f1d39d7>
+  <text 15 lines, 15586 bytes, sha256 e21e0d49df214bf4>
 == POST /html?theme=blue
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -403,19 +435,19 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 14 lines, 8641 bytes, sha256 293b81f5d7161661>
+  <text 14 lines, 8641 bytes, sha256 2b22ebd024ef7339>
 == POST /html?blocks=none
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 14 lines, 2852 bytes, sha256 3878830e8b24a490>
+  <text 14 lines, 2852 bytes, sha256 499b1097403933ba>
 == POST /html?blocks=
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 14 lines, 2852 bytes, sha256 3878830e8b24a490>
+  <text 14 lines, 2852 bytes, sha256 499b1097403933ba>
 == POST /html?blocks=header,foo
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -511,7 +543,7 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 279 lines, 181045 bytes, sha256 a1dd4b67cb7d18f2>
+  <text 279 lines, 181045 bytes, sha256 5df6e5a99eaf862d>
 == POST /detach?index=0 PDF
 status: 200 OK
 content-type: application/pdf
@@ -531,7 +563,7 @@ body:
 status: 200 OK
 content-type: application/pdf
 body:
-  <PDF 409409 bytes, %PDF-1.3>
+  <PDF 409410 bytes, %PDF-1.3>
 == POST /detach?index=9
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -566,12 +598,12 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 155 lines, 7451 bytes, sha256 8fcb6e3709101e39>
+  <text 155 lines, 7451 bytes, sha256 84cb3a76f7b2f519>
 == POST /create?today=...&nr=...
 status: 200 OK
 content-type: application/xml
 body:
-  <text 110 lines, 5222 bytes, sha256 fc6d1ac789f6dc4d>
+  <text 110 lines, 5222 bytes, sha256 1c3ce5d86ac9c17a>
 == POST /create?today=not a date
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -601,7 +633,19 @@ status: 200 OK
 content-type: application/xml
 x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing."}]}
 body:
-  <text 100 lines, 4779 bytes, sha256 5bbfad47dba3f421>
+  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
+== POST /create?lang=de check errors
+status: 200 OK
+content-type: application/xml
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing.", "localText": "Die Rechnungsnummer fehlt."}]}
+body:
+  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
+== POST /create shop invoice, VAT taken, paid
+status: 200 OK
+content-type: application/xml
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "JSON-VAT", "origin": "file", "group": "file", "text": "vat[1].vat: 3.24 taken as given, 3.23 calculated"}]}
+body:
+  <text 155 lines, 7241 bytes, sha256 32a3dba51c1a2e03>
 == POST /create attachment file
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -668,7 +712,7 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 287 lines, 106530 bytes, sha256 b102d334817f8620>
+  <text 287 lines, 106530 bytes, sha256 043931fbaf9a3572>
 == POST /attach to a ZUGFeRD PDF
 status: 200 OK
 content-type: application/pdf

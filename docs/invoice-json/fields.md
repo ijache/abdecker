@@ -17,7 +17,8 @@ buyer { name, street, line2, postcode, city, country, vatId, electronicAddress }
 vatMode
 lines [ { name, description, itemNumber, quantity, unit, price, vat } ]
 attachments [ { file | name + content, description } ]
-totals { net, vat, gross, due }
+vat [ { rate, vat } ]
+totals { net, vat, gross, prepaid, due }
 ```
 
 ## Invoice
@@ -190,18 +191,50 @@ Empty files and two attachments with the same name are errors. Attachments are i
 XML; `abdecker embed` embeds only the XML into the PDF, and the attachments travel within
 it.
 
+## VAT amounts (`vat`)
+
+Optional, only with `"vatMode": "standard"`. abdecker calculates the VAT per rate from the
+sum of the line amounts. Many programs round the VAT per line instead and add it up; then
+the amount on their PDF can differ by a cent or so. In `vat` you give the amount as it is
+on your invoice, per rate:
+
+```json
+"vat": [ { "rate": 19, "vat": 79.08 } ]
+```
+
+| Field | Meaning | BT/BG |
+| --- | --- | --- |
+| `rate` | VAT rate in percent, as in `lines[].vat` | BT-119 |
+| `vat` | VAT amount of this rate, at most two decimals | BT-117 |
+
+abdecker takes the amount if it differs from its own by less than 1.00: the tolerance
+EN 16931 allows (rule BR-CO-17). An info (`JSON-VAT`) then says what abdecker would have
+calculated. A larger difference, a rate no line has, or a rate given twice is an error.
+Rates not listed are calculated. The VAT total, the gross total and the amount due follow
+from the amounts taken.
+
+With only one VAT rate, `totals.vat` does the same and is shorter.
+
 ## Totals (`totals`)
 
-Optional. abdecker calculates all totals itself. If you send them along, they are checked:
-if one differs, no invoice is created (`JSON-TOTALS`). Meant for programs that calculate
-themselves and want to be sure both agree.
+Optional. abdecker calculates all totals itself. `net`, `gross` and `due` are for
+control: if one differs, no invoice is created (`JSON-TOTALS`). Meant for programs that
+calculate themselves and want to be sure both agree. `vat` and `prepaid` set amounts.
 
 | Field | Meaning | BT/BG |
 | --- | --- | --- |
 | `net` | net total: sum of the line amounts | BT-109 |
-| `vat` | VAT: sum of the VAT per rate | BT-110 |
+| `vat` | VAT: sum of the VAT per rate. With one VAT rate taken as given, like an entry of `vat` (see above); otherwise for control | BT-110 |
 | `gross` | gross total | BT-112 |
-| `due` | amount due | BT-115 |
+| `prepaid` | already paid, e.g. an invoice for an order paid online; at most the gross total | BT-113 |
+| `due` | amount due: gross total minus `prepaid` | BT-115 |
+
+A fully paid invoice has the amount due 0.00 and needs neither `dueDate` nor
+`paymentTerms`:
+
+```json
+"totals": { "prepaid": 238.00 }
+```
 
 ## What each case requires
 

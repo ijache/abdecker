@@ -142,6 +142,13 @@ begin
   Opt('-f, --force', 'overwrite an existing output file');
 end;
 
+procedure OptLang;
+begin
+  Opt('--lang de|en', 'messages as text for readers in this language (with');
+  More('--json: also in the field "localText"); default: the');
+  More('technical English text alone');
+end;
+
 procedure OptFailOn;
 begin
   Opt('--fail-on <level>', 'error (default): exit code 1 on errors;');
@@ -191,6 +198,7 @@ begin
   StdinNote;
   Heading('Options');
   Opt('--json', 'machine-readable output');
+  OptLang;
   ExitCodes(['e-invoice found'], ['no (readable) e-invoice']);
   Heading('Example');
   Writeln('  abdecker info invoice.pdf');
@@ -210,6 +218,7 @@ begin
   Heading('Options');
   Opt('--json', 'machine-readable output');
   Opt('-v, --verbose', 'list every rule by status (--json: the field "rules")');
+  OptLang;
   OptFailOn;
   ExitCodes(['no errors (with --fail-on warning: no warnings either)'],
     ['errors found (with --fail-on warning: also warnings),', 'or no (readable) e-invoice']);
@@ -315,6 +324,7 @@ begin
   More('numbers at the top level)');
   Opt('--today <YYYY-MM-DD>', 'the date of today for the placeholders and the');
   More('default issue date; default: the system date');
+  OptLang;
   OptFailOn;
   Heading('Placeholders');
   Writeln('String values in the JSON may contain {{name}}. Built in, from today''s date');
@@ -333,6 +343,7 @@ begin
   Writeln('  abdecker create templates/minimal.json -o invoice.xml');
   Writeln('  abdecker create invoice.json --vars values.json --var nr=2026-0815 -o out.xml');
   Writeln('  abdecker create invoice.json --today 2026-11-14 -o out.xml');
+  Writeln('  abdecker create invoice.json --lang de -o out.xml');
 end;
 
 procedure HelpEmbed;

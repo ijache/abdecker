@@ -2,7 +2,7 @@
 $ abdecker 
 exit: 2
 stdout:
-  abdecker 0.7.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
+  abdecker 0.8.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
   
   Usage: abdecker <command> [arguments]
   
@@ -31,7 +31,7 @@ stdout:
 $ abdecker help
 exit: 0
 stdout:
-  abdecker 0.7.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
+  abdecker 0.8.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
   
   Usage: abdecker <command> [arguments]
   
@@ -60,7 +60,7 @@ stdout:
 $ abdecker --help
 exit: 0
 stdout:
-  abdecker 0.7.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
+  abdecker 0.8.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
   
   Usage: abdecker <command> [arguments]
   
@@ -89,7 +89,7 @@ stdout:
 $ abdecker help create
 exit: 0
 stdout:
-  <text 48 lines, 2343 bytes, sha256 a1ddf1e1440a5022>
+  <text 52 lines, 2607 bytes, sha256 aed9b4e63943e8c0>
 == help serve
 $ abdecker help serve
 exit: 0
@@ -124,7 +124,7 @@ stdout:
 $ abdecker create -h
 exit: 0
 stdout:
-  <text 48 lines, 2343 bytes, sha256 a1ddf1e1440a5022>
+  <text 52 lines, 2607 bytes, sha256 aed9b4e63943e8c0>
 == help unknown command
 $ abdecker help frobnicate
 exit: 2
@@ -145,7 +145,7 @@ stderr:
 $ abdecker version
 exit: 0
 stdout:
-  abdecker 0.7.0 by Ingo Jache
+  abdecker 0.8.0 by Ingo Jache
   https://github.com/ijache/abdecker
   https://abdecker.jache.de
 == unknown command
@@ -516,6 +516,43 @@ $ abdecker check testdata/external/corpus/corpus-master/other/eicar.cii.xml --js
 exit: 1
 stdout:
   <text 276 lines, 18466 bytes, sha256 7dff42c5e3b05f4e>
+== check errors --lang de
+$ abdecker check testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang de
+exit: 1
+stdout:
+  File:            testdata/external/corpus/corpus-master/other/eicar.cii.xml
+  Profile:         XRECHNUNG 3.0 (UN/CEFACT CII)
+  Invoice:         123
+  Rules:           EN 16931, XRechnung 3.0
+  
+  Messages:
+    [Fehler] BR-09: Das Land in der Anschrift des Verkäufers fehlt.
+    [Fehler] BR-11: Das Land in der Anschrift des Käufers fehlt.
+    [Fehler] BR-CL-24: Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]
+  
+  Result: 3 error(s), 0 warning(s)
+== check errors --json --lang de
+$ abdecker check testdata/external/corpus/corpus-master/other/eicar.cii.xml --json --lang de
+exit: 1
+stdout:
+  {
+    "file": "testdata/external/corpus/corpus-master/other/eicar.cii.xml",
+    "result": "ok",
+    "syntax": "cii",
+    "profile": "xrechnung",
+    "xrechnungVersion": "3.0",
+    "errors": 3,
+    "warnings": 0,
+    "summary": "major",
+    "toAuthority": true,
+    "ruleSets": ["EN 16931", "XRechnung 3.0"],
+    "notChecked": [],
+    "messages": [
+      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "localText": "Das Land in der Anschrift des Verkäufers fehlt."},
+      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "localText": "Das Land in der Anschrift des Käufers fehlt."},
+      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "localText": "Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]"}
+    ]
+  }
 == check EN 16931 -v (R120 as extra check)
 $ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml -v
 exit: 0
@@ -542,6 +579,9 @@ stdout:
   Options:
     --json                  machine-readable output
     -v, --verbose           list every rule by status (--json: the field "rules")
+    --lang de|en            messages as text for readers in this language (with
+                            --json: also in the field "localText"); default: the
+                            technical English text alone
     --fail-on <level>       error (default): exit code 1 on errors;
                             warning: also on warnings
   
@@ -783,21 +823,21 @@ stderr:
 $ abdecker attach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 0
 stdout:
-  <text 282 lines, 60697 bytes, sha256 1c0b33d0c5367ae7>
+  <text 282 lines, 60697 bytes, sha256 6aaf7d751f96f435>
 == attach -o
 $ abdecker attach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf -o $OUT/attach.xml
 exit: 0
 stdout:
   1 file(s) attached, saved as $OUT/attach.xml
 file $OUT/attach.xml:
-  <text 282 lines, 60697 bytes, sha256 1c0b33d0c5367ae7>
+  <text 282 lines, 60697 bytes, sha256 6aaf7d751f96f435>
 == attach invoice from stdin
 $ abdecker attach - testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf -o $OUT/attach-stdin.xml < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0
 stdout:
   1 file(s) attached, saved as $OUT/attach-stdin.xml
 file $OUT/attach-stdin.xml:
-  <text 282 lines, 60697 bytes, sha256 1c0b33d0c5367ae7>
+  <text 282 lines, 60697 bytes, sha256 6aaf7d751f96f435>
 == attach file from stdin
 $ abdecker attach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml - < testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 2
@@ -834,19 +874,19 @@ exit: 0
 stdout:
   "ElektronRapport.pdf" removed, saved as $OUT/detach.xml
 file $OUT/detach.xml:
-  <text 279 lines, 181045 bytes, sha256 a1dd4b67cb7d18f2>
+  <text 279 lines, 181045 bytes, sha256 5df6e5a99eaf862d>
 == detach XML to stdout
 $ abdecker detach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Elektron.cii.xml --index 1
 exit: 0
 stdout:
-  <text 279 lines, 1140267 bytes, sha256 eb6e787c8c9d2891>
+  <text 279 lines, 1140267 bytes, sha256 c95234e692d559e6>
 == detach stdin
 $ abdecker detach - --index 1 -o $OUT/detach-stdin.xml < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Elektron.cii.xml
 exit: 0
 stdout:
   "Aufmass.png" removed, saved as $OUT/detach-stdin.xml
 file $OUT/detach-stdin.xml:
-  <text 279 lines, 1140267 bytes, sha256 eb6e787c8c9d2891>
+  <text 279 lines, 1140267 bytes, sha256 c95234e692d559e6>
 == detach PDF -o
 $ abdecker detach testdata/external/corpus/corpus-master/ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Betriebskostenabrechnung.pdf --index 1 -o $OUT/detach.pdf
 exit: 0
@@ -866,7 +906,7 @@ exit: 0
 stdout:
   "Betriebskostenabrechnung.pdf" removed, saved as $OUT/detach-bg24.pdf
 file $OUT/detach-bg24.pdf:
-  <PDF 409409 bytes, %PDF-1.3>
+  <PDF 409410 bytes, %PDF-1.3>
 == detach without --index
 $ abdecker detach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Elektron.cii.xml
 exit: 2
@@ -1082,55 +1122,55 @@ stderr:
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
 exit: 0
 stdout:
-  <text 15 lines, 8711 bytes, sha256 cef9555e8b062722>
+  <text 15 lines, 8711 bytes, sha256 af5443bf49f688ab>
 == html -o
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf -o $OUT/page.html
 exit: 0
 stdout:
   Saved as $OUT/page.html
 file $OUT/page.html:
-  <text 15 lines, 8711 bytes, sha256 cef9555e8b062722>
+  <text 15 lines, 8711 bytes, sha256 af5443bf49f688ab>
 == html --lang en, without check
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml --lang en --blocks header,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer -o $OUT/page-en.html
 exit: 0
 stdout:
   Saved as $OUT/page-en.html
 file $OUT/page-en.html:
-  <text 16 lines, 7563 bytes, sha256 3cd82787c186f592>
+  <text 16 lines, 7563 bytes, sha256 64743708012b66ae>
 == html with check findings
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml -o $OUT/page-teil.html
 exit: 0
 stdout:
   Saved as $OUT/page-teil.html
 file $OUT/page-teil.html:
-  <text 16 lines, 10521 bytes, sha256 4989458b64951816>
+  <text 16 lines, 10521 bytes, sha256 936714a720831807>
 == html check findings, en
 $ abdecker html testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang en --blocks check
 exit: 0
 stdout:
-  <text 14 lines, 6832 bytes, sha256 a96328d29471cf01>
+  <text 14 lines, 6832 bytes, sha256 12c88ed8bb98c84c>
 == html check findings, blocks with spaces and capitals
 $ abdecker html testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang en --blocks  Check 
 exit: 0
 stdout:
-  <text 14 lines, 6832 bytes, sha256 a96328d29471cf01>
+  <text 14 lines, 6832 bytes, sha256 12c88ed8bb98c84c>
 == html stdin
 $ abdecker html - < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0
 stdout:
-  <text 15 lines, 14917 bytes, sha256 3636af570d3c5314>
+  <text 15 lines, 14917 bytes, sha256 8d07336031ba911f>
 == html payment only
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,check,payment,footer -o $OUT/pay.html
 exit: 0
 stdout:
   Saved as $OUT/pay.html
 file $OUT/pay.html:
-  <text 15 lines, 11672 bytes, sha256 d75a794b747dcce9>
+  <text 15 lines, 11672 bytes, sha256 ca9ea9895ce8d215>
 == html payment only, en
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,payment,footer --lang en
 exit: 0
 stdout:
-  <text 15 lines, 8848 bytes, sha256 d1f1a9399f046e70>
+  <text 15 lines, 8848 bytes, sha256 bb19146891c8674a>
 == html no invoice
 $ abdecker html testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 1
@@ -1141,7 +1181,7 @@ stderr:
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --theme dark
 exit: 0
 stdout:
-  <text 15 lines, 15586 bytes, sha256 79bb40fb8f1d39d7>
+  <text 15 lines, 15586 bytes, sha256 e21e0d49df214bf4>
 == html --theme invalid
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --theme blue
 exit: 2
@@ -1155,12 +1195,12 @@ exit: 0
 stdout:
   Saved as $OUT/blocks.html
 file $OUT/blocks.html:
-  <text 14 lines, 8641 bytes, sha256 293b81f5d7161661>
+  <text 14 lines, 8641 bytes, sha256 2b22ebd024ef7339>
 == html --blocks none
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks none
 exit: 0
 stdout:
-  <text 14 lines, 2852 bytes, sha256 3878830e8b24a490>
+  <text 14 lines, 2852 bytes, sha256 499b1097403933ba>
 == html --blocks unknown
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,foo
 exit: 2
@@ -1236,14 +1276,14 @@ stderr:
 $ abdecker create templates/xrechnung.json
 exit: 0
 stdout:
-  <text 155 lines, 7451 bytes, sha256 8fcb6e3709101e39>
+  <text 155 lines, 7451 bytes, sha256 84cb3a76f7b2f519>
 == create -o
 $ abdecker create templates/cash-discount.json -o $OUT/create.xml
 exit: 0
 stdout:
   Saved as $OUT/create.xml
 file $OUT/create.xml:
-  <text 158 lines, 7558 bytes, sha256 88b809e3538630a7>
+  <text 158 lines, 7558 bytes, sha256 27e869dc5856402d>
 == create -o existing
 $ abdecker create templates/cash-discount.json -o $OUT/exists.xml
 exit: 2
@@ -1255,7 +1295,7 @@ exit: 0
 stdout:
   Saved as $OUT/minimal.xml
 file $OUT/minimal.xml:
-  <text 147 lines, 6930 bytes, sha256 47b6e614464b2adf>
+  <text 147 lines, 6930 bytes, sha256 520a61a271b3b03f>
 == create --today not a date
 $ abdecker create templates/minimal.json --today 14.11.2026
 exit: 2
@@ -1273,14 +1313,14 @@ exit: 0
 stdout:
   Saved as $OUT/create-stdin.xml
 file $OUT/create-stdin.xml:
-  <text 160 lines, 7690 bytes, sha256 c51e5721e896e16f>
+  <text 160 lines, 7690 bytes, sha256 9adaea4a8dd6efa4>
 == create --vars and --var
 $ abdecker create tests/create/placeholders.json --vars tests/create/vars.json --var nr=2026-1000 --today 2026-11-14 -o $OUT/vars.xml
 exit: 0
 stdout:
   Saved as $OUT/vars.xml
 file $OUT/vars.xml:
-  <text 110 lines, 5230 bytes, sha256 1b49e5d0493afc2d>
+  <text 110 lines, 5230 bytes, sha256 903fc27f8dc24c0b>
 == create missing variable
 $ abdecker create tests/create/placeholders.json --today 2026-11-14
 exit: 1
@@ -1321,14 +1361,14 @@ stderr:
     [Error] BR-02: Invoice number (BT-1) is missing.
   Check: 1 error(s), 0 warning(s)
 file $OUT/check.xml:
-  <text 100 lines, 4779 bytes, sha256 5bbfad47dba3f421>
+  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
 == create attachment file
 $ abdecker create tests/create/with-file.json -o $OUT/with-file.xml
 exit: 0
 stdout:
   Saved as $OUT/with-file.xml
 file $OUT/with-file.xml:
-  <text 107 lines, 50825 bytes, sha256 2f2b72295c9872f1>
+  <text 107 lines, 50825 bytes, sha256 85aeb7f02bcfa3ff>
 == create, not to an authority: BR-DE-15 relaxed to a warning, exit 0
 $ abdecker create tests/create/no-buyer-reference.json -o $OUT/relaxed.xml
 exit: 0
@@ -1337,13 +1377,32 @@ stdout:
 stderr:
     [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
 file $OUT/relaxed.xml:
-  <text 154 lines, 7386 bytes, sha256 c73fd533c72dffaf>
+  <text 154 lines, 7386 bytes, sha256 8cf544f61d1fe57b>
 == create without input
 $ abdecker create
 exit: 2
 stderr:
   Usage: abdecker create <invoice.json> [-o <output.xml>] [options]
   Run "abdecker help create" for details.
+== create: VAT as on the shop invoice, paid
+$ abdecker create tests/create/shop-paid.json -o $OUT/shop.xml
+exit: 0
+stdout:
+  Saved as $OUT/shop.xml
+stderr:
+    [Info] JSON-VAT: vat[1].vat: 3.24 taken as given, 3.23 calculated
+file $OUT/shop.xml:
+  <text 155 lines, 7241 bytes, sha256 32a3dba51c1a2e03>
+== create --lang de: errors and infos in German
+$ abdecker create tests/create/check-errors.json --lang de -o $OUT/check-de.xml
+exit: 1
+stdout:
+  Saved as $OUT/check-de.xml
+stderr:
+    [Fehler] BR-02: Die Rechnungsnummer fehlt.
+  Check: 1 error(s), 0 warning(s)
+file $OUT/check-de.xml:
+  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
 == serve with input
 $ abdecker serve testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
 exit: 2

@@ -48,7 +48,7 @@ uses
 
 const
   { The version of abdecker }
-  AbdeckerVersion = '0.7.0';
+  AbdeckerVersion = '0.8.0';
   { The author of abdecker }
   AbdeckerAuthor = 'Ingo Jache';
   { The source code repository }
@@ -740,17 +740,19 @@ type
     { The result of Info as JSON. The JSON functions give the common format
       of the command line (--json) and the server. Fields are only ever
       added, never renamed. FileName goes into the field "file" (may be
-      empty). }
+      empty). Lang 'de' or 'en' (all the JSON functions): every message also
+      gets "localText", its text for a reader in that language (MessageText
+      with MessageDetail); '' = none. }
     class function InfoToJson(const FileName: string; r: TAbResult; const AInfo: TEInvoiceInfo;
-      const Msgs: TAbMessages): string; static;
+      const Msgs: TAbMessages; const Lang: string = ''): string; static;
     { The result of Check as JSON. WithRules: also the field "rules", the
       status of every rule (Report.Rules). }
     class function CheckToJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
-      const Report: TAbCheckReport; WithRules: Boolean = false): string; static;
+      const Report: TAbCheckReport; WithRules: Boolean = false; const Lang: string = ''): string; static;
     { The result of Attachments as JSON. WithContent: the content
       base64-encoded in "content". }
     class function AttachmentsToJson(const FileName: string; r: TAbResult; const Files: TEInvoiceFiles;
-      const Msgs: TAbMessages; WithContent: Boolean = false): string; static;
+      const Msgs: TAbMessages; WithContent: Boolean = false; const Lang: string = ''): string; static;
     { The invoice for further processing (accounting import, scripts): a
       reduced, flat view, not the whole model. Field names as in the own
       format (InvoiceFromJson) where the meaning is the same, plus line
@@ -759,12 +761,14 @@ type
       out, amounts are JSON numbers exactly as in the invoice. Not meant as
       input for InvoiceFromJson. Msgs: those of loading. }
     class function InvoiceToJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
-      const Msgs: TAbMessages): string; static;
+      const Msgs: TAbMessages; const Lang: string = ''): string; static;
     { Result code and messages only as JSON, e.g. for errors or binary
       results. }
-    class function MessagesToJson(r: TAbResult; const Msgs: TAbMessages): string; overload; static;
+    class function MessagesToJson(r: TAbResult; const Msgs: TAbMessages; const Lang: string = ''): string;
+      overload; static;
     { The same with a result word of the caller, e.g. 'not-found' (serve). }
-    class function MessagesToJson(const AResult: string; const Msgs: TAbMessages): string; overload; static;
+    class function MessagesToJson(const AResult: string; const Msgs: TAbMessages;
+      const Lang: string = ''): string; overload; static;
 
     { The stable code word of a result as in the JSON output, e.g. 'ok',
       'no-invoice'. The ...Code functions give the code words of the JSON
@@ -2373,27 +2377,27 @@ begin
 end;
 
 class function TAbdecker.InfoToJson(const FileName: string; r: TAbResult;
-  const AInfo: TEInvoiceInfo; const Msgs: TAbMessages): string;
+  const AInfo: TEInvoiceInfo; const Msgs: TAbMessages; const Lang: string): string;
 begin
-  result := InfoJson(FileName, r, AInfo, Msgs);
+  result := InfoJson(FileName, r, AInfo, Msgs, Lang);
 end;
 
 class function TAbdecker.CheckToJson(const FileName: string; r: TAbResult;
-  const Inv: TEInvoice; const Report: TAbCheckReport; WithRules: Boolean): string;
+  const Inv: TEInvoice; const Report: TAbCheckReport; WithRules: Boolean; const Lang: string): string;
 begin
-  result := CheckJson(FileName, r, Inv, Report, WithRules);
+  result := CheckJson(FileName, r, Inv, Report, WithRules, Lang);
 end;
 
 class function TAbdecker.AttachmentsToJson(const FileName: string; r: TAbResult;
-  const Files: TEInvoiceFiles; const Msgs: TAbMessages; WithContent: Boolean): string;
+  const Files: TEInvoiceFiles; const Msgs: TAbMessages; WithContent: Boolean; const Lang: string): string;
 begin
-  result := AttachmentsJson(FileName, r, Files, Msgs, WithContent);
+  result := AttachmentsJson(FileName, r, Files, Msgs, WithContent, Lang);
 end;
 
 class function TAbdecker.InvoiceToJson(const FileName: string; r: TAbResult;
-  const Inv: TEInvoice; const Msgs: TAbMessages): string;
+  const Inv: TEInvoice; const Msgs: TAbMessages; const Lang: string): string;
 begin
-  result := InvoiceJson(FileName, r, Inv, Msgs);
+  result := InvoiceJson(FileName, r, Inv, Msgs, Lang);
 end;
 
 class function TAbdecker.Attachments(const FileName: string; out Files: TEInvoiceFiles;
@@ -2429,14 +2433,15 @@ begin
   end;
 end;
 
-class function TAbdecker.MessagesToJson(r: TAbResult; const Msgs: TAbMessages): string;
+class function TAbdecker.MessagesToJson(r: TAbResult; const Msgs: TAbMessages; const Lang: string): string;
 begin
-  result := MessagesJson(ResultCodes[r], Msgs);
+  result := MessagesJson(ResultCodes[r], Msgs, Lang);
 end;
 
-class function TAbdecker.MessagesToJson(const AResult: string; const Msgs: TAbMessages): string;
+class function TAbdecker.MessagesToJson(const AResult: string; const Msgs: TAbMessages;
+  const Lang: string): string;
 begin
-  result := MessagesJson(AResult, Msgs);
+  result := MessagesJson(AResult, Msgs, Lang);
 end;
 
 class function TAbdecker.ResultCode(r: TAbResult): string;

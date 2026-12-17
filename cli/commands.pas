@@ -24,7 +24,7 @@ type
     Positional: array of string;
     Output: string;      // -o, '' = default of the command
     Json, Force, Open: Boolean;
-    Lang: string;        // html: 'de' or 'en', '' = de
+    Lang: string;        // html: 'de' or 'en', '' = de; messages: as MessageLang
     Theme: string;       // html: 'light' or 'dark', '' = light
     Blocks: string;      // html --blocks: the blocks of the page for ToHtml ('' = none) ...
     HasBlocks: Boolean;  // ... if given; else all of them
@@ -41,6 +41,13 @@ type
     Help: Boolean;          // -h, --help: the help page of the command
     Verbose: Boolean;       // check -v: the status of every rule
   end;
+
+var
+  { --lang for the messages: 'de' or 'en' their texts for readers
+    (TAbdecker.MessageText, MessageDetail; JSON: "localText"); '' = the
+    technical English text alone. Set from TCliOptions.Lang before a command
+    runs }
+  MessageLang: string;
 
 function RunInfo(const o: TCliOptions): Integer;
 function RunExtract(const o: TCliOptions): Integer;
@@ -67,6 +74,7 @@ uses
 
 const
   SeverityNames: array[TAbSeverity] of string = ('Info', 'Warning', 'Error');
+  SeverityNamesDe: array[TAbSeverity] of string = ('Info', 'Warnung', 'Fehler');
 
 function ExitCodeFor(r: TAbResult): Integer;
 begin
@@ -78,21 +86,42 @@ begin
   end;
 end;
 
+{ one message per line; with MessageLang its text for readers in that language }
 procedure PrintMessages(var f: Text; const Msgs: TAbMessages);
 var
   i: Integer;
-  notes: string;
+  notes, sev, text, d, extra, relaxed: string;
+  de: Boolean;
 begin
+  de := MessageLang = 'de';
+
+  if de then begin
+    extra := 'zusätzliche Prüfung';
+    relaxed := 'herabgestuft: nicht an eine Behörde';
+  end else begin
+    extra := 'extra check';
+    relaxed := 'relaxed: not to a public authority';
+  end;
+
   for i := 0 to High(Msgs) do begin
     notes := '';
-    if Msgs[i].Origin = aboExtra then notes := 'extra check';
+    if Msgs[i].Origin = aboExtra then notes := extra;
     if Msgs[i].Relaxed then begin
       if notes <> '' then notes := notes + ', ';
-      notes := notes + 'relaxed: not to a public authority';
+      notes := notes + relaxed;
     end;
     if notes <> '' then notes := ' (' + notes + ')';
     // the level: a relaxed error is shown (and counted) as a warning
-    Writeln(f, '  [', SeverityNames[Msgs[i].Level], '] ', Msgs[i].Code, notes, ': ', Msgs[i].Text);
+    if de then sev := SeverityNamesDe[Msgs[i].Level] else sev := SeverityNames[Msgs[i].Level];
+    text := Msgs[i].Text;
+
+    if MessageLang <> '' then begin
+      text := TAbdecker.MessageText(Msgs[i], MessageLang);
+      d := TAbdecker.MessageDetail(Msgs[i], MessageLang);
+      if d <> '' then text := text + ' [' + d + ']';
+    end;
+
+    Writeln(f, '  [', sev, '] ', Msgs[i].Code, notes, ': ', text);
   end;
 end;
 
@@ -184,7 +213,7 @@ begin
   r := TAbdecker.Info(data, info, msgs);
 
   if o.Json then begin
-    Writeln(TAbdecker.InfoToJson(o.Positional[0], r, info, msgs));
+    Writeln(TAbdecker.InfoToJson(o.Positional[0], r, info, msgs, MessageLang));
   end else begin
     PrintInfoText(o.Positional[0], r, info, msgs);
   end;
@@ -328,7 +357,7 @@ begin
   r := TAbdecker.Check(data, inv, rep);
 
   if o.Json then begin
-    Writeln(TAbdecker.CheckToJson(o.Positional[0], r, inv, rep, o.Verbose));
+    Writeln(TAbdecker.CheckToJson(o.Positional[0], r, inv, rep, o.Verbose, MessageLang));
   end else begin
     PrintCheckText(o.Positional[0], r, inv, rep, o.Verbose);
   end;
@@ -507,7 +536,7 @@ begin
   end;
 
   r := TAbdecker.Load(data, inv, msgs);
-  if not WriteOutput(target, Utf8Bytes(TAbdecker.InvoiceToJson(o.Positional[0], r, inv, msgs) + #10)) then exit(2);
+  if not WriteOutput(target, Utf8Bytes(TAbdecker.InvoiceToJson(o.Positional[0], r, inv, msgs, MessageLang) + #10)) then exit(2);
 
   if target <> '-' then begin
     Writeln('Saved as ', target);
@@ -907,7 +936,7 @@ begin
 
   if o.Output = '' then begin
     if o.Json then begin
-      Writeln(TAbdecker.AttachmentsToJson(o.Positional[0], r, files, msgs));
+      Writeln(TAbdecker.AttachmentsToJson(o.Positional[0], r, files, msgs, false, MessageLang));
     end else begin
       PrintAttachmentsText(o.Positional[0], r, files, msgs);
     end;
@@ -956,7 +985,7 @@ begin
   end;
 
   if o.Json then begin
-    Writeln(TAbdecker.AttachmentsToJson(o.Positional[0], r, files, msgs));
+    Writeln(TAbdecker.AttachmentsToJson(o.Positional[0], r, files, msgs, false, MessageLang));
   end;
 
   result := 0;
@@ -1046,7 +1075,9 @@ begin
     exit(ExitCodeFor(r));
   end;
 
-  // the XML comes even with check findings; they decide the exit code
+  // the XML comes even with check findings; they decide the exit code. The
+  // infos of reading come first (e.g. a VAT amount taken as given)
+  PrintMessages(ErrOutput, msgs);
   r := TAbdecker.WriteCII(inv, xml, rep);
   PrintMessages(ErrOutput, rep.Messages);
 
