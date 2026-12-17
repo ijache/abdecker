@@ -17,12 +17,13 @@ if [ -z "$PASDOC" ]; then
 fi
 PASDOC=${PASDOC:-pasdoc}
 
-VERSION=$(sed -n "s/^ *AbdeckerVersion = '\(.*\)';.*/\1/p" source/abdecker.pas)
+# the title without the version: a new version then changes only abdecker.html
+# (the constant AbdeckerVersion), not every page
 OUT=docs/api
 
 # empty the folder (not remove it: an open folder cannot be removed on Windows)
 mkdir -p "$OUT"
 rm -rf "$OUT"/*
-"$PASDOC" --format html --output "$OUT" --title "abdecker $VERSION" \
+"$PASDOC" --format html --output "$OUT" --title "abdecker" \
   --exclude-generator --verbosity 1 source/abdecker.pas
 echo "API documentation in $OUT/index.html"
