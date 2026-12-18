@@ -48,7 +48,7 @@ uses
 
 const
   { The version of abdecker }
-  AbdeckerVersion = '0.8.0';
+  AbdeckerVersion = '0.8.1';
   { The author of abdecker }
   AbdeckerAuthor = 'Ingo Jache';
   { The source code repository }

@@ -72,6 +72,11 @@ type
     (400, 408, 411, 413, 500, 503). Code: a stable identifier, e.g. 'HTTP-TOO-LARGE'. }
   THttpErrorFunc = procedure(Status: Integer; const Code, Text: string; var Resp: THttpResponse);
 
+  { One line for the log (without line break), e.g. for a log file }
+  THttpLogProc = procedure(const Line: string);
+  { Called once the server listens }
+  THttpReadyProc = procedure;
+
   THttpOptions = record
     Host: string;            // IPv4 address, 'localhost' = 127.0.0.1
     Port: Integer;
@@ -81,6 +86,8 @@ type
     TimeoutMs: Integer;      // deadline per request, from accept
     Log: Boolean;            // one line per request on standard output
     Banner: string;          // printed once listening, if not empty
+    LogLine: THttpLogProc;   // where the banner and the log lines go; nil = standard output
+    Ready: THttpReadyProc;   // nil = none
   end;
 
 { Listens and serves until the process ends. Returns only if the server
@@ -529,8 +536,13 @@ begin
   LogLock.Enter;
 
   try
-    Writeln(FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), ' ', c.Remote, ' ', m, ' ', p, ' ', Status, ' ',
-      Ticks - c.Accepted, ' ms ', Bytes, ' bytes');
+    if Assigned(Opt.LogLine) then begin
+      Opt.LogLine(Format('%s %s %s %s %d %d ms %d bytes', [FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), c.Remote,
+        m, p, Status, Int64(Ticks - c.Accepted), Bytes]));
+    end else begin
+      Writeln(FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), ' ', c.Remote, ' ', m, ' ', p, ' ', Status, ' ',
+        Ticks - c.Accepted, ' ms ', Bytes, ' bytes');
+    end;
   finally
     LogLock.Leave;
   end;
@@ -898,7 +910,15 @@ begin
   end;
 
   if Opt.Banner <> '' then begin
-    Writeln(Opt.Banner);
+    if Assigned(Opt.LogLine) then begin
+      Opt.LogLine(Opt.Banner);
+    end else begin
+      Writeln(Opt.Banner);
+    end;
+  end;
+
+  if Assigned(Opt.Ready) then begin
+    Opt.Ready;
   end;
 
   // accept loop: runs until the process ends (Ctrl+C)

@@ -2,7 +2,7 @@
 status: 200 OK
 content-type: application/json; charset=utf-8
 body:
-  {"version": "0.8.0", "author": "Ingo Jache", "repository": "https://github.com/ijache/abdecker", "homepage": "https://abdecker.jache.de"}
+  {"version": "0.8.1", "author": "Ingo Jache", "repository": "https://github.com/ijache/abdecker", "homepage": "https://abdecker.jache.de"}
 == POST /info PDF
 status: 200 OK
 content-type: application/json; charset=utf-8
@@ -349,13 +349,13 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 8711 bytes, sha256 af5443bf49f688ab>
+  <text 15 lines, 8711 bytes, sha256 3daefd37e5655891>
 == POST /html?lang=en, without check
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 16 lines, 7563 bytes, sha256 64743708012b66ae>
+  <text 16 lines, 7563 bytes, sha256 dac5016bb161f30d>
 == POST /html?lang=fr
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -403,7 +403,7 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 11672 bytes, sha256 ca9ea9895ce8d215>
+  <text 15 lines, 11672 bytes, sha256 87c77def8131d165>
 == POST /html no invoice
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -419,7 +419,7 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 15586 bytes, sha256 e21e0d49df214bf4>
+  <text 15 lines, 15586 bytes, sha256 b3b6c0c281d54e2c>
 == POST /html?theme=blue
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -435,19 +435,19 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 14 lines, 8641 bytes, sha256 2b22ebd024ef7339>
+  <text 14 lines, 8641 bytes, sha256 a7df755c6b280c98>
 == POST /html?blocks=none
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 14 lines, 2852 bytes, sha256 499b1097403933ba>
+  <text 14 lines, 2852 bytes, sha256 691201aa336639de>
 == POST /html?blocks=
 status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 14 lines, 2852 bytes, sha256 499b1097403933ba>
+  <text 14 lines, 2852 bytes, sha256 691201aa336639de>
 == POST /html?blocks=header,foo
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -543,7 +543,7 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 279 lines, 181045 bytes, sha256 5df6e5a99eaf862d>
+  <text 279 lines, 181045 bytes, sha256 a8b369e9da963f43>
 == POST /detach?index=0 PDF
 status: 200 OK
 content-type: application/pdf
@@ -598,12 +598,12 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 155 lines, 7451 bytes, sha256 84cb3a76f7b2f519>
+  <text 155 lines, 7451 bytes, sha256 1d61830b0656769d>
 == POST /create?today=...&nr=...
 status: 200 OK
 content-type: application/xml
 body:
-  <text 110 lines, 5222 bytes, sha256 1c3ce5d86ac9c17a>
+  <text 110 lines, 5222 bytes, sha256 3d9326e44da11d53>
 == POST /create?today=not a date
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -633,19 +633,19 @@ status: 200 OK
 content-type: application/xml
 x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing."}]}
 body:
-  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
+  <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
 == POST /create?lang=de check errors
 status: 200 OK
 content-type: application/xml
 x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing.", "localText": "Die Rechnungsnummer fehlt."}]}
 body:
-  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
+  <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
 == POST /create shop invoice, VAT taken, paid
 status: 200 OK
 content-type: application/xml
 x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "JSON-VAT", "origin": "file", "group": "file", "text": "vat[1].vat: 3.24 taken as given, 3.23 calculated"}]}
 body:
-  <text 155 lines, 7241 bytes, sha256 32a3dba51c1a2e03>
+  <text 155 lines, 7241 bytes, sha256 70b5e38eb4535459>
 == POST /create attachment file
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -712,7 +712,7 @@ body:
 status: 200 OK
 content-type: application/xml
 body:
-  <text 287 lines, 106530 bytes, sha256 043931fbaf9a3572>
+  <text 287 lines, 106530 bytes, sha256 2ebaf9e21ee0cfa6>
 == POST /attach to a ZUGFeRD PDF
 status: 200 OK
 content-type: application/pdf

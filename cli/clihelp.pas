@@ -48,7 +48,7 @@ type
 const
   GroupNames: array[TCmdGroup] of string = ('Reading', 'Writing', 'Other');
 
-  Commands: array[0..13] of TCmdInfo = (
+  Commands: array[0..14] of TCmdInfo = (
     (Name: 'info'; Group: cgRead; Short: 'show format, profile and key data of an invoice';
       Synopsis: 'abdecker info <input.pdf|input.xml> [--json]'),
     (Name: 'check'; Group: cgRead; Short: 'check an invoice against EN 16931 and XRechnung';
@@ -73,6 +73,8 @@ const
       Synopsis: 'abdecker strip <input.pdf> [-o <output.pdf>] [-f]'),
     (Name: 'serve'; Group: cgOther; Short: 'run the REST/JSON server';
       Synopsis: 'abdecker serve [options]'),
+    (Name: 'service'; Group: cgOther; Short: 'run the server as a Windows service';
+      Synopsis: 'abdecker service <install|uninstall|start|stop|status> [options]'),
     (Name: 'help'; Group: cgOther; Short: 'show help for a command';
       Synopsis: 'abdecker help [<command>]'),
     (Name: 'version'; Group: cgOther; Short: 'show the version';
@@ -445,9 +447,47 @@ begin
   Opt('--quiet', 'no line per request on standard output');
   Heading('Exit codes');
   Writeln('  2  the server cannot start (e.g. the port is in use), or usage error');
+  Heading('As a service');
+  Writeln('  Windows: abdecker help service. Linux: systemd, see the README.');
   Heading('Examples');
   Writeln('  abdecker serve --port 8080');
   Writeln('  curl --data-binary @invoice.pdf http://127.0.0.1:8080/check');
+end;
+
+procedure HelpService;
+begin
+  Writeln('Runs "abdecker serve" as a Windows service: it starts with Windows, without');
+  Writeln('anyone logged on, and again after a crash. It runs as Local Service (network');
+  Writeln('only, no rights on the computer) and writes its log to');
+  Writeln('%ProgramData%\abdecker\serve.log. All but status need a terminal opened as');
+  Writeln('administrator.');
+  Writeln;
+  Writeln('  install     set the service up with the options below and start it; again:');
+  Writeln('              the new options, the service restarts');
+  Writeln('  uninstall   stop and remove the service');
+  Writeln('  start       start the service');
+  Writeln('  stop        stop the service');
+  Writeln('  status      whether it is installed and running, its command line, the log');
+  Writeln;
+  Writeln('A service must not run from a folder that users can write to: install abdecker');
+  Writeln('for all users (Program Files) and run "abdecker service install" from there.');
+  Writeln('The setup puts service-install.bat (and -uninstall, -start, -stop) next to the');
+  Writeln('exe (right click, "Run as administrator"). Never from the user folders');
+  Writeln('(C:\Users), not even with --force: the service cannot read there.');
+  Writeln;
+  Writeln('On Linux, run "abdecker serve" as a systemd service instead (see the README).');
+  Heading('Options');
+  Opt('--host, --port, ...', 'install: the options of serve (abdecker help serve);');
+  More('default 127.0.0.1, port 8080');
+  Opt('-f, --force', 'install: also from another protected folder');
+  Heading('Exit codes');
+  Writeln('  0  done; status: the service runs');
+  Writeln('  1  failed (e.g. no administrator rights); status: not installed or stopped');
+  Writeln('  2  usage error, or not on Windows');
+  Heading('Examples');
+  Writeln('  abdecker service install --port 8080');
+  Writeln('  abdecker service status');
+  Writeln('  abdecker service uninstall');
 end;
 
 procedure HelpHelp;
@@ -497,6 +537,8 @@ begin
     HelpStrip;
   end else if n = 'serve' then begin
     HelpServe;
+  end else if n = 'service' then begin
+    HelpService;
   end else if n = 'help' then begin
     HelpHelp;
   end else begin

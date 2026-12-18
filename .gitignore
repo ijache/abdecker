@@ -21,6 +21,10 @@ Win64/
 *.a
 lib/
 
+# Lazarus: session and backups of the IDE
+*.lps
+backup/
+
 # third-party test data (fetched by tools/fetch-testdata.sh)
 testdata/external/
 # official rule sets (reference, fetched by tools/fetch-testdata.sh)

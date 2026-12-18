@@ -15,7 +15,7 @@ unit commands;
 interface
 
 uses
-  abdecker;
+  abdecker, http;
 
 type
   { Parsed command line }
@@ -61,6 +61,8 @@ function RunHtml(const o: TCliOptions): Integer;
 function RunJson(const o: TCliOptions): Integer;
 function RunCreate(const o: TCliOptions): Integer;
 function RunServe(const o: TCliOptions): Integer;
+{ the options of the server from the command line, with the defaults (serve, service) }
+function ServeOptions(const o: TCliOptions): THttpOptions;
 
 implementation
 
@@ -70,7 +72,7 @@ uses
 {$ELSE}
   System.SysUtils,
 {$ENDIF}
-  cliutils, clihelp, http, serve;
+  cliutils, clihelp, serve;
 
 const
   SeverityNames: array[TAbSeverity] of string = ('Info', 'Warning', 'Error');
@@ -1102,13 +1104,18 @@ begin
 end;
 
 function RunServe(const o: TCliOptions): Integer;
-var
-  h: THttpOptions;
 begin
   if Length(o.Positional) <> 0 then begin
     exit(UsageError('serve'));
   end;
 
+  result := RunServer(ServeOptions(o), o.TestRoutes);
+end;
+
+function ServeOptions(const o: TCliOptions): THttpOptions;
+var
+  h: THttpOptions;
+begin
   h := Default(THttpOptions);
   h.Host := o.Host;
   if h.Host = '' then h.Host := '127.0.0.1';
@@ -1123,7 +1130,7 @@ begin
   h.TimeoutMs := o.Timeout * 1000;
   if h.TimeoutMs = 0 then h.TimeoutMs := 30000;
   h.Log := not o.Quiet;
-  result := RunServer(h, o.TestRoutes);
+  result := h;
 end;
 
 end.

@@ -34,7 +34,8 @@ uses
   sock_delphi in 'sock_delphi.pas',
 {$ENDIF}
   http in 'http.pas',
-  serve in 'serve.pas';
+  serve in 'serve.pas',
+  service in 'service.pas';
 
 function ParseArgs(out o: TCliOptions): Boolean;
 var
@@ -203,8 +204,8 @@ begin
 
   if not ParseArgs(o) then exit(UsageError(o.Command));
   MessageLang := o.Lang;
-  // serve: largest request (its own default); all others: largest input file
-  if (o.MaxSize > 0) and (o.Command <> 'serve') then MaxInputSize := Int64(o.MaxSize) * 1024 * 1024;
+  // serve, service: largest request (its own default); all others: largest input file
+  if (o.MaxSize > 0) and (o.Command <> 'serve') and (o.Command <> 'service') then MaxInputSize := Int64(o.MaxSize) * 1024 * 1024;
 
   if (o.Command = '-h') or (o.Command = '--help') then begin
     PrintOverview;
@@ -257,6 +258,8 @@ begin
     result := RunCreate(o);
   end else if o.Command = 'serve' then begin
     result := RunServe(o);
+  end else if o.Command = 'service' then begin
+    result := RunService(o);
   end else begin
     Writeln(ErrOutput, 'Unknown command "', o.Command, '". Run "abdecker help" for the list of commands.');
     result := 2;

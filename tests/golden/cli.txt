@@ -2,7 +2,7 @@
 $ abdecker 
 exit: 2
 stdout:
-  abdecker 0.8.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
+  abdecker 0.8.1 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
   
   Usage: abdecker <command> [arguments]
   
@@ -23,6 +23,7 @@ stdout:
   
   Other:
     serve         run the REST/JSON server
+    service       run the server as a Windows service
     help          show help for a command
     version       show the version
   
@@ -31,7 +32,7 @@ stdout:
 $ abdecker help
 exit: 0
 stdout:
-  abdecker 0.8.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
+  abdecker 0.8.1 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
   
   Usage: abdecker <command> [arguments]
   
@@ -52,6 +53,7 @@ stdout:
   
   Other:
     serve         run the REST/JSON server
+    service       run the server as a Windows service
     help          show help for a command
     version       show the version
   
@@ -60,7 +62,7 @@ stdout:
 $ abdecker --help
 exit: 0
 stdout:
-  abdecker 0.8.0 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
+  abdecker 0.8.1 - e-invoices (XRechnung, ZUGFeRD, Factur-X)
   
   Usage: abdecker <command> [arguments]
   
@@ -81,6 +83,7 @@ stdout:
   
   Other:
     serve         run the REST/JSON server
+    service       run the server as a Windows service
     help          show help for a command
     version       show the version
   
@@ -117,6 +120,9 @@ stdout:
   Exit codes:
     2  the server cannot start (e.g. the port is in use), or usage error
   
+  As a service:
+    Windows: abdecker help service. Linux: systemd, see the README.
+  
   Examples:
     abdecker serve --port 8080
     curl --data-binary @invoice.pdf http://127.0.0.1:8080/check
@@ -145,7 +151,7 @@ stderr:
 $ abdecker version
 exit: 0
 stdout:
-  abdecker 0.8.0 by Ingo Jache
+  abdecker 0.8.1 by Ingo Jache
   https://github.com/ijache/abdecker
   https://abdecker.jache.de
 == unknown command
@@ -823,21 +829,21 @@ stderr:
 $ abdecker attach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 0
 stdout:
-  <text 282 lines, 60697 bytes, sha256 6aaf7d751f96f435>
+  <text 282 lines, 60697 bytes, sha256 2b61566f6b252c53>
 == attach -o
 $ abdecker attach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf -o $OUT/attach.xml
 exit: 0
 stdout:
   1 file(s) attached, saved as $OUT/attach.xml
 file $OUT/attach.xml:
-  <text 282 lines, 60697 bytes, sha256 6aaf7d751f96f435>
+  <text 282 lines, 60697 bytes, sha256 2b61566f6b252c53>
 == attach invoice from stdin
 $ abdecker attach - testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf -o $OUT/attach-stdin.xml < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0
 stdout:
   1 file(s) attached, saved as $OUT/attach-stdin.xml
 file $OUT/attach-stdin.xml:
-  <text 282 lines, 60697 bytes, sha256 6aaf7d751f96f435>
+  <text 282 lines, 60697 bytes, sha256 2b61566f6b252c53>
 == attach file from stdin
 $ abdecker attach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml - < testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 2
@@ -874,19 +880,19 @@ exit: 0
 stdout:
   "ElektronRapport.pdf" removed, saved as $OUT/detach.xml
 file $OUT/detach.xml:
-  <text 279 lines, 181045 bytes, sha256 5df6e5a99eaf862d>
+  <text 279 lines, 181045 bytes, sha256 a8b369e9da963f43>
 == detach XML to stdout
 $ abdecker detach testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Elektron.cii.xml --index 1
 exit: 0
 stdout:
-  <text 279 lines, 1140267 bytes, sha256 c95234e692d559e6>
+  <text 279 lines, 1140267 bytes, sha256 de39c7e34b82cf21>
 == detach stdin
 $ abdecker detach - --index 1 -o $OUT/detach-stdin.xml < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Elektron.cii.xml
 exit: 0
 stdout:
   "Aufmass.png" removed, saved as $OUT/detach-stdin.xml
 file $OUT/detach-stdin.xml:
-  <text 279 lines, 1140267 bytes, sha256 c95234e692d559e6>
+  <text 279 lines, 1140267 bytes, sha256 de39c7e34b82cf21>
 == detach PDF -o
 $ abdecker detach testdata/external/corpus/corpus-master/ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Betriebskostenabrechnung.pdf --index 1 -o $OUT/detach.pdf
 exit: 0
@@ -1122,55 +1128,55 @@ stderr:
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
 exit: 0
 stdout:
-  <text 15 lines, 8711 bytes, sha256 af5443bf49f688ab>
+  <text 15 lines, 8711 bytes, sha256 3daefd37e5655891>
 == html -o
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf -o $OUT/page.html
 exit: 0
 stdout:
   Saved as $OUT/page.html
 file $OUT/page.html:
-  <text 15 lines, 8711 bytes, sha256 af5443bf49f688ab>
+  <text 15 lines, 8711 bytes, sha256 3daefd37e5655891>
 == html --lang en, without check
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml --lang en --blocks header,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer -o $OUT/page-en.html
 exit: 0
 stdout:
   Saved as $OUT/page-en.html
 file $OUT/page-en.html:
-  <text 16 lines, 7563 bytes, sha256 64743708012b66ae>
+  <text 16 lines, 7563 bytes, sha256 dac5016bb161f30d>
 == html with check findings
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml -o $OUT/page-teil.html
 exit: 0
 stdout:
   Saved as $OUT/page-teil.html
 file $OUT/page-teil.html:
-  <text 16 lines, 10521 bytes, sha256 936714a720831807>
+  <text 16 lines, 10521 bytes, sha256 a4951e836536478b>
 == html check findings, en
 $ abdecker html testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang en --blocks check
 exit: 0
 stdout:
-  <text 14 lines, 6832 bytes, sha256 12c88ed8bb98c84c>
+  <text 14 lines, 6832 bytes, sha256 df6e4f8bcfc2e219>
 == html check findings, blocks with spaces and capitals
 $ abdecker html testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang en --blocks  Check 
 exit: 0
 stdout:
-  <text 14 lines, 6832 bytes, sha256 12c88ed8bb98c84c>
+  <text 14 lines, 6832 bytes, sha256 df6e4f8bcfc2e219>
 == html stdin
 $ abdecker html - < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0
 stdout:
-  <text 15 lines, 14917 bytes, sha256 8d07336031ba911f>
+  <text 15 lines, 14917 bytes, sha256 c055fac643b1f43a>
 == html payment only
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,check,payment,footer -o $OUT/pay.html
 exit: 0
 stdout:
   Saved as $OUT/pay.html
 file $OUT/pay.html:
-  <text 15 lines, 11672 bytes, sha256 ca9ea9895ce8d215>
+  <text 15 lines, 11672 bytes, sha256 87c77def8131d165>
 == html payment only, en
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,payment,footer --lang en
 exit: 0
 stdout:
-  <text 15 lines, 8848 bytes, sha256 bb19146891c8674a>
+  <text 15 lines, 8848 bytes, sha256 2a3c0fec706b1d5e>
 == html no invoice
 $ abdecker html testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 1
@@ -1181,7 +1187,7 @@ stderr:
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --theme dark
 exit: 0
 stdout:
-  <text 15 lines, 15586 bytes, sha256 e21e0d49df214bf4>
+  <text 15 lines, 15586 bytes, sha256 b3b6c0c281d54e2c>
 == html --theme invalid
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --theme blue
 exit: 2
@@ -1195,12 +1201,12 @@ exit: 0
 stdout:
   Saved as $OUT/blocks.html
 file $OUT/blocks.html:
-  <text 14 lines, 8641 bytes, sha256 2b22ebd024ef7339>
+  <text 14 lines, 8641 bytes, sha256 a7df755c6b280c98>
 == html --blocks none
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks none
 exit: 0
 stdout:
-  <text 14 lines, 2852 bytes, sha256 499b1097403933ba>
+  <text 14 lines, 2852 bytes, sha256 691201aa336639de>
 == html --blocks unknown
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --blocks header,foo
 exit: 2
@@ -1276,14 +1282,14 @@ stderr:
 $ abdecker create templates/xrechnung.json
 exit: 0
 stdout:
-  <text 155 lines, 7451 bytes, sha256 84cb3a76f7b2f519>
+  <text 155 lines, 7451 bytes, sha256 1d61830b0656769d>
 == create -o
 $ abdecker create templates/cash-discount.json -o $OUT/create.xml
 exit: 0
 stdout:
   Saved as $OUT/create.xml
 file $OUT/create.xml:
-  <text 158 lines, 7558 bytes, sha256 27e869dc5856402d>
+  <text 158 lines, 7558 bytes, sha256 2bd9ec5d298ba9be>
 == create -o existing
 $ abdecker create templates/cash-discount.json -o $OUT/exists.xml
 exit: 2
@@ -1295,7 +1301,7 @@ exit: 0
 stdout:
   Saved as $OUT/minimal.xml
 file $OUT/minimal.xml:
-  <text 147 lines, 6930 bytes, sha256 520a61a271b3b03f>
+  <text 147 lines, 6930 bytes, sha256 84cacabf0f755a0f>
 == create --today not a date
 $ abdecker create templates/minimal.json --today 14.11.2026
 exit: 2
@@ -1313,14 +1319,14 @@ exit: 0
 stdout:
   Saved as $OUT/create-stdin.xml
 file $OUT/create-stdin.xml:
-  <text 160 lines, 7690 bytes, sha256 9adaea4a8dd6efa4>
+  <text 160 lines, 7690 bytes, sha256 38769015a8de214d>
 == create --vars and --var
 $ abdecker create tests/create/placeholders.json --vars tests/create/vars.json --var nr=2026-1000 --today 2026-11-14 -o $OUT/vars.xml
 exit: 0
 stdout:
   Saved as $OUT/vars.xml
 file $OUT/vars.xml:
-  <text 110 lines, 5230 bytes, sha256 903fc27f8dc24c0b>
+  <text 110 lines, 5230 bytes, sha256 d5ec0b7dd63cfe86>
 == create missing variable
 $ abdecker create tests/create/placeholders.json --today 2026-11-14
 exit: 1
@@ -1361,14 +1367,14 @@ stderr:
     [Error] BR-02: Invoice number (BT-1) is missing.
   Check: 1 error(s), 0 warning(s)
 file $OUT/check.xml:
-  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
+  <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
 == create attachment file
 $ abdecker create tests/create/with-file.json -o $OUT/with-file.xml
 exit: 0
 stdout:
   Saved as $OUT/with-file.xml
 file $OUT/with-file.xml:
-  <text 107 lines, 50825 bytes, sha256 85aeb7f02bcfa3ff>
+  <text 107 lines, 50825 bytes, sha256 053eff11278383e4>
 == create, not to an authority: BR-DE-15 relaxed to a warning, exit 0
 $ abdecker create tests/create/no-buyer-reference.json -o $OUT/relaxed.xml
 exit: 0
@@ -1377,7 +1383,7 @@ stdout:
 stderr:
     [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
 file $OUT/relaxed.xml:
-  <text 154 lines, 7386 bytes, sha256 8cf544f61d1fe57b>
+  <text 154 lines, 7386 bytes, sha256 58e901fb0e70475b>
 == create without input
 $ abdecker create
 exit: 2
@@ -1392,7 +1398,7 @@ stdout:
 stderr:
     [Info] JSON-VAT: vat[1].vat: 3.24 taken as given, 3.23 calculated
 file $OUT/shop.xml:
-  <text 155 lines, 7241 bytes, sha256 32a3dba51c1a2e03>
+  <text 155 lines, 7241 bytes, sha256 70b5e38eb4535459>
 == create --lang de: errors and infos in German
 $ abdecker create tests/create/check-errors.json --lang de -o $OUT/check-de.xml
 exit: 1
@@ -1402,7 +1408,7 @@ stderr:
     [Fehler] BR-02: Die Rechnungsnummer fehlt.
   Check: 1 error(s), 0 warning(s)
 file $OUT/check-de.xml:
-  <text 100 lines, 4779 bytes, sha256 08f1105044d196a6>
+  <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
 == serve with input
 $ abdecker serve testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
 exit: 2
@@ -1435,3 +1441,64 @@ $ abdecker serve --host example.org --port 1
 exit: 2
 stderr:
   Error: invalid address "example.org" (IPv4 expected, e.g. 127.0.0.1 or 0.0.0.0)
+== help service
+$ abdecker help service
+exit: 0
+stdout:
+  Usage: abdecker service <install|uninstall|start|stop|status> [options]
+  
+  Runs "abdecker serve" as a Windows service: it starts with Windows, without
+  anyone logged on, and again after a crash. It runs as Local Service (network
+  only, no rights on the computer) and writes its log to
+  %ProgramData%\abdecker\serve.log. All but status need a terminal opened as
+  administrator.
+  
+    install     set the service up with the options below and start it; again:
+                the new options, the service restarts
+    uninstall   stop and remove the service
+    start       start the service
+    stop        stop the service
+    status      whether it is installed and running, its command line, the log
+  
+  A service must not run from a folder that users can write to: install abdecker
+  for all users (Program Files) and run "abdecker service install" from there.
+  The setup puts service-install.bat (and -uninstall, -start, -stop) next to the
+  exe (right click, "Run as administrator"). Never from the user folders
+  (C:\Users), not even with --force: the service cannot read there.
+  
+  On Linux, run "abdecker serve" as a systemd service instead (see the README).
+  
+  Options:
+    --host, --port, ...     install: the options of serve (abdecker help serve);
+                            default 127.0.0.1, port 8080
+    -f, --force             install: also from another protected folder
+  
+  Exit codes:
+    0  done; status: the service runs
+    1  failed (e.g. no administrator rights); status: not installed or stopped
+    2  usage error, or not on Windows
+  
+  Examples:
+    abdecker service install --port 8080
+    abdecker service status
+    abdecker service uninstall
+== service without subcommand
+$ abdecker service
+exit: 2
+stderr:
+  Usage: abdecker service <install|uninstall|start|stop|status> [options]
+  Run "abdecker help service" for details.
+== service unknown subcommand
+$ abdecker service restart
+exit: 2
+stderr:
+  Error: unknown subcommand "restart"
+  Usage: abdecker service <install|uninstall|start|stop|status> [options]
+  Run "abdecker help service" for details.
+== service status with an option of serve
+$ abdecker service status --port 8080
+exit: 2
+stderr:
+  Error: the options of serve go with "service install"
+  Usage: abdecker service <install|uninstall|start|stop|status> [options]
+  Run "abdecker help service" for details.

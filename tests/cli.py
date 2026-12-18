@@ -245,6 +245,13 @@ CASES = [
     ('serve --port not a number', ['serve', '--port', 'x'], None, []),
     ('serve --workers without value', ['serve', '--workers'], None, []),
     ('serve --host invalid', ['serve', '--host', 'example.org', '--port', '1'], None, []),
+
+    # service: only what is the same everywhere (the service itself needs Windows and
+    # administrator rights: by hand)
+    ('help service', ['help', 'service'], None, []),
+    ('service without subcommand', ['service'], None, []),
+    ('service unknown subcommand', ['service', 'restart'], None, []),
+    ('service status with an option of serve', ['service', 'status', '--port', '8080'], None, []),
 ]
 
 

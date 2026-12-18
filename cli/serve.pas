@@ -678,7 +678,12 @@ begin
     [AbdeckerVersion, o.Host, o.Port, o.Workers, o.QueueSize, o.MaxBody div (1024 * 1024), o.TimeoutMs div 1000]);
 
   if not HttpServe(o, HandleRequest, HttpError, err) then begin
-    Writeln(ErrOutput, 'Error: ', err);
+    if Assigned(o.LogLine) then begin
+      o.LogLine('Error: ' + err);
+    end else begin
+      Writeln(ErrOutput, 'Error: ', err);
+    end;
+
     exit(2);
   end;
 

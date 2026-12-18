@@ -79,12 +79,18 @@ uses
   console. Redirected to a pipe or file, both are buffered in 128-byte blocks,
   so stdout and stderr lines get cut and interleaved (e.g. with 2>&1). Make
   them flush after each line there, too. Both are opened lazily on the first
-  write, which would reset FlushFunc, so open them here first. }
+  write, which would reset FlushFunc, so open them here first.
+  Without standard handles (a Windows service) Rewrite fails: then leave the
+  file as it is. Raising here, before the program's try, ended the service
+  process at once (IJ's test, 2026-12-18: "did not respond in time"). }
 procedure FlushEachLine(var f: Text);
 begin
   if TTextRec(f).Mode <> fmOutput then begin
     TTextRec(f).Flags := tfCRLF * Byte(DefaultTextLineBreakStyle);
+    {$I-}
     Rewrite(f);
+    {$I+}
+    if IOResult <> 0 then exit;
   end;
 
   TTextRec(f).FlushFunc := TTextRec(f).InOutFunc;

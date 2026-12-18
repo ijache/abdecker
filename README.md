@@ -9,7 +9,7 @@ beyond the RTL.
 - **A library** for Delphi and FPC, no dependencies beyond the RTL
 - **A command line tool** that offers every function from the shell
 - **A web service** that offers every function as a REST API
-- **Status:** 0.8.0. Tested against more than 300 invoices from public test corpora, on
+- **Status:** 0.8.1. Tested against more than 300 invoices from public test corpora, on
   Windows and Linux, with Delphi and FPC.
 
 ## Features
@@ -42,7 +42,7 @@ up to 256 MB (`--max-size <MB>`), `serve` requests up to 50 MB.
 
 ```text
 source/     the library (uses abdecker is all you need)
-cli/        command line tool and HTTP service
+cli/        command line tool and HTTP service; service-*.bat set it up as a Windows service
 data/       check rules, their texts (English, German), code lists, OpenAPI description
             (source of generated code)
 templates/  templates in the JSON invoice format
@@ -56,6 +56,8 @@ tools/      fetch test data, generate code from data/, build the API documentati
 
 Windows with Delphi 12: `build.bat`. With Free Pascal 3.2.2 (Linux, macOS, Windows 64 bit
 from Git Bash): `sh build-fpc.sh`. Both put `abdecker` and `abdeckertests` into `bin/`.
+In Lazarus: open `cli/abdeckercli.lpi` (build modes Release and Debug), output
+`bin/abdecker`.
 
 ```text
 sh tools/fetch-testdata.sh    (once, about 150 MB)
@@ -116,25 +118,37 @@ curl --data-binary @invoice.pdf http://127.0.0.1:8080/check
 (interface: http://127.0.0.1:8080/docs and /openapi.json)
 ```
 
-## abdecker serve as a Windows service
+## abdecker serve as a service
 
-`abdecker.exe` is a plain console program, so `sc create` alone is not enough. It runs as a
-service through a wrapper such as [NSSM](https://nssm.cc) (as administrator):
+**Windows:** `abdecker service` sets the server up as a Windows service (start with Windows,
+restart after a crash, running as Local Service, log in `%ProgramData%\abdecker\serve.log`).
+A service must not run from a folder users can write to, so install abdecker for all users
+(Program Files). The setup then puts `service-install.bat`, `service-uninstall.bat`,
+`service-start.bat` and `service-stop.bat` next to the exe, to run with a right click,
+"Run as administrator" (options of serve, such as another port, go into
+`service-install.bat`). By hand, in a terminal opened as administrator:
 
 ```text
-nssm install abdecker C:\abdecker\abdecker.exe serve --port 8080
-nssm set abdecker AppStdout C:\abdecker\serve.log
-nssm start abdecker
+abdecker service install --port 8080
+abdecker service status
+abdecker service uninstall
 ```
 
-Without an extra program, the Task Scheduler does it (start at boot, PowerShell as
-administrator):
+**Linux:** with systemd, e.g. `/etc/systemd/system/abdecker.service`, then
+`systemctl enable --now abdecker`:
 
-```powershell
-$a = New-ScheduledTaskAction -Execute 'C:\abdecker\abdecker.exe' -Argument 'serve --port 8080 --quiet'
-$s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0
-Register-ScheduledTask abdecker -Action $a -Trigger (New-ScheduledTaskTrigger -AtStartup) -Settings $s -User SYSTEM
-Start-ScheduledTask abdecker
+```ini
+[Unit]
+Description=abdecker REST/JSON server for e-invoices
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/abdecker serve --port 8080
+DynamicUser=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
 ```
 
 By default the server listens on 127.0.0.1 only and has neither authentication nor TLS. If
