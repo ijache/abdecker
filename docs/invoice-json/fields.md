@@ -10,7 +10,7 @@ Overview:
 ```text
 profile  type  number  issueDate  currency  buyerReference  orderReference
 period { start, end }  deliveryDate  precedingInvoice { number, issueDate }  note
-dueDate  paymentTerms  cashDiscount { days, percent }
+dueDate  paymentTerms  cashDiscount { days, percent }  paidBy  cardNumber
 seller { name, street, line2, postcode, city, country, vatId, taxNumber, id, legalInfo,
          contact { name, phone, email }, electronicAddress, iban, bic, accountName }
 buyer { name, street, line2, postcode, city, country, vatId, electronicAddress }
@@ -45,11 +45,13 @@ requires it on every invoice. So give `period` for a period or `deliveryDate` fo
 
 | Field | Meaning | BT/BG | Mandatory / default |
 | --- | --- | --- | --- |
-| `dueDate` | due date | BT-9 | `dueDate` or `paymentTerms` (EN 16931, BR-CO-25) |
+| `dueDate` | due date | BT-9 | `dueDate` or `paymentTerms` (EN 16931, BR-CO-25); not with `paidBy` |
 | `paymentTerms` | payment terms as text | BT-20 | |
 | `cashDiscount.days` | cash discount period in days (whole number from 1) | in BT-20 | mandatory in the object |
 | `cashDiscount.percent` | cash discount rate in percent | in BT-20 | mandatory in the object |
-| `seller.iban` | account for the credit transfer | BT-84 | mandatory, except for a correction that is offset |
+| `paidBy` | already paid in full, and how: `"cash"`, `"card"`, `"paypal"`, `"transfer"`; see below | BT-81, BT-113 | |
+| `cardNumber` | with `"paidBy": "card"`: the last 4 to 6 digits of the card | BT-87 | |
+| `seller.iban` | account for the credit transfer | BT-84 | mandatory, except for a correction that is offset and with `paidBy` other than `"transfer"` |
 | `seller.bic` | BIC | BT-86 | only with `iban` |
 | `seller.accountName` | account holder | BT-85 | only with `iban` |
 
@@ -57,6 +59,22 @@ Payment is by **credit transfer** (payment means 58) to `seller.iban`. A **corre
 without `seller.iban` is **offset** (payment means 97, no bank account); how, is said in
 `paymentTerms`, e.g. "We offset the amount against invoice 2026-0815." A refund by credit
 transfer to the customer is not part of the format.
+
+**Already paid** (cash at the counter, card, PayPal, payment in advance): `paidBy` says how.
+The invoice is then paid in full: abdecker sets `totals.prepaid` (BT-113) to the gross
+total, the amount due is 0.00, and `dueDate` and `cashDiscount` are not allowed. For a
+partial payment leave out `paidBy` and give `totals.prepaid` (see [Totals](#totals-totals)).
+
+| `paidBy` | Payment means (BT-81) | Notes |
+| --- | --- | --- |
+| `"cash"` | 10 cash | |
+| `"card"` | 48 bank card with `cardNumber`, otherwise ZZZ (mutually defined) with the text "Kartenzahlung" (BT-82) | XRechnung requires the card information for 48 (BR-DE-24-a); `cardNumber` is the last 4 to 6 digits, as on the card receipt, never the whole number (BR-51) |
+| `"paypal"` | 68 online payment service, with the text "PayPal" (BT-82) | |
+| `"transfer"` | 58 SEPA credit transfer (payment in advance) | needs `seller.iban` |
+
+`seller.iban` is only written with `"transfer"`: with a card XRechnung forbids it
+(BR-DE-24-b), and otherwise it would invite paying twice. So the same `seller` fits every
+invoice.
 
 From `cashDiscount` abdecker writes the line that XRechnung prescribes for a cash discount
 at the end of `paymentTerms`, e.g. `#SKONTO#TAGE=10#PROZENT=2.00#`. The sentence for people
@@ -236,6 +254,9 @@ A fully paid invoice has the amount due 0.00 and needs neither `dueDate` nor
 "totals": { "prepaid": 238.00 }
 ```
 
+Shorter, and with the payment means: `"paidBy": "cash"` (see [Payment](#payment)); a given
+`prepaid` must then be the gross total.
+
 ## What each case requires
 
 Three sources have a say: **EN 16931**, the European standard (mandatory fields and
@@ -251,8 +272,8 @@ Always, so already for the shortest invoice ([minimal](../../templates/minimal.j
   `price` and (with `"standard"`) `vat`
 - `seller.name` and `buyer.name`, plus the addresses (`street`, `postcode`, `city`)
 - `seller.vatId` or `seller.taxNumber`
-- `seller.iban` (credit transfer) or `"type": "correction"` (offset)
-- `dueDate` or `paymentTerms`
+- `seller.iban` (credit transfer), `"type": "correction"` (offset) or `paidBy` (already paid)
+- `dueDate` or `paymentTerms`, unless the invoice is paid
 - `period` or `deliveryDate`
 
 In addition, depending on the case:
@@ -263,6 +284,7 @@ In addition, depending on the case:
 | Reverse charge | `"vatMode": "reverse-charge"`, `buyer.vatId`, no `vat` on the lines |
 | Small business | `"vatMode": "small-business"`, no `vat` on the lines |
 | Corrected invoice | `"type": "correction"`, `precedingInvoice` with number and date of the corrected invoice |
+| Already paid | `paidBy`; with `"transfer"` also `seller.iban`; no `dueDate`, no `cashDiscount` |
 | GmbH, AG | `seller.legalInfo` |
 
 The templates except `minimal` also meet the XRechnung rules; take one of them and you have

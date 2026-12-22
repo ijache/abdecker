@@ -1,0 +1,22 @@
+{
+  "number": "2026-0412",
+  "issueDate": "2026-11-14",
+  "buyerReference": "Werkstattauftrag 0412",
+  "deliveryDate": "2026-11-14",
+  "paidBy": "cash",
+  "paymentTerms": "Bar bezahlt bei Abholung.",
+  "seller": {
+    "name": "Radwerk Muster", "street": "Hauptstraße 12", "postcode": "12345", "city": "Musterstadt",
+    "vatId": "DE123456788",
+    "contact": { "name": "Max Muster", "phone": "+49 30 2345678", "email": "werkstatt@radwerk-muster.de" },
+    "electronicAddress": "werkstatt@radwerk-muster.de"
+  },
+  "buyer": {
+    "name": "Kunde AG", "street": "Industriestraße 99", "postcode": "54321", "city": "Großstadt",
+    "electronicAddress": "eingangsrechnungen@kunde.example"
+  },
+  "lines": [
+    { "name": "Inspektion Dienstrad",   "quantity": 1, "unit": "lump",  "price": 59.00, "vat": 19 },
+    { "name": "Bremsbeläge vorn",       "quantity": 2, "unit": "piece", "price": 14.90, "vat": 19 }
+  ]
+}

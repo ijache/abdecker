@@ -494,7 +494,9 @@ begin
   else if Code = '57' then result := Pick('Dauerauftrag|Standing agreement', En)
   else if Code = '58' then result := Pick('SEPA-Überweisung|SEPA credit transfer', En)
   else if Code = '59' then result := Pick('SEPA-Lastschrift|SEPA direct debit', En)
+  else if Code = '68' then result := Pick('Online-Bezahldienst|Online payment service', En)
   else if Code = '97' then result := Pick('Verrechnung|Clearing between partners', En)
+  else if Code = 'ZZZ' then result := Pick('Vereinbart|Mutually defined', En)
   else result := '';
 end;
 

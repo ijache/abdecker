@@ -74,6 +74,7 @@ recipient accepts.
 | [small-business](../../templates/small-business.json) | small business (§ 19 UStG) | `"vatMode": "small-business"`, tax number instead of VAT ID, `deliveryDate` instead of `period` |
 | [cash-discount](../../templates/cash-discount.json) | cash discount (Skonto) | `cashDiscount` in addition to `paymentTerms` |
 | [correction](../../templates/correction.json) | corrected invoice | `"type": "correction"` with **positive** amounts, `precedingInvoice`; without IBAN: offset |
+| [paid](../../templates/paid.json) | already paid, e.g. cash at the counter | `"paidBy": "cash"`; no IBAN, no due date |
 
 ## Basic rules
 
@@ -108,7 +109,8 @@ The JSON holds only what only the seller can know. abdecker adds:
   and what is already paid you can set yourself (`vat`, `totals.prepaid`; see
   [fields](fields.md#vat-amounts-vat))
 - payment means: credit transfer (58) if `seller.iban` is given; for a correction without
-  IBAN, offset (97)
+  IBAN, offset (97); for an invoice already paid as `paidBy` says (cash, card, PayPal,
+  payment in advance; see [fields](fields.md#payment))
 - VAT category per line; for reverse charge and small businesses also the exemption reason
   (text, for reverse charge also the code `VATEX-EU-AE`)
 - the specification identifier matching the profile, and the Peppol business process

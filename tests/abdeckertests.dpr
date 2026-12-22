@@ -3445,6 +3445,66 @@ begin
   Check((r = abInvalidData) and (Pos('must not be negative', MsgTexts(msgs)) > 0), 'Erstellen: negativ bezahlt',
     MsgTexts(msgs));
 
+  // paidBy: paid in full; the IBAN only for a credit transfer
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "cash"']), inv, msgs);
+  Check((r = abOK) and (inv.Payment.MeansCode = '10') and (Length(inv.Payment.Accounts) = 0) and
+    (inv.Totals.Prepaid.ToString = '11.90') and (inv.Totals.DuePayable.ToString = '0.00'), 'Erstellen: bar bezahlt',
+    MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  s := TEncoding.UTF8.GetString(xml);
+  Check((rep.Errors = 0) and (Pos('<ram:TypeCode>10</ram:TypeCode>', s) > 0) and (Pos('IBANID', s) = 0) and
+    (Pos('<ram:TotalPrepaidAmount>11.90</ram:TotalPrepaidAmount>', s) > 0), 'Erstellen: bar bezahlt im XML', Codes(rep));
+  r := FromJson(StringReplace(Format(Base, [Line1, ', "paidBy": "cash"']), ', "iban": "DE02120300000000202051"', '',
+    []), inv, msgs);
+  Check(r = abOK, 'Erstellen: bar bezahlt ohne IBAN', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "cash", "totals": {"prepaid": 11.90, "due": 0}']), inv, msgs);
+  Check(r = abOK, 'Erstellen: bar bezahlt, Beträge zur Kontrolle', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "cash", "totals": {"prepaid": 5}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('with paidBy the invoice is paid in full', MsgTexts(msgs)) > 0),
+    'Erstellen: bar bezahlt, aber nur angezahlt', MsgTexts(msgs));
+
+  // card: without the last digits ZZZ (XRechnung wants the card information for 48)
+  s := StringReplace(Format(Base, [Line1, ', "paidBy": "card"']), '{"number"', '{"profile": "xrechnung", "number"', []);
+  r := FromJson(s, inv, msgs);
+  Check((r = abOK) and (inv.Payment.MeansCode = 'ZZZ') and (inv.Payment.MeansText = 'Kartenzahlung') and
+    (Length(inv.Payment.Accounts) = 0), 'Erstellen: Karte ohne Ziffern', MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  Check((Pos('BR-DE-23', Codes(rep)) = 0) and (Pos('BR-DE-24', Codes(rep)) = 0) and (Pos('BR-CL-16', Codes(rep)) = 0),
+    'Erstellen: Karte ohne Ziffern als XRechnung', Codes(rep));
+  r := FromJson(StringReplace(s, '"paidBy": "card"', '"paidBy": "card", "cardNumber": "4711"', []), inv, msgs);
+  Check((r = abOK) and (inv.Payment.MeansCode = '48') and (inv.Payment.CardNumber = '4711') and
+    (Length(inv.Payment.Accounts) = 0), 'Erstellen: Karte mit Ziffern', MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  Check((Pos('BR-DE-23', Codes(rep)) = 0) and (Pos('BR-DE-24', Codes(rep)) = 0) and (Pos('BR-51', Codes(rep)) = 0) and
+    (Pos('<ram:ApplicableTradeSettlementFinancialCard>', TEncoding.UTF8.GetString(xml)) > 0),
+    'Erstellen: Karte mit Ziffern als XRechnung', Codes(rep));
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "card", "cardNumber": "4111111111111111"']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('cardNumber: the last 4 to 6 digits', MsgTexts(msgs)) > 0) and
+    (Pos('4111', MsgTexts(msgs)) = 0), 'Erstellen: ganze Kartennummer abgelehnt, nicht wiederholt', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "cardNumber": "4711"']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('cardNumber: only with "paidBy": "card"', MsgTexts(msgs)) > 0),
+    'Erstellen: Kartenziffern ohne Karte', MsgTexts(msgs));
+
+  // PayPal, transfer in advance, wrong values
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "paypal"']), inv, msgs);
+  Check((r = abOK) and (inv.Payment.MeansCode = '68') and (inv.Payment.MeansText = 'PayPal') and
+    (Length(inv.Payment.Accounts) = 0), 'Erstellen: PayPal', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "transfer"']), inv, msgs);
+  Check((r = abOK) and (inv.Payment.MeansCode = '58') and (Length(inv.Payment.Accounts) = 1) and
+    (inv.Totals.DuePayable.ToString = '0.00'), 'Erstellen: Vorkasse', MsgTexts(msgs));
+  r := FromJson(StringReplace(Format(Base, [Line1, ', "paidBy": "transfer"']), ', "iban": "DE02120300000000202051"',
+    '', []), inv, msgs);
+  Check((r = abInvalidData) and (Pos('seller.iban: required with "paidBy": "transfer"', MsgTexts(msgs)) > 0),
+    'Erstellen: Vorkasse ohne IBAN', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "bitcoin"']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('paidBy: "bitcoin": expected', MsgTexts(msgs)) > 0),
+    'Erstellen: unbekannte Zahlungsart', MsgTexts(msgs));
+  r := FromJson(Format(Base, [Line1, ', "paidBy": "cash", "dueDate": "2026-11-30", ' +
+    '"cashDiscount": {"days": 10, "percent": 2}']), inv, msgs);
+  Check((r = abInvalidData) and (Pos('dueDate: not with paidBy', MsgTexts(msgs)) > 0) and
+    (Pos('cashDiscount: not with paidBy', MsgTexts(msgs)) > 0), 'Erstellen: bezahlt mit Fälligkeit und Skonto',
+    MsgTexts(msgs));
+
   // messages for readers in the JSON: localText with a language only
   r := FromJson(Format(Base, [Line1, ', "totals": {"vat": 1.91}']), inv, msgs);
   s := TAbdecker.MessagesToJson(r, msgs);

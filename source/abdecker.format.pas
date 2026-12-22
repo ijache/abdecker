@@ -53,9 +53,10 @@ const
   ReasonReverseCharge = 'Steuerschuldnerschaft des Leistungsempfängers';
   ReasonSmallBusiness = 'Kleinunternehmer gemäß § 19 UStG';
 
-  RootFields: array[0..20] of string = ('profile', 'type', 'number', 'issueDate', 'currency',
+  RootFields: array[0..22] of string = ('profile', 'type', 'number', 'issueDate', 'currency',
     'buyerReference', 'orderReference', 'period', 'deliveryDate', 'precedingInvoice', 'note', 'dueDate',
-    'paymentTerms', 'cashDiscount', 'seller', 'buyer', 'vatMode', 'lines', 'attachments', 'vat', 'totals');
+    'paymentTerms', 'cashDiscount', 'paidBy', 'cardNumber', 'seller', 'buyer', 'vatMode', 'lines', 'attachments',
+    'vat', 'totals');
   SellerFields: array[0..14] of string = ('name', 'street', 'line2', 'postcode', 'city', 'country', 'vatId',
     'taxNumber', 'id', 'legalInfo', 'contact', 'electronicAddress', 'iban', 'bic', 'accountName');
   BuyerFields: array[0..7] of string = ('name', 'street', 'line2', 'postcode', 'city', 'country', 'vatId',
@@ -848,17 +849,30 @@ begin
   end;
 end;
 
-{ totals.prepaid (BT-113): already paid; the amount due is what is left }
-procedure ApplyPrepaid(var r: TFormatReader; Root: Integer; var Inv: TEInvoice);
+{ totals.prepaid (BT-113): already paid; the amount due is what is left. With
+  paidBy (PaidInFull) the gross total, given or not }
+procedure ApplyPrepaid(var r: TFormatReader; Root: Integer; PaidInFull: Boolean; var Inv: TEInvoice);
 var
   p: Integer;
   given: TAbDecimal;
 begin
   p := TotalsNode(r, Root);
   given := GivenAmount(r, p, 'totals', 'prepaid');
-  if not given.Present then exit;
 
-  if given.Sign < 0 then begin
+  if not given.Present then begin
+    if PaidInFull then begin
+      Inv.Totals.Prepaid := Inv.Totals.TaxInclusive;
+      SumTotals(Inv);
+    end;
+
+    exit;
+  end;
+
+  if PaidInFull and not given.Equals(Inv.Totals.TaxInclusive) then begin
+    r.Err(r.Doc.Member(p, 'prepaid'), 'JSON-VALUE', 'totals.prepaid', Format('%s given, but with paidBy the ' +
+      'invoice is paid in full (gross total %s); for a partial payment leave out paidBy',
+      [given.ToString, Inv.Totals.TaxInclusive.ToString]));
+  end else if given.Sign < 0 then begin
     r.Err(r.Doc.Member(p, 'prepaid'), 'JSON-VALUE', 'totals.prepaid', given.ToString + ': must not be negative');
   end else if (Inv.Totals.TaxInclusive.Sign >= 0) and (given.Compare(Inv.Totals.TaxInclusive) > 0) then begin
     r.Err(r.Doc.Member(p, 'prepaid'), 'JSON-VALUE', 'totals.prepaid', Format('%s is more than the gross total %s',
@@ -894,12 +908,69 @@ begin
   One('due', Inv.Totals.DuePayable);
 end;
 
+{ paidBy: the invoice is paid in full (ApplyPrepaid), by cash (10), card,
+  PayPal (68, online payment service) or credit transfer in advance (58, to
+  seller.iban). Card: with the last digits of the card 48 and the card
+  information (BG-18); without them ZZZ (mutually defined) and a text, since
+  XRechnung requires the card information for 48 (BR-DE-24-a). The account of
+  the seller is only written for a credit transfer: with a card XRechnung
+  forbids it (BR-DE-24-b), otherwise it would invite paying twice. }
+procedure ReadPaidBy(var r: TFormatReader; Root: Integer; const PaidBy: string; var Inv: TEInvoice);
+var
+  card: string;
+  i: Integer;
+  digits: Boolean;
+begin
+  if PaidBy = 'transfer' then begin
+    if Length(Inv.Payment.Accounts) > 0 then begin
+      Inv.Payment.MeansCode := '58';
+    end else if r.Doc.Member(Root, 'seller') >= 0 then begin
+      r.Err(r.Doc.Member(Root, 'seller'), 'JSON-MISSING', 'seller.iban', 'required with "paidBy": "transfer"');
+    end;
+
+    exit;
+  end;
+
+  if PaidBy = 'cash' then begin
+    Inv.Payment.MeansCode := '10';
+  end else if PaidBy = 'paypal' then begin
+    Inv.Payment.MeansCode := '68';
+    Inv.Payment.MeansText := 'PayPal';
+  end else if PaidBy = 'card' then begin
+    card := r.Str(Root, '', 'cardNumber');
+
+    if card = '' then begin
+      Inv.Payment.MeansCode := 'ZZZ';
+      Inv.Payment.MeansText := 'Kartenzahlung';
+    end else begin
+      digits := (Length(card) >= 4) and (Length(card) <= 6);
+      for i := 1 to Length(card) do digits := digits and CharInSet(card[i], ['0'..'9']);
+
+      // BR-51: only the last 4 to 6 digits, never the whole card number; the value is not
+      // repeated in the message, it might be one (messages end up in logs)
+      if not digits then begin
+        r.Err(r.Doc.Member(Root, 'cardNumber'), 'JSON-VALUE', 'cardNumber',
+          'the last 4 to 6 digits of the card expected, never the whole number');
+      end;
+
+      Inv.Payment.MeansCode := '48';
+      Inv.Payment.CardNumber := card;
+    end;
+  end else begin
+    r.Err(r.Doc.Member(Root, 'paidBy'), 'JSON-VALUE', 'paidBy',
+      Format('"%s": expected "cash", "card", "paypal" or "transfer"', [PaidBy]));
+    exit;
+  end;
+
+  Inv.Payment.Accounts := nil;
+end;
+
 function ReadInvoiceJson(const Json: TBytes; const Options: TAbJsonOptions; var Inv: TEInvoice;
   var Msgs: TAbMessages): TAbResult;
 var
   r: TFormatReader;
   root, p: Integer;
-  s, terms: string;
+  s, terms, paidBy: string;
   mode: TVatMode;
   note: TEInvoiceNote;
   ref: TEInvoiceReference;
@@ -1032,10 +1103,27 @@ begin
   ReadLines(r, root, mode, Inv);
   ReadAttachments(r, root, Inv);
 
-  // payment: credit transfer to seller.iban; a correction without IBAN is settled (97)
+  // payment: credit transfer to seller.iban; a correction without IBAN is settled (97);
+  // paidBy: paid in full (ReadPaidBy), so nothing is due and there is no cash discount
   Inv.DueDate := r.DateVal(root, '', 'dueDate');
+  paidBy := r.Str(root, '', 'paidBy');
 
-  if Length(Inv.Payment.Accounts) > 0 then begin
+  if (paidBy <> 'card') and (r.Doc.Member(root, 'cardNumber') >= 0) then begin
+    r.ErrName(r.Doc.Member(root, 'cardNumber'), 'JSON-FIELD', 'cardNumber', 'only with "paidBy": "card"');
+  end;
+
+  if paidBy <> '' then begin
+    if r.Doc.Member(root, 'dueDate') >= 0 then begin
+      r.ErrName(r.Doc.Member(root, 'dueDate'), 'JSON-FIELD', 'dueDate', 'not with paidBy (the invoice is paid)');
+    end;
+
+    if r.Doc.Member(root, 'cashDiscount') >= 0 then begin
+      r.ErrName(r.Doc.Member(root, 'cashDiscount'), 'JSON-FIELD', 'cashDiscount',
+        'not with paidBy (the invoice is paid)');
+    end;
+
+    ReadPaidBy(r, root, paidBy, Inv);
+  end else if Length(Inv.Payment.Accounts) > 0 then begin
     Inv.Payment.MeansCode := '58';
   end else if Inv.TypeCode = '381' then begin
     Inv.Payment.MeansCode := '97';
@@ -1067,7 +1155,7 @@ begin
 
   Calculate(mode, Inv);
   ApplyGivenVat(r, root, mode, Inv);
-  ApplyPrepaid(r, root, Inv);
+  ApplyPrepaid(r, root, paidBy <> '', Inv);
   CompareTotals(r, root, Inv);
 
   Msgs := Concat(Msgs, r.Msgs);

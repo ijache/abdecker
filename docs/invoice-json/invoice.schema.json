@@ -84,6 +84,15 @@
         "percent": { "description": "Cash discount rate in percent, e.g. 2.00.", "$ref": "#/definitions/decimal" }
       }
     },
+    "paidBy": {
+      "description": "The invoice is already paid in full (BT-113 = gross total, nothing due), and how. \"cash\": cash (10). \"card\": card (48 with cardNumber, otherwise ZZZ with the text \"Kartenzahlung\"). \"paypal\": PayPal (68, online payment service). \"transfer\": credit transfer in advance (58, to seller.iban). Only with \"transfer\" is seller.iban written. Not with dueDate or cashDiscount; for a partial payment use totals.prepaid instead.",
+      "enum": ["cash", "card", "paypal", "transfer"]
+    },
+    "cardNumber": {
+      "description": "With \"paidBy\": \"card\": the last 4 to 6 digits of the card (BT-87), as on the card receipt; never the whole number.",
+      "type": "string",
+      "pattern": "^[0-9]{4,6}$"
+    },
     "seller": { "$ref": "#/definitions/seller" },
     "buyer": { "$ref": "#/definitions/buyer" },
     "vatMode": {
@@ -122,9 +131,24 @@
   },
   "allOf": [
     {
-      "description": "Without \"type\": \"correction\" payment is by credit transfer: seller.iban is mandatory.",
-      "if": { "properties": { "type": { "const": "correction" } }, "required": ["type"] },
+      "description": "Payment is by credit transfer: seller.iban is mandatory. Not with \"type\": \"correction\" (offset) and not with paidBy \"cash\", \"card\" or \"paypal\".",
+      "if": {
+        "anyOf": [
+          { "properties": { "paidBy": { "enum": ["cash", "card", "paypal"] } }, "required": ["paidBy"] },
+          { "properties": { "type": { "const": "correction" } }, "required": ["type"], "not": { "required": ["paidBy"] } }
+        ]
+      },
       "else": { "properties": { "seller": { "required": ["iban"] } } }
+    },
+    {
+      "description": "With paidBy the invoice is paid: no due date, no cash discount.",
+      "if": { "required": ["paidBy"] },
+      "then": { "not": { "anyOf": [ { "required": ["dueDate"] }, { "required": ["cashDiscount"] } ] } }
+    },
+    {
+      "description": "cardNumber only with \"paidBy\": \"card\".",
+      "if": { "required": ["cardNumber"] },
+      "then": { "properties": { "paidBy": { "const": "card" } }, "required": ["paidBy"] }
     },
     {
       "description": "\"standard\": every line needs \"vat\"; otherwise abdecker sets the VAT and \"vat\" is not allowed, neither in the lines nor at the top.",
