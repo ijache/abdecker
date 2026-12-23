@@ -186,6 +186,8 @@ def routes(srv):
     ]
     ct, body = multipart([('pdf', 'brief.pdf', plain), ('xml', 'rechnung.xml', cii_en)])
     cases.append(('POST /embed', 'POST', '/embed', body, ct))
+    cases.append(('POST /embed?pdfa=1', 'POST', '/embed?pdfa=1', body, ct))
+    cases.append(('POST /embed?pdfa=2', 'POST', '/embed?pdfa=2', body, ct))
     ct, body = multipart([('pdf', 'brief.pdf', pdf), ('xml', 'rechnung.xml', cii_en)])
     cases.append(('POST /embed into ZUGFeRD PDF', 'POST', '/embed', body, ct))
     ct, body = multipart([('pdf', 'brief.pdf', plain), ('xml', 'rechnung.xml', read_file(UBL))])

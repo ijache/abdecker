@@ -1,0 +1,92 @@
+== plain page, no ID, no XMP
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== xref stream and object stream
+exit: 0
+  [Warning] PDFA-HIDDEN: 1 hidden annotation(s) were put out of sight (PDF/A does not allow hidden ones)
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== annotations: no print flag, hidden, D appearance
+exit: 0
+  [Warning] PDFA-HIDDEN: 1 hidden annotation(s) were put out of sight (PDF/A does not allow hidden ones)
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== actions: JavaScript, Launch, AA
+exit: 0
+  [Warning] PDFA-ACTIONS: Actions PDF/A does not allow were removed: JavaScript, additional actions (AA), Launch
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== embedded files without relationship and MIME type
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== form: NeedAppearances, field actions
+exit: 0
+  [Warning] PDFA-ACTIONS: Actions PDF/A does not allow were removed: SubmitForm, additional actions (AA)
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== form: field without appearance
+exit: 1
+  [Error] PDFA-APPEARANCE: The PDF has annotations or form fields without an appearance of their own
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== form: static XFA
+exit: 0
+  [Warning] PDFA-ACTIONS: Actions PDF/A does not allow were removed: SubmitForm, additional actions (AA)
+  [Warning] PDFA-XFA: The XFA part of the form was removed (PDF/A does not allow it); the form fields stay
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== form: dynamic XFA
+exit: 1
+  [Error] PDFA-XFA: The PDF is a dynamic XFA form, which PDF/A does not allow
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== optional content: names, AS, order
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== XObjects: interpolation, OPI, inherited resources, transfer
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== Type 3 font
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== existing PDF/X output intent
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== font not embedded
+exit: 1
+  [Error] PDFA-FONT: Fonts used in the PDF are not embedded: Helvetica
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== font not embedded, invisible text
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== CMYK colours
+exit: 1
+  [Error] PDFA-COLOUR: The PDF uses CMYK colours without a CMYK output intent; PDF/A would need one
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== LZW image
+exit: 1
+  [Error] PDFA-LZW: The PDF uses LZW compression, which PDF/A does not allow
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== PostScript XObject
+exit: 1
+  [Error] PDFA-POSTSCRIPT: The PDF contains PostScript, which PDF/A does not allow
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== undefined operator
+exit: 1
+  [Error] PDFA-OPERATOR: The page content uses operators not defined in PDF 1.7: foo
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== header without binary comment
+exit: 1
+  [Error] PDFA-HEADER: The PDF does not start with the header PDF/A needs (PDF 1.0 to 1.7 and a binary comment)
+  [Info] PDFA-HOWTO: Create the PDF as PDF/A in the program it comes from (in Word: Save as PDF, Options, "PDF/A compliant"), or print it to PDF from another program. Without the option PdfA (CLI: without --pdfa) the invoice is embedded all the same, in a PDF that is not PDF/A.
+  Not supported
+== Apache FOP 1.0 (corpus)
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+== old XMP: languages and PDF/UA kept, the rest dropped
+exit: 0
+  [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+  has <rdf:li>de-DE</rdf:li><rdf:li>en</rdf:li>
+  has <pdfuaid:part>1</pdfuaid:part>
+  has no my:Archive
+  has no <dc:date>

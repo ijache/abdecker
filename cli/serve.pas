@@ -473,7 +473,16 @@ var
   pdf: TBytes;
   msgs: TAbMessages;
   r: TAbResult;
+  pdfa: string;
+  eo: TAbEmbedOptions;
 begin
+  if not QueryParam(Req.Query, 'pdfa', pdfa) or (pdfa = '') then pdfa := '0';
+
+  if (pdfa <> '0') and (pdfa <> '1') then begin
+    HttpError(400, 'HTTP-BAD-REQUEST', 'pdfa must be 0 or 1', Resp);
+    exit;
+  end;
+
   badParts := not ParseMultipart(Req, parts) or not FindPart(parts, 'pdf', pdfPart) or
     not FindPart(parts, 'xml', xmlPart);
 
@@ -482,7 +491,9 @@ begin
     exit;
   end;
 
-  r := TAbdecker.Embed(pdfPart.Data, xmlPart.Data, pdf, msgs);
+  eo := Default(TAbEmbedOptions);
+  eo.PdfA := pdfa = '1';
+  r := TAbdecker.Embed(pdfPart.Data, xmlPart.Data, eo, pdf, msgs);
   FileResult(r, msgs, pdf, ContentPdf, Resp, ReqLang(Req));
 end;
 

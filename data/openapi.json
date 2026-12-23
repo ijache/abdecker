@@ -237,9 +237,12 @@
     "/embed": {
       "post": {
         "summary": "Embed a CII invoice into a PDF (ZUGFeRD/Factur-X)",
-        "description": "UBL is converted to CII first (the same content according to EN 16931; info EMBED-UBL). Content outside EN 16931 is left out (warning EMBED-UBL-LOST), Peppol BIS is embedded as EN 16931 (info EMBED-PEPPOL).",
+        "description": "UBL is converted to CII first (the same content according to EN 16931; info EMBED-UBL). Content outside EN 16931 is left out (warning EMBED-UBL-LOST), Peppol BIS is embedded as EN 16931 (info EMBED-PEPPOL). A PDF that is not PDF/A gets the warning EMBED-NO-PDFA, or with pdfa=1 it is lifted to PDF/A-3b (info PDFA-LIFTED; no conversion, as `abdecker embed --pdfa`) or refused (422, errors PDFA-... and the hint PDFA-HOWTO).",
         "operationId": "embed",
-        "parameters": [{"$ref": "#/components/parameters/Lang"}],
+        "parameters": [
+          {"$ref": "#/components/parameters/Lang"},
+          {"name": "pdfa", "in": "query", "description": "1 = lift a PDF that is not PDF/A to PDF/A-3b, or refuse it", "schema": {"type": "string", "enum": ["0", "1"], "default": "0"}}
+        ],
         "requestBody": {
           "required": true,
           "content": {

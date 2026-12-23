@@ -684,9 +684,25 @@ body:
 == POST /embed
 status: 200 OK
 content-type: application/pdf
-x-abdecker-messages: {"result": "ok","messages": [{"severity": "warning", "level": "warning", "code": "EMBED-NO-PDFA", "origin": "file", "group": "file", "text": "The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF."}]}
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "warning", "level": "warning", "code": "EMBED-NO-PDFA", "origin": "file", "group": "file", "text": "The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1)."}]}
 body:
   <PDF 42464 bytes, %PDF-1.4>
+== POST /embed?pdfa=1
+status: 200 OK
+content-type: application/pdf
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "PDFA-LIFTED", "origin": "file", "group": "file", "text": "The PDF was lifted to PDF/A-3b"}]}
+body:
+  <PDF 43889 bytes, %PDF-1.4>
+== POST /embed?pdfa=2
+status: 400 Bad Request
+content-type: application/json; charset=utf-8
+body:
+  {
+    "result": "bad-request",
+    "messages": [
+      {"severity": "error", "level": "error", "code": "HTTP-BAD-REQUEST", "origin": "file", "group": "file", "text": "pdfa must be 0 or 1"}
+    ]
+  }
 == POST /embed into ZUGFeRD PDF
 status: 422 Unprocessable Content
 content-type: application/json; charset=utf-8
@@ -700,7 +716,7 @@ body:
 == POST /embed UBL
 status: 200 OK
 content-type: application/pdf
-x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "EMBED-PEPPOL", "origin": "file", "group": "file", "text": "Peppol BIS is no ZUGFeRD/Factur-X profile; embedded as EN 16931 (specification identifier BT-24 \"urn:cen.eu:en16931:2017\" instead of \"urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0\"), which every Peppol BIS invoice also meets"},{"severity": "info", "level": "info", "code": "EMBED-UBL", "origin": "file", "group": "file", "text": "UBL converted to CII (the same content according to EN 16931); the PDF contains the CII"},{"severity": "warning", "level": "warning", "code": "EMBED-NO-PDFA", "origin": "file", "group": "file", "text": "The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF."}]}
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "EMBED-PEPPOL", "origin": "file", "group": "file", "text": "Peppol BIS is no ZUGFeRD/Factur-X profile; embedded as EN 16931 (specification identifier BT-24 \"urn:cen.eu:en16931:2017\" instead of \"urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0\"), which every Peppol BIS invoice also meets"},{"severity": "info", "level": "info", "code": "EMBED-UBL", "origin": "file", "group": "file", "text": "UBL converted to CII (the same content according to EN 16931); the PDF contains the CII"},{"severity": "warning", "level": "warning", "code": "EMBED-NO-PDFA", "origin": "file", "group": "file", "text": "The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1)."}]}
 body:
   <PDF 40202 bytes, %PDF-1.4>
 == POST /embed without xml

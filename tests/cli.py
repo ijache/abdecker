@@ -134,6 +134,8 @@ CASES = [
     ('embed UBL (XRechnung)', ['embed', PLAIN, UBL_XR, '-o', OUT + '/embed-ubl-xr.pdf'], None, []),
     ('embed UBL with content outside EN 16931', ['embed', PLAIN, UBL_LOST, '-o', OUT + '/embed-ubl-lost.pdf'], None, []),
     ('embed into ZUGFeRD PDF', ['embed', FX, CII_EN, '-o', OUT + '/embed-twice.pdf'], None, []),
+    ('embed --pdfa', ['embed', PLAIN, CII_EN, '--pdfa', '-o', OUT + '/embed-pdfa.pdf'], None, []),
+    ('help embed', ['help', 'embed'], None, []),
     ('embed one input', ['embed', PLAIN], None, []),
 
     # strip

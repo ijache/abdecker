@@ -30,7 +30,9 @@ beyond the RTL.
 - **Create:** an invoice from a simple JSON format with templates and placeholders, as CII
   ([documentation and JSON schema](docs/invoice-json/README.md))
 - **Embed:** a CII or UBL invoice into an existing PDF (which makes it ZUGFeRD/Factur-X);
-  remove the XML from the PDF again
+  remove the XML from the PDF again. A PDF that is not PDF/A can be lifted to PDF/A-3b on
+  the way (`--pdfa`): no conversion, fonts and content stay; what would need more (fonts
+  not embedded, CMYK, LZW ...) is refused with the reason
 - **Attachments:** add them to the XML invoice and extract them (from XML and PDF)
 - **Process further:** the invoice as plain JSON
 
@@ -68,7 +70,12 @@ python tests/cli.py           (CLI reference; --update accepts)
 python tests/serve.py         (server reference; --update accepts)
 python tests/schema.py        (JSON schema; with the package jsonschema also the templates)
 python tests/qr.py            (QR encoder against the package segno)
+python tests/pdfa.py          (embed --pdfa; the results checked with veraPDF, if there)
 ```
+
+`tests/pdfa.py` needs [veraPDF](https://verapdf.org) (Java) to check the lifted PDFs:
+`VERAPDF=<path of its launcher>`, or `verapdf` on the PATH. Without it only the messages
+are compared.
 
 The references hold for all platforms and both compilers. With `ABDECKER_EXE=<path>` the
 two reference tests check a build in another place.
@@ -107,7 +114,7 @@ end;
 abdecker info invoice.pdf [--json]
 abdecker extract invoice.pdf [-o invoice.xml]
 abdecker check invoice.pdf [--json] [-v] [--fail-on warning,xrechnung]
-abdecker embed letter.pdf invoice.xml -o invoice.pdf
+abdecker embed letter.pdf invoice.xml -o invoice.pdf [--pdfa]
 abdecker attachments invoice.xml [-o attachments]
 abdecker attachments invoice.pdf --index 2 -o timesheet.pdf
 abdecker detach invoice.xml --index 2 -o without-timesheet.xml

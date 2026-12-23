@@ -24,6 +24,7 @@ type
     Positional: array of string;
     Output: string;      // -o, '' = default of the command
     Json, Force, Open: Boolean;
+    PdfA: Boolean;       // embed --pdfa: lift the PDF to PDF/A-3b
     Lang: string;        // html: 'de' or 'en', '' = de; messages: as MessageLang
     Theme: string;       // html: 'light' or 'dark', '' = light
     Blocks: string;      // html --blocks: the blocks of the page for ToHtml ('' = none) ...
@@ -439,6 +440,7 @@ var
   msgs: TAbMessages;
   r: TAbResult;
   target: string;
+  eo: TAbEmbedOptions;
 begin
   if Length(o.Positional) <> 2 then begin
     exit(UsageError('embed'));
@@ -460,7 +462,9 @@ begin
     exit(2);
   end;
 
-  r := TAbdecker.Embed(pdf, xml, res, msgs);
+  eo := Default(TAbEmbedOptions);
+  eo.PdfA := o.PdfA;
+  r := TAbdecker.Embed(pdf, xml, eo, res, msgs);
   PrintMessages(ErrOutput, msgs);
 
   if r <> abOK then begin

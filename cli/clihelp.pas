@@ -64,7 +64,7 @@ const
     (Name: 'create'; Group: cgWrite; Short: 'create an invoice from the own JSON format';
       Synopsis: 'abdecker create <invoice.json> [-o <output.xml>] [options]'),
     (Name: 'embed'; Group: cgWrite; Short: 'embed an invoice XML into a PDF (ZUGFeRD, Factur-X)';
-      Synopsis: 'abdecker embed <input.pdf> <invoice.xml> [-o <output.pdf>] [-f]'),
+      Synopsis: 'abdecker embed <input.pdf> <invoice.xml> [-o <output.pdf>] [--pdfa] [-f]'),
     (Name: 'attach'; Group: cgWrite; Short: 'add files to an invoice (XML, or the XML inside a PDF)';
       Synopsis: 'abdecker attach <invoice.xml|invoice.pdf> <file>... [-o <output>] [-f]'),
     (Name: 'detach'; Group: cgWrite; Short: 'remove an attachment from an invoice XML or a PDF';
@@ -365,17 +365,26 @@ begin
   Writeln('invoice must be CII; UBL is converted to CII first. A PDF that already');
   Writeln('contains an invoice is refused (remove it first with "abdecker strip").');
   Writeln;
+  Writeln('ZUGFeRD requires PDF/A-3. A PDF that is not PDF/A is embedded into anyway,');
+  Writeln('with a warning; --pdfa lifts it to PDF/A-3b instead. That is no conversion:');
+  Writeln('fonts, images and content stay as they are, the PDF gets what PDF/A needs');
+  Writeln('besides (output intent, metadata, document ID, annotation flags), and what');
+  Writeln('it does not allow is removed (JavaScript, other actions). A PDF that would');
+  Writeln('need more (e.g. fonts that are not embedded) is refused, with the reasons.');
+  Writeln;
   Writeln('Without -o, the PDF goes to standard output, but not to the console: then');
   Writeln('use -o, redirect the output, or force it with -o -.');
   Writeln;
   Writeln('"-" as input reads one of the two from standard input.');
   Heading('Options');
   OptOutput('output file');
+  Opt('--pdfa', 'lift a PDF that is not PDF/A to PDF/A-3b, or refuse it');
   OptForce;
-  ExitCodes(['PDF written'], ['the PDF or the invoice cannot be read, or the PDF already',
-    'contains an invoice']);
-  Heading('Example');
+  ExitCodes(['PDF written'], ['the PDF or the invoice cannot be read, the PDF already',
+    'contains an invoice, or --pdfa: it cannot be lifted to PDF/A']);
+  Heading('Examples');
   Writeln('  abdecker embed letter.pdf invoice.xml -o invoice.pdf');
+  Writeln('  abdecker embed letter.pdf invoice.xml --pdfa -o invoice.pdf');
 end;
 
 procedure HelpAttach;

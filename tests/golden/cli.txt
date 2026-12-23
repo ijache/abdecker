@@ -824,14 +824,14 @@ exit: 0
 stdout:
   <PDF 42464 bytes, %PDF-1.4>
 stderr:
-    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF.
+    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1).
 == embed -o
 $ abdecker embed testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_Einfach.cii.xml -o $OUT/embed.pdf
 exit: 0
 stdout:
   Saved as $OUT/embed.pdf
 stderr:
-    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF.
+    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1).
 file $OUT/embed.pdf:
   <PDF 42464 bytes, %PDF-1.4>
 == embed -o existing
@@ -845,7 +845,7 @@ exit: 0
 stdout:
   Saved as $OUT/embed-stdin.pdf
 stderr:
-    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF.
+    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1).
 file $OUT/embed-stdin.pdf:
   <PDF 42464 bytes, %PDF-1.4>
 == embed both stdin
@@ -861,7 +861,7 @@ stdout:
 stderr:
     [Info] EMBED-PEPPOL: Peppol BIS is no ZUGFeRD/Factur-X profile; embedded as EN 16931 (specification identifier BT-24 "urn:cen.eu:en16931:2017" instead of "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"), which every Peppol BIS invoice also meets
     [Info] EMBED-UBL: UBL converted to CII (the same content according to EN 16931); the PDF contains the CII
-    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF.
+    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1).
 file $OUT/embed-ubl.pdf:
   <PDF 40202 bytes, %PDF-1.4>
 == embed UBL (XRechnung)
@@ -871,7 +871,7 @@ stdout:
   Saved as $OUT/embed-ubl-xr.pdf
 stderr:
     [Info] EMBED-UBL: UBL converted to CII (the same content according to EN 16931); the PDF contains the CII
-    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF.
+    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1).
 file $OUT/embed-ubl-xr.pdf:
   <PDF 40618 bytes, %PDF-1.4>
 == embed UBL with content outside EN 16931
@@ -882,7 +882,7 @@ stdout:
 stderr:
     [Warning] EMBED-UBL-LOST: Content of the UBL outside EN 16931 has no place in CII and is left out: PrepaidPayment/ID, PrepaidPayment/InstructionID, PrepaidPayment/PaidAmount
     [Info] EMBED-UBL: UBL converted to CII (the same content according to EN 16931); the PDF contains the CII
-    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF.
+    [Warning] EMBED-NO-PDFA: The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; serve: /embed?pdfa=1).
 file $OUT/embed-ubl-lost.pdf:
   <PDF 40491 bytes, %PDF-1.4>
 == embed into ZUGFeRD PDF
@@ -891,11 +891,57 @@ exit: 1
 stderr:
     [Error] EMBED-EXISTS: The PDF already contains an e-invoice (factur-x.xml)
   Not supported
+== embed --pdfa
+$ abdecker embed testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_Einfach.cii.xml --pdfa -o $OUT/embed-pdfa.pdf
+exit: 0
+stdout:
+  Saved as $OUT/embed-pdfa.pdf
+stderr:
+    [Info] PDFA-LIFTED: The PDF was lifted to PDF/A-3b
+file $OUT/embed-pdfa.pdf:
+  <PDF 43889 bytes, %PDF-1.4>
+== help embed
+$ abdecker help embed
+exit: 0
+stdout:
+  Usage: abdecker embed <input.pdf> <invoice.xml> [-o <output.pdf>] [--pdfa] [-f]
+  
+  Embeds an invoice XML into a PDF, which makes it a ZUGFeRD/Factur-X invoice:
+  the XML as embedded file, plus the metadata that marks the PDF as such. The
+  invoice must be CII; UBL is converted to CII first. A PDF that already
+  contains an invoice is refused (remove it first with "abdecker strip").
+  
+  ZUGFeRD requires PDF/A-3. A PDF that is not PDF/A is embedded into anyway,
+  with a warning; --pdfa lifts it to PDF/A-3b instead. That is no conversion:
+  fonts, images and content stay as they are, the PDF gets what PDF/A needs
+  besides (output intent, metadata, document ID, annotation flags), and what
+  it does not allow is removed (JavaScript, other actions). A PDF that would
+  need more (e.g. fonts that are not embedded) is refused, with the reasons.
+  
+  Without -o, the PDF goes to standard output, but not to the console: then
+  use -o, redirect the output, or force it with -o -.
+  
+  "-" as input reads one of the two from standard input.
+  
+  Options:
+    -o, --output <file>     output file; "-" = standard output
+    --pdfa                  lift a PDF that is not PDF/A to PDF/A-3b, or refuse it
+    -f, --force             overwrite an existing output file
+  
+  Exit codes:
+    0  PDF written
+    1  the PDF or the invoice cannot be read, the PDF already
+       contains an invoice, or --pdfa: it cannot be lifted to PDF/A
+    2  failure: file, usage, encrypted PDF, internal error
+  
+  Examples:
+    abdecker embed letter.pdf invoice.xml -o invoice.pdf
+    abdecker embed letter.pdf invoice.xml --pdfa -o invoice.pdf
 == embed one input
 $ abdecker embed testdata/external/corpus/corpus-master/unstructured/RE-E-974-Hetzner_2016-01-19_R0005532486.pdf
 exit: 2
 stderr:
-  Usage: abdecker embed <input.pdf> <invoice.xml> [-o <output.pdf>] [-f]
+  Usage: abdecker embed <input.pdf> <invoice.xml> [-o <output.pdf>] [--pdfa] [-f]
   Run "abdecker help embed" for details.
 == strip to stdout
 $ abdecker strip testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf

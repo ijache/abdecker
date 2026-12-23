@@ -14,7 +14,11 @@ unit abdecker.embed;
     - XMP metadata: the existing packet plus the Factur-X schema and its
       PDF/A extension schema description; pdfaid:part 1/2 becomes 3
     - cross-reference section in the form of the original (table or stream)
-  No PDF/A conversion: fonts, colours and the output intent are not touched.
+  No PDF/A conversion: fonts, colours and content are not touched. With Lift
+  a PDF that is not PDF/A is lifted to PDF/A-3b in the same update, where
+  that needs no more than new dictionaries (abdecker.pdfa): output intent,
+  document ID, a new XMP packet from the document information (of the old
+  packet only dc:language and the PDF/UA identification stay).
 
   Strip works the same way: a new version of the catalog without the invoice
   in /Names /EmbeddedFiles and /AF, and new XMP metadata without the
@@ -43,9 +47,11 @@ uses
   abdecker;
 
 { PdfAPart, PdfAConformance: pdfaid:part and pdfaid:conformance of the input
-  ('' if none). Level: fx:ConformanceLevel. }
+  ('' if none). Level: fx:ConformanceLevel. Lift: a PDF that is not PDF/A
+  (PdfAPart = '') is lifted to PDF/A-3b, or refused (abUnsupported, errors
+  PDFA-...). }
 function EmbedInvoice(const PdfData, Xml: TBytes; const XmlName, Level, Relationship,
-  PdfAPart, PdfAConformance: string; out OutPdf: TBytes; var Msgs: TAbMessages): TAbResult;
+  PdfAPart, PdfAConformance: string; Lift: Boolean; out OutPdf: TBytes; var Msgs: TAbMessages): TAbResult;
 
 { Removes the embedded file XmlName from the name tree and /AF of the
   catalog, and the ZUGFeRD/Factur-X properties from the XMP metadata;
@@ -72,14 +78,17 @@ function ReplaceEmbeddedFile(const PdfData: TBytes; Index: Integer; const Name: 
 implementation
 
 uses
-  abdecker.util, abdecker.pdf, abdecker.zlib;
+  abdecker.util, abdecker.pdf, abdecker.zlib, abdecker.pdfa, abdecker.xml;
 
 const
   NS_RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+  NS_DC = 'http://purl.org/dc/elements/1.1/';
+  NS_XMP = 'http://ns.adobe.com/xap/1.0/';
   NS_PDFAID = 'http://www.aiim.org/pdfa/ns/id/';
   NS_PDFA_EXT = 'http://www.aiim.org/pdfa/ns/extension/';
   NS_FX = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
   NS_PDF = 'http://ns.adobe.com/pdf/1.3/';
+  NS_PDFUAID = 'http://www.aiim.org/pdfua/ns/id/';
 
 { ===========================================================================
   XMP
@@ -168,21 +177,63 @@ begin
     '</' + Rdf + ':li>'#10;
 end;
 
-function ExtensionDescription(const Rdf: string): string;
+{ Description of the PDF/UA identification schema (ISO 14289): PDF/A does
+  not know it, a packet that has it must describe it }
+function UaSchemaLi(const Rdf: string): string;
+
+  function Prop(const Name, ValueType, Desc: string): string;
+  begin
+    result :=
+      '      <' + Rdf + ':li ' + Rdf + ':parseType="Resource">'#10 +
+      '        <pdfaProperty:name>' + Name + '</pdfaProperty:name>'#10 +
+      '        <pdfaProperty:valueType>' + ValueType + '</pdfaProperty:valueType>'#10 +
+      '        <pdfaProperty:category>internal</pdfaProperty:category>'#10 +
+      '        <pdfaProperty:description>' + Desc + '</pdfaProperty:description>'#10 +
+      '      </' + Rdf + ':li>'#10;
+  end;
+
 begin
+  result :=
+    '<' + Rdf + ':li ' + Rdf + ':parseType="Resource"' +
+    ' xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#"' +
+    ' xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">'#10 +
+    '  <pdfaSchema:schema>PDF/UA Universal Accessibility Schema</pdfaSchema:schema>'#10 +
+    '  <pdfaSchema:namespaceURI>' + NS_PDFUAID + '</pdfaSchema:namespaceURI>'#10 +
+    '  <pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix>'#10 +
+    '  <pdfaSchema:property>'#10 +
+    '    <' + Rdf + ':Seq>'#10 +
+    Prop('part', 'Integer', 'Indicates which part of ISO 14289 standard is followed') +
+    Prop('rev', 'Integer', 'Indicates the year of the revision of ISO 14289 that is followed') +
+    Prop('amd', 'Text', 'Optional: specifies the amendment identifier') +
+    Prop('corr', 'Text', 'Optional: specifies the corrigenda identifier') +
+    '    </' + Rdf + ':Seq>'#10 +
+    '  </pdfaSchema:property>'#10 +
+    '</' + Rdf + ':li>'#10;
+end;
+
+{ The extension schema list: Factur-X and, with Ua, PDF/UA identification }
+function ExtensionDescription(const Rdf: string; Ua: Boolean = false): string;
+var
+  uaLi: string;
+begin
+  uaLi := '';
+  if Ua then uaLi := UaSchemaLi(Rdf);
   result :=
     '<' + Rdf + ':Description ' + Rdf + ':about="" xmlns:pdfaExtension="' + NS_PDFA_EXT + '">'#10 +
     '<pdfaExtension:schemas>'#10 +
     '<' + Rdf + ':Bag>'#10 +
     FxSchemaLi(Rdf) +
+    uaLi +
     '</' + Rdf + ':Bag>'#10 +
     '</pdfaExtension:schemas>'#10 +
     '</' + Rdf + ':Description>'#10;
 end;
 
-{ A new packet. PdfAConformance <> '': the PDF was PDF/A and stays PDF/A-3
-  with this conformance level (A, B or U). }
-function NewXmp(const FileName, Level, PdfAConformance: string): string;
+{ A new packet. PdfAConformance <> '': the PDF is PDF/A-3 with this
+  conformance level (A, B or U). Extra: further rdf:Description elements;
+  Ua: they have the PDF/UA identification, its schema is described. }
+function NewXmp(const FileName, Level, PdfAConformance: string; const Extra: string = '';
+  Ua: Boolean = false): string;
 var
   pdfa: string;
 begin
@@ -199,11 +250,193 @@ begin
     '<x:xmpmeta xmlns:x="adobe:ns:meta/">'#10 +
     '<rdf:RDF xmlns:rdf="' + NS_RDF + '">'#10 +
     pdfa +
+    Extra +
     FxDescription('rdf', FileName, Level) +
-    ExtensionDescription('rdf') +
+    ExtensionDescription('rdf', Ua) +
     '</rdf:RDF>'#10 +
     '</x:xmpmeta>'#10 +
     '<?xpacket end="w"?>';
+end;
+
+{ Text of the document information for XMP: escaped, without the control
+  characters XML does not allow }
+function XmpText(const s: string): string;
+var
+  i: Integer;
+begin
+  result := XmlEsc(s);
+
+  for i := 1 to Length(result) do begin
+    if (result[i] < ' ') and (result[i] <> #9) and (result[i] <> #10) and (result[i] <> #13) then result[i] := ' ';
+  end;
+end;
+
+{ A PDF date (D:YYYYMMDDHHmmSSOHH'mm') as XMP date, '' if it is none }
+function XmpDate(const s: string): string;
+var
+  t, d, rest: string;
+  i: Integer;
+begin
+  result := '';
+  t := Trim(s);
+  if Copy(t, 1, 2) = 'D:' then Delete(t, 1, 2);
+  i := 1;
+
+  while (i <= Length(t)) and CharInSet(t[i], ['0'..'9']) do begin
+    Inc(i);
+  end;
+
+  d := Copy(t, 1, i - 1);
+  if (Length(d) < 4) or (Length(d) > 14) or Odd(Length(d)) then exit;
+  // missing parts: January, the first, midnight
+  d := d + Copy('0101000000', Length(d) - 3, MaxInt);
+
+  if not (StrToInt(Copy(d, 5, 2)) in [1..12]) or not (StrToInt(Copy(d, 7, 2)) in [1..31]) or
+    (StrToInt(Copy(d, 9, 2)) > 23) or (StrToInt(Copy(d, 11, 2)) > 59) or (StrToInt(Copy(d, 13, 2)) > 59) then
+  begin
+    exit;
+  end;
+
+  result := Copy(d, 1, 4) + '-' + Copy(d, 5, 2) + '-' + Copy(d, 7, 2) + 'T' + Copy(d, 9, 2) + ':' +
+    Copy(d, 11, 2) + ':' + Copy(d, 13, 2);
+  rest := Copy(t, i, MaxInt);
+
+  if (rest <> '') and (rest[1] = 'Z') then begin
+    result := result + 'Z';
+  end else if (Length(rest) >= 3) and CharInSet(rest[1], ['+', '-']) and CharInSet(rest[2], ['0'..'9']) and
+    CharInSet(rest[3], ['0'..'9']) then
+  begin
+    d := Copy(rest, 4, MaxInt);
+    if (d <> '') and (d[1] = '''') then Delete(d, 1, 1);
+    if (Length(d) >= 2) and CharInSet(d[1], ['0'..'9']) and CharInSet(d[2], ['0'..'9']) then begin
+      d := Copy(d, 1, 2);
+    end else begin
+      d := '00';
+    end;
+
+    result := result + rest[1] + Copy(rest, 2, 2) + ':' + d;
+  end;
+end;
+
+{ What a lifted packet keeps of the old one: the document languages
+  (dc:language, as <rdf:li> items) and the PDF/UA identification (pdfuaid
+  part, rev, amd, corr; element or attribute form, as elements). Both ''
+  if there is none or the old packet does not parse. }
+procedure KeptOfOldXmp(const OldMeta: TBytes; out Langs, Ua: string);
+var
+  doc: TXDoc;
+  e, c, li, i: Integer;
+  uaPart, uaRest: string;
+
+  procedure UaProp(const Name, Value: string);
+  var
+    v: string;
+    n: Integer;
+  begin
+    v := Trim(Value);
+    if v = '' then exit;
+
+    if Name = 'part' then begin
+      if TryStrToInt(v, n) and (n > 0) and (uaPart = '') then begin
+        uaPart := '<pdfuaid:part>' + IntToStr(n) + '</pdfuaid:part>'#10;
+      end;
+    end else if ((Name = 'rev') or (Name = 'amd') or (Name = 'corr')) and
+      (Pos('<pdfuaid:' + Name + '>', uaRest) = 0) then
+    begin
+      uaRest := uaRest + '<pdfuaid:' + Name + '>' + XmpText(v) + '</pdfuaid:' + Name + '>'#10;
+    end;
+  end;
+
+begin
+  Langs := '';
+  Ua := '';
+  if Length(OldMeta) = 0 then exit;
+
+  try
+    if not XmlParse(OldMeta, doc) then exit;
+  except
+    on EAbParse do exit;
+  end;
+
+  uaPart := '';
+  uaRest := '';
+
+  for e := 0 to doc.Count - 1 do begin
+    if (doc.Elems[e].NS = NS_DC) and (doc.Elems[e].Name = 'language') then begin
+      // <dc:language><rdf:Bag><rdf:li>de-DE</rdf:li>...
+      c := doc.Elems[e].FirstChild;
+
+      while c >= 0 do begin
+        li := doc.Elems[c].FirstChild;
+
+        while li >= 0 do begin
+          if (doc.Elems[li].NS = NS_RDF) and (doc.Elems[li].Name = 'li') and
+            (Trim(doc.Elems[li].Text) <> '') then
+          begin
+            Langs := Langs + '<rdf:li>' + XmpText(Trim(doc.Elems[li].Text)) + '</rdf:li>';
+          end;
+
+          li := doc.Elems[li].Next;
+        end;
+
+        c := doc.Elems[c].Next;
+      end;
+    end else if doc.Elems[e].NS = NS_PDFUAID then begin
+      UaProp(doc.Elems[e].Name, doc.Elems[e].Text);
+    end else if (doc.Elems[e].NS = NS_RDF) and (doc.Elems[e].Name = 'Description') then begin
+      for i := 0 to High(doc.Elems[e].Attrs) do begin
+        if doc.Elems[e].Attrs[i].NS = NS_PDFUAID then begin
+          UaProp(doc.Elems[e].Attrs[i].Name, doc.Elems[e].Attrs[i].Value);
+        end;
+      end;
+    end;
+  end;
+
+  // the identification needs its part
+  if uaPart <> '' then Ua := uaPart + uaRest;
+end;
+
+{ The packet of a lifted PDF: PDF/A-3b, the Factur-X properties and what the
+  document information says (title, author, subject, keywords, creator,
+  dates); the producer is set afterwards. Of an old packet (OldMeta) only
+  dc:language and the PDF/UA identification stay (KeptOfOldXmp); anything
+  else goes: properties PDF/A does not know would break it. }
+function LiftedXmp(var Pdf: TPdf; const OldMeta: TBytes; const FileName, Level: string): string;
+var
+  info: Integer;
+  s, dc, xmp, extra, langs, ua: string;
+begin
+  KeptOfOldXmp(OldMeta, langs, ua);
+  info := Pdf.DGet(Pdf.Trailer, 'Info');
+  dc := '';
+  s := Pdf.DText(info, 'Title');
+  if s <> '' then dc := dc + '<dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + XmpText(s) +
+    '</rdf:li></rdf:Alt></dc:title>'#10;
+  s := Pdf.DText(info, 'Author');
+  if s <> '' then dc := dc + '<dc:creator><rdf:Seq><rdf:li>' + XmpText(s) + '</rdf:li></rdf:Seq></dc:creator>'#10;
+  s := Pdf.DText(info, 'Subject');
+  if s <> '' then dc := dc + '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">' + XmpText(s) +
+    '</rdf:li></rdf:Alt></dc:description>'#10;
+  if langs <> '' then dc := dc + '<dc:language><rdf:Bag>' + langs + '</rdf:Bag></dc:language>'#10;
+  xmp := '';
+  s := Pdf.DText(info, 'Creator');
+  if s <> '' then xmp := xmp + '<xmp:CreatorTool>' + XmpText(s) + '</xmp:CreatorTool>'#10;
+  s := XmpDate(Pdf.DText(info, 'CreationDate'));
+  if s <> '' then xmp := xmp + '<xmp:CreateDate>' + s + '</xmp:CreateDate>'#10;
+  s := XmpDate(Pdf.DText(info, 'ModDate'));
+  if s <> '' then xmp := xmp + '<xmp:ModifyDate>' + s + '</xmp:ModifyDate>'#10;
+  extra := '';
+  if dc <> '' then extra := extra + '<rdf:Description rdf:about="" xmlns:dc="' + NS_DC + '">'#10 + dc +
+    '</rdf:Description>'#10;
+  if xmp <> '' then extra := extra + '<rdf:Description rdf:about="" xmlns:xmp="' + NS_XMP + '">'#10 + xmp +
+    '</rdf:Description>'#10;
+  s := Pdf.DText(info, 'Keywords');
+  extra := extra + '<rdf:Description rdf:about="" xmlns:pdf="' + NS_PDF + '">'#10;
+  if s <> '' then extra := extra + '<pdf:Keywords>' + XmpText(s) + '</pdf:Keywords>'#10;
+  extra := extra + '<pdf:Producer></pdf:Producer>'#10'</rdf:Description>'#10;
+  if ua <> '' then extra := extra + '<rdf:Description rdf:about="" xmlns:pdfuaid="' + NS_PDFUAID + '">'#10 +
+    ua + '</rdf:Description>'#10;
+  result := NewXmp(FileName, Level, 'B', extra, ua <> '');
 end;
 
 { Sets pdfaid:part to 3, as element or attribute. False if not found. }
@@ -1001,9 +1234,10 @@ end;
 
 { Appends the objects and a cross-reference section in the form of the
   original (table or stream) to the unchanged original bytes. InfoRef: new
-  /Info for the trailer ('' = keep the original one). }
+  /Info for the trailer ('' = keep the original one); NewID: new /ID ('' =
+  keep). }
 function AppendUpdate(var Pdf: TPdf; const PdfData: TBytes; Objs: TNewObjs;
-  CatNum, CatGen, FirstFree: Integer; const InfoRef: string): TBytes;
+  CatNum, CatGen, FirstFree: Integer; const InfoRef: string; const NewID: string = ''): TBytes;
 var
   buf, xBuf: TByteBuf;
   ofs: array of Integer;
@@ -1024,7 +1258,9 @@ var
     end;
 
     v := Pdf.DRaw(Pdf.Trailer, 'ID');
-    if v >= 0 then begin
+    if NewID <> '' then begin
+      buf.AddText(' /ID ' + NewID);
+    end else if v >= 0 then begin
       buf.AddText(' /ID ' + Pdf.ValueText(v));
     end;
 
@@ -1142,17 +1378,28 @@ end;
   =========================================================================== }
 
 function EmbedInvoice(const PdfData, Xml: TBytes; const XmlName, Level, Relationship,
-  PdfAPart, PdfAConformance: string; out OutPdf: TBytes; var Msgs: TAbMessages): TAbResult;
+  PdfAPart, PdfAConformance: string; Lift: Boolean; out OutPdf: TBytes; var Msgs: TAbMessages): TAbResult;
 var
-  utf16: Boolean;
+  utf16, lifting: Boolean;
   pdf: TPdf;
-  cat, catNum, catGen, base, numEF, numFS, numMeta, i, d, n: Integer;
-  zipped, meta, oldMeta, nameKey: TBytes;
-  s, key, xmpText, oldXmp, ver, producer, infoRef, conf: string;
+  cat, catNum, catGen, base, numEF, numFS, numMeta, numICC, i, d, n: Integer;
+  zipped, meta, oldMeta, nameKey, icc: TBytes;
+  s, key, xmpText, oldXmp, ver, producer, infoRef, conf, newID: string;
   names: TNameEntries;
   visited: TIntArray;
   hasOld: Boolean;
   objs: TNewObjs;
+  lf: TPdfALift;
+
+  function V(Item: Integer): string;
+  begin
+    if lifting then begin
+      result := lf.ValueText(pdf, Item);
+    end else begin
+      result := pdf.ValueText(Item);
+    end;
+  end;
+
 begin
   OutPdf := nil;
   result := OpenForUpdate(PdfData, pdf, cat, catNum, catGen, base, 'EMBED', Msgs);
@@ -1161,6 +1408,20 @@ begin
   numEF := base;
   numFS := base + 1;
   numMeta := base + 2;
+  numICC := base + 4;  // base + 3: a new Info dictionary
+  lifting := Lift and (PdfAPart = '');
+  lf := Default(TPdfALift);
+
+  if lifting then begin
+    try
+      if not PrepareLift(pdf, catNum, lf, Msgs) then exit(abUnsupported);
+    except
+      on e: EAbParse do begin
+        AddMsg(Msgs, abError, 'EMBED-BROKEN', 'The PDF cannot be updated: ' + e.Message);
+        exit(abBrokenPDF);
+      end;
+    end;
+  end;
 
   // XMP: extend the existing packet, or start a new one
   oldXmp := '';
@@ -1192,7 +1453,13 @@ begin
     end;
   end;
 
-  if not hasOld or not MergeXmp(oldXmp, XmlName, Level, Msgs, xmpText) then begin
+  if lifting then begin
+    if hasOld then begin
+      xmpText := LiftedXmp(pdf, oldMeta, XmlName, Level);
+    end else begin
+      xmpText := LiftedXmp(pdf, nil, XmlName, Level);
+    end;
+  end else if not hasOld or not MergeXmp(oldXmp, XmlName, Level, Msgs, xmpText) then begin
     if hasOld then begin
       AddMsg(Msgs, abWarning, 'EMBED-XMP', 'The existing XMP metadata could not be extended and was replaced');
     end;
@@ -1235,10 +1502,15 @@ begin
       key := pdf.Vals[cat].Keys[i];
       if (key = 'Names') or (key = 'AF') or (key = 'Metadata') then continue;
       if (key = 'Version') and (CompareStr(ver, '1.7') < 0) then continue;
-      s := s + ' ' + PdfNameText(key) + ' ' + pdf.ValueText(pdf.Vals[cat].Items[i]);
+      if lifting and (lf.Dropped(cat, key) or ((key = 'OutputIntents') and (lf.Intents <> ''))) then continue;
+      s := s + ' ' + PdfNameText(key) + ' ' + V(pdf.Vals[cat].Items[i]);
     end;
 
     if CompareStr(ver, '1.7') < 0 then s := s + ' /Version /1.7';
+    if lifting and (lf.Intents <> '') then begin
+      s := s + ' /OutputIntents [' + lf.IntentsText(IntToStr(numICC) + ' 0 R') + ']';
+    end;
+
     // names: keep everything, merge the embedded files
     s := s + ' /Names <<';
     d := pdf.DGet(cat, 'Names');
@@ -1246,9 +1518,9 @@ begin
 
     if (d >= 0) and (pdf.Vals[d].Kind = pkDict) then begin
       for i := 0 to High(pdf.Vals[d].Keys) do begin
-        if pdf.Vals[d].Keys[i] <> 'EmbeddedFiles' then begin
-          s := s + ' ' + PdfNameText(pdf.Vals[d].Keys[i]) + ' ' + pdf.ValueText(pdf.Vals[d].Items[i]);
-        end;
+        if pdf.Vals[d].Keys[i] = 'EmbeddedFiles' then continue;
+        if lifting and lf.Dropped(d, pdf.Vals[d].Keys[i]) then continue;
+        s := s + ' ' + PdfNameText(pdf.Vals[d].Keys[i]) + ' ' + V(pdf.Vals[d].Items[i]);
       end;
 
       visited := nil;
@@ -1278,13 +1550,32 @@ begin
       end;
     end;
 
+    for i := 0 to High(lf.AddAF) do begin
+      s := s + lf.AddAF[i] + ' ';
+    end;
+
     s := s + IntToStr(numFS) + ' 0 R]';
     s := s + ' /Metadata ' + IntToStr(numMeta) + ' 0 R >>';
     AddObj(objs, catNum, catGen, TextBytes(s));
     infoRef := '';
     if producer <> '' then infoRef := InfoObject(pdf, producer, objs, base + 3);
+    newID := '';
 
-    OutPdf := AppendUpdate(pdf, PdfData, objs, catNum, catGen, base, infoRef);
+    if lifting then begin
+      // the objects with changed dictionaries, the profile, the document ID
+      for i := 0 to High(lf.Rewrite) do begin
+        AddObj(objs, lf.Rewrite[i], lf.RewriteGen[i], lf.ObjectBody(pdf, lf.Rewrite[i]));
+      end;
+
+      if lf.NewProfile then begin
+        icc := SRGBProfile;
+        AddObj(objs, numICC, 0, StreamBody('<< /N 3 /Length ' + IntToStr(Length(icc)) + ' >>', icc));
+      end;
+
+      if lf.NeedID then newID := DocumentID(PdfData);
+    end;
+
+    OutPdf := AppendUpdate(pdf, PdfData, objs, catNum, catGen, base, infoRef, newID);
   except
     on e: EAbParse do begin
       OutPdf := nil;

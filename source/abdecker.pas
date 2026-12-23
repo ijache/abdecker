@@ -15,6 +15,7 @@
     abdecker.ubl    UBL -> TEInvoice
     abdecker.check  plausibility check (EN 16931, XRechnung)
     abdecker.embed  embed an invoice into a PDF, or remove it (incremental update)
+    abdecker.pdfa   lift a PDF to PDF/A-3b while embedding (no conversion)
     abdecker.attach add supporting documents (BG-24) to an invoice XML, or remove one
     abdecker.html   invoice as an HTML page
     abdecker.payment what is to be paid, the GiroCode text
@@ -562,6 +563,21 @@ type
     BaseDir: string;    //< folder for attachments given as "file"; '' = not allowed (e.g. server)
   end;
 
+  { Options for Embed }
+  TAbEmbedOptions = record
+    { Lift a PDF that is not PDF/A to PDF/A-3b in the same update. Lifting
+      is not converting: fonts, images and content stay as they are. Added
+      are an output intent (sRGB), the PDF/A identification in a new XMP
+      packet made from the document information, a document ID; what PDF/A
+      does not allow in the dictionaries is put right (annotation flags,
+      JavaScript and other actions removed: warning PDFA-ACTIONS, ...). A
+      PDF that would need its content, images or fonts changed (e.g. fonts
+      not embedded, LZW, CMYK) is refused: errors PDFA-..., and the hint
+      PDFA-HOWTO. Not everything PDF/A requires is checked (the font
+      programs are not read); veraPDF checks the result in the tests. }
+    PdfA: Boolean;
+  end;
+
   { Options for ToHtml }
   TAbHtmlOptions = record
     Lang: string;       //< 'de' or 'en'; '' = 'de'
@@ -629,15 +645,21 @@ type
       incremental update: embedded file, /AF, XMP with the Factur-X schema.
       The XML is embedded unchanged, the original bytes stay untouched. The
       PDF is not converted to PDF/A; if it is not PDF/A already, a warning
-      says so. UBL is converted to CII first (same content, both are
+      says so, or it is lifted to PDF/A-3b (TAbEmbedOptions.PdfA). UBL is converted to CII first (same content, both are
       bindings of EN 16931; info EMBED-UBL): what lies outside EN 16931 is
       lost (warning EMBED-UBL-LOST), Peppol BIS is embedded as EN 16931
       (info EMBED-PEPPOL). The result is read back and compared before it
       is returned. }
     class function Embed(const PdfFile, XmlFile, OutFile: string;
       out Msgs: TAbMessages): TAbResult; overload; static;
+    { Embed with options, e.g. lifting the PDF to PDF/A-3b. }
+    class function Embed(const PdfFile, XmlFile, OutFile: string; const Options: TAbEmbedOptions;
+      out Msgs: TAbMessages): TAbResult; overload; static;
     { Embed for the content of the files; OutPdf: the new PDF. }
     class function Embed(const Pdf, Xml: TBytes; out OutPdf: TBytes;
+      out Msgs: TAbMessages): TAbResult; overload; static;
+    { Embed for the content of the files, with options. }
+    class function Embed(const Pdf, Xml: TBytes; const Options: TAbEmbedOptions; out OutPdf: TBytes;
       out Msgs: TAbMessages): TAbResult; overload; static;
 
     { Remove the invoice XML from a ZUGFeRD/Factur-X PDF, the counterpart of
@@ -1420,7 +1442,16 @@ end;
 class function TAbdecker.Embed(const Pdf, Xml: TBytes; out OutPdf: TBytes;
   out Msgs: TAbMessages): TAbResult;
 var
-  xmpMsg: Boolean;
+  o: TAbEmbedOptions;
+begin
+  o := Default(TAbEmbedOptions);
+  result := Embed(Pdf, Xml, o, OutPdf, Msgs);
+end;
+
+class function TAbdecker.Embed(const Pdf, Xml: TBytes; const Options: TAbEmbedOptions; out OutPdf: TBytes;
+  out Msgs: TAbMessages): TAbResult;
+var
+  xmpMsg, lift: Boolean;
   xi, pi, vi: TEInvoiceInfo;
   m: TAbMessages;
   r: TAbResult;
@@ -1507,10 +1538,14 @@ begin
     end;
 
     // hints that do not stop us
-    if pi.PDFAPart = '' then begin
+    lift := Options.PdfA and (pi.PDFAPart = '');
+
+    if (pi.PDFAPart = '') and not lift then begin
       AddMsg(Msgs, abWarning, 'EMBED-NO-PDFA',
         'The PDF is not PDF/A. ZUGFeRD/Factur-X require PDF/A-3; the result contains ' +
-        'the invoice and its metadata but is formally not a valid ZUGFeRD PDF.');
+        'the invoice and its metadata but is formally not a valid ZUGFeRD PDF. Lifting ' +
+        'it to PDF/A-3b on the way can be asked for (option PdfA; CLI: embed --pdfa; ' +
+        'serve: /embed?pdfa=1).');
     end;
 
     if Load(x, inv, m) = abOK then begin
@@ -1522,7 +1557,7 @@ begin
       end;
     end;
 
-    r := EmbedInvoice(Pdf, x, name, level, rel, pi.PDFAPart, pi.PDFAConformance, OutPdf, Msgs);
+    r := EmbedInvoice(Pdf, x, name, level, rel, pi.PDFAPart, pi.PDFAConformance, lift, OutPdf, Msgs);
     if r <> abOK then begin
       OutPdf := nil;
       exit(r);
@@ -1531,6 +1566,8 @@ begin
     // read the result back: it must contain exactly this invoice
     r := ExtractXML(OutPdf, back, vName, m);
     Info(OutPdf, vi, m);
+
+    if lift and ((vi.PDFAPart <> '3') or (vi.PDFAConformance <> 'B')) then r := abInternalError;
 
     if (r <> abOK) or not SameBytes(back, x) or (vName <> name) or (vi.Profile <> xi.Profile) then begin
       OutPdf := nil;
@@ -1549,6 +1586,7 @@ begin
       end;
     end;
 
+    if lift then AddMsg(Msgs, abInfo, 'PDFA-LIFTED', 'The PDF was lifted to PDF/A-3b');
     result := abOK;
   except
     on e: Exception do begin
@@ -1586,6 +1624,15 @@ end;
 class function TAbdecker.Embed(const PdfFile, XmlFile, OutFile: string;
   out Msgs: TAbMessages): TAbResult;
 var
+  o: TAbEmbedOptions;
+begin
+  o := Default(TAbEmbedOptions);
+  result := Embed(PdfFile, XmlFile, OutFile, o, Msgs);
+end;
+
+class function TAbdecker.Embed(const PdfFile, XmlFile, OutFile: string; const Options: TAbEmbedOptions;
+  out Msgs: TAbMessages): TAbResult;
+var
   pdf, xml, res: TBytes;
 begin
   Msgs := nil;
@@ -1593,7 +1640,7 @@ begin
     exit(abFileError);
   end;
 
-  result := Embed(pdf, xml, res, Msgs);
+  result := Embed(pdf, xml, Options, res, Msgs);
   if (result = abOK) and not WriteAllBytes(OutFile, res, Msgs) then result := abFileError;
 end;
 

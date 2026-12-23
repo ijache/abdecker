@@ -77,6 +77,8 @@ begin
       o.Json := true;
     end else if a = '--open' then begin
       o.Open := true;
+    end else if a = '--pdfa' then begin
+      o.PdfA := true;
     end else if a = '--fail-on' then begin
       Inc(i);
       if i > ParamCount then begin

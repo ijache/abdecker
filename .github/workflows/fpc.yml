@@ -33,6 +33,28 @@ jobs:
         run: sh build-fpc.sh
       - name: Test runner
         run: bin/abdeckertests
+      - name: veraPDF (checks the PDFs of tests/pdfa.py; Java is on the runner)
+        run: |
+          curl -sSL -o verapdf.zip https://software.verapdf.org/releases/verapdf-installer.zip
+          unzip -q verapdf.zip -d verapdf-installer
+          cat > auto-install.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+          <AutomatedInstallation langpack="eng">
+            <com.izforge.izpack.panels.htmlhello.HTMLHelloPanel id="welcome"/>
+            <com.izforge.izpack.panels.target.TargetPanel id="install_dir"><installpath>$HOME/verapdf</installpath></com.izforge.izpack.panels.target.TargetPanel>
+            <com.izforge.izpack.panels.packs.PacksPanel id="sdk_pack_select">
+              <pack index="0" name="veraPDF GUI" selected="true"/>
+              <pack index="1" name="veraPDF Mac and *nix Scripts" selected="true"/>
+              <pack index="2" name="veraPDF Validation model" selected="false"/>
+              <pack index="3" name="veraPDF Documentation" selected="false"/>
+              <pack index="4" name="veraPDF Sample Plugins" selected="false"/>
+            </com.izforge.izpack.panels.packs.PacksPanel>
+            <com.izforge.izpack.panels.install.InstallPanel id="install"/>
+            <com.izforge.izpack.panels.finish.FinishPanel id="finish"/>
+          </AutomatedInstallation>
+          EOF
+          java -jar verapdf-installer/*/verapdf-izpack-installer-*.jar auto-install.xml
+          echo "VERAPDF=$HOME/verapdf/verapdf" >> "$GITHUB_ENV"
       - name: Reference tests
         run: |
           pip install -q segno jsonschema
@@ -40,3 +62,4 @@ jobs:
           python tests/serve.py
           python tests/schema.py
           python tests/qr.py
+          python tests/pdfa.py
