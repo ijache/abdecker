@@ -92,7 +92,7 @@ stdout:
 $ abdecker help create
 exit: 0
 stdout:
-  <text 52 lines, 2607 bytes, sha256 aed9b4e63943e8c0>
+  <text 56 lines, 2898 bytes, sha256 455a9d99259add39>
 == help serve
 $ abdecker help serve
 exit: 0
@@ -130,7 +130,7 @@ stdout:
 $ abdecker create -h
 exit: 0
 stdout:
-  <text 52 lines, 2607 bytes, sha256 aed9b4e63943e8c0>
+  <text 56 lines, 2898 bytes, sha256 455a9d99259add39>
 == help unknown command
 $ abdecker help frobnicate
 exit: 2
@@ -191,14 +191,14 @@ stderr:
 $ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --fail-on
 exit: 2
 stderr:
-  Error: severity missing after --fail-on (error or warning)
+  Error: value missing after --fail-on (error, warning, xrechnung)
   Usage: abdecker check <input.pdf|input.xml> [options]
   Run "abdecker help check" for details.
 == --fail-on invalid
 $ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --fail-on info
 exit: 2
 stderr:
-  Error: --fail-on must be error or warning
+  Error: --fail-on takes error, warning and xrechnung, separated by commas
   Usage: abdecker check <input.pdf|input.xml> [options]
   Run "abdecker help check" for details.
 == info PDF
@@ -469,6 +469,14 @@ stdout:
   Invoice:         471102
   Rules:           EN 16931
   
+  As XRechnung: 1 error(s), 5 warning(s)
+    [Error] BR-DE-1: XRechnung: payment instructions (BG-16) are missing.
+    [Warning] BR-DE-2 (relaxed: not to a public authority): XRechnung: seller contact (BG-6) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] PEPPOL-EN16931-R001 (relaxed: not to a public authority): Business process (BT-23) is missing.
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+  
   Result: checked, OK
 == check errors
 $ abdecker check testdata/external/corpus/corpus-master/other/eicar.cii.xml
@@ -563,43 +571,12 @@ stdout:
 $ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml -v
 exit: 0
 stdout:
-  <text 42 lines, 2689 bytes, sha256 7e4f983cf2ccfe97>
+  <text 53 lines, 3618 bytes, sha256 41e53204b6034357>
 == help check
 $ abdecker help check
 exit: 0
 stdout:
-  Usage: abdecker check <input.pdf|input.xml> [options]
-  
-  Checks an e-invoice against the rules of EN 16931 and, for XRechnung, the
-  XRechnung and Peppol rules. Rule IDs are the official ones (BR-..., BR-DE-...);
-  "(extra check)" marks checks beyond the official rules. A plausibility check,
-  not a replacement for the official validators.
-  
-  With -v, the report lists every rule of the applied rule sets: passed,
-  failed, or not applied (the invoice does not contain what the rule is about,
-  or it cannot be decided; see the list of what was not checked).
-  
-  "-" as input reads from standard input. Input larger than 256 MB is
-  refused; --max-size <MB> sets another limit.
-  
-  Options:
-    --json                  machine-readable output
-    -v, --verbose           list every rule by status (--json: the field "rules")
-    --lang de|en            messages as text for readers in this language (with
-                            --json: also in the field "localText"); default: the
-                            technical English text alone
-    --fail-on <level>       error (default): exit code 1 on errors;
-                            warning: also on warnings
-  
-  Exit codes:
-    0  no errors (with --fail-on warning: no warnings either)
-    1  errors found (with --fail-on warning: also warnings),
-       or no (readable) e-invoice
-    2  failure: file, usage, encrypted PDF, internal error
-  
-  Examples:
-    abdecker check invoice.xml --fail-on warning
-    abdecker check invoice.pdf -v
+  <text 41 lines, 2004 bytes, sha256 613e5d41f20055d4>
 == check extra-check warning
 $ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml
 exit: 0
@@ -611,6 +588,17 @@ stdout:
   
   Messages:
     [Warning] PEPPOL-EN16931-R120 (extra check): Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]
+  
+  As XRechnung: 4 error(s), 5 warning(s)
+    [Error] BR-DE-1: XRechnung: payment instructions (BG-16) are missing.
+    [Warning] BR-DE-2 (relaxed: not to a public authority): XRechnung: seller contact (BG-6) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] PEPPOL-EN16931-R001 (relaxed: not to a public authority): Business process (BT-23) is missing.
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
   
   Result: no errors, 1 warning(s)
 == check warning --fail-on warning
@@ -624,6 +612,17 @@ stdout:
   
   Messages:
     [Warning] PEPPOL-EN16931-R120 (extra check): Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]
+  
+  As XRechnung: 4 error(s), 5 warning(s)
+    [Error] BR-DE-1: XRechnung: payment instructions (BG-16) are missing.
+    [Warning] BR-DE-2 (relaxed: not to a public authority): XRechnung: seller contact (BG-6) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] PEPPOL-EN16931-R001 (relaxed: not to a public authority): Business process (BT-23) is missing.
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
   
   Result: no errors, 1 warning(s)
   Failed: warnings count as failure (--fail-on warning).
@@ -643,6 +642,21 @@ stdout:
     "toAuthority": false,
     "ruleSets": ["EN 16931"],
     "notChecked": [],
+    "asXRechnung": {
+      "errors": 4,
+      "warnings": 5,
+      "messages": [
+        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing."},
+        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing."},
+        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing."},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."}
+      ]
+    },
     "messages": [
       {"severity": "warning", "level": "warning", "code": "PEPPOL-EN16931-R120", "origin": "extra", "group": "amounts", "text": "Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]"}
     ]
@@ -659,6 +673,17 @@ stdout:
   Messages:
     [Warning] PEPPOL-EN16931-R120 (extra check): Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]
   
+  As XRechnung: 4 error(s), 5 warning(s)
+    [Error] BR-DE-1: XRechnung: payment instructions (BG-16) are missing.
+    [Warning] BR-DE-2 (relaxed: not to a public authority): XRechnung: seller contact (BG-6) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] PEPPOL-EN16931-R001 (relaxed: not to a public authority): Business process (BT-23) is missing.
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+    [Error] PEPPOL-EN16931-R042: Allowance/charge base amount given without percentage.
+  
   Result: no errors, 1 warning(s)
 == check valid --fail-on warning
 $ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --fail-on warning
@@ -670,6 +695,84 @@ stdout:
   Rules:           EN 16931, XRechnung 3.0
   
   Result: checked, OK
+== check ZUGFeRD --fail-on xrechnung: would not pass as one, exit 1
+$ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf --fail-on xrechnung
+exit: 1
+stdout:
+  File:            testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
+  Profile:         EN 16931 (UN/CEFACT CII)
+  Invoice:         471102
+  Rules:           EN 16931
+  
+  As XRechnung: 1 error(s), 5 warning(s)
+    [Error] BR-DE-1: XRechnung: payment instructions (BG-16) are missing.
+    [Warning] BR-DE-2 (relaxed: not to a public authority): XRechnung: seller contact (BG-6) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] PEPPOL-EN16931-R001 (relaxed: not to a public authority): Business process (BT-23) is missing.
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+  
+  Result: checked, OK
+  Failed: no XRechnung, and it would not pass as one (--fail-on xrechnung).
+== check ZUGFeRD --fail-on xrechnung --json
+$ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf --fail-on xrechnung --json
+exit: 1
+stdout:
+  {
+    "file": "testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf",
+    "result": "ok",
+    "syntax": "cii",
+    "profile": "en16931",
+    "xrechnungVersion": "",
+    "errors": 0,
+    "warnings": 0,
+    "summary": "none",
+    "toAuthority": false,
+    "ruleSets": ["EN 16931"],
+    "notChecked": [],
+    "asXRechnung": {
+      "errors": 1,
+      "warnings": 5,
+      "messages": [
+        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing."},
+        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing."},
+        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing."}
+      ]
+    },
+    "messages": []
+  }
+== check XRechnung --fail-on xrechnung
+$ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --fail-on xrechnung
+exit: 0
+stdout:
+  File:            testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
+  Profile:         XRECHNUNG 3.0 (UN/CEFACT CII)
+  Invoice:         471102
+  Rules:           EN 16931, XRechnung 3.0
+  
+  Result: checked, OK
+== check EN 16931 template --fail-on warning,xrechnung: passes as XRechnung
+$ abdecker check tests/templates/paid.xml --fail-on warning,xrechnung
+exit: 0
+stdout:
+  File:            tests/templates/paid.xml
+  Profile:         EN 16931 (UN/CEFACT CII)
+  Invoice:         2026-0412
+  Rules:           EN 16931
+  
+  As XRechnung: OK
+  
+  Result: checked, OK
+== --fail-on list with an unknown value
+$ abdecker check testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml --fail-on error,info
+exit: 2
+stderr:
+  Error: --fail-on takes error, warning and xrechnung, separated by commas
+  Usage: abdecker check <input.pdf|input.xml> [options]
+  Run "abdecker help check" for details.
 == check stdin
 $ abdecker check - < testdata/external/corpus/corpus-master/XML-Rechnung/CII/XRECHNUNG_Einfach.cii.xml
 exit: 0
@@ -1128,14 +1231,14 @@ stderr:
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf
 exit: 0
 stdout:
-  <text 15 lines, 8711 bytes, sha256 3daefd37e5655891>
+  <text 15 lines, 9261 bytes, sha256 767b0db14bdbe641>
 == html -o
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/FX/EN16931_Einfach.pdf -o $OUT/page.html
 exit: 0
 stdout:
   Saved as $OUT/page.html
 file $OUT/page.html:
-  <text 15 lines, 8711 bytes, sha256 3daefd37e5655891>
+  <text 15 lines, 9261 bytes, sha256 767b0db14bdbe641>
 == html --lang en, without check
 $ abdecker html testdata/external/corpus/corpus-master/XML-Rechnung/CII/EN16931_1_Teilrechnung.cii.xml --lang en --blocks header,parties,details,delivery,lines,totals,payment,notes,documents,technical,footer -o $OUT/page-en.html
 exit: 0
@@ -1149,7 +1252,7 @@ exit: 0
 stdout:
   Saved as $OUT/page-teil.html
 file $OUT/page-teil.html:
-  <text 16 lines, 10521 bytes, sha256 a4951e836536478b>
+  <text 16 lines, 11431 bytes, sha256 c7beec5e631ef919>
 == html check findings, en
 $ abdecker html testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang en --blocks check
 exit: 0
@@ -1399,6 +1502,25 @@ stderr:
     [Info] JSON-VAT: vat[1].vat: 3.24 taken as given, 3.23 calculated
 file $OUT/shop.xml:
   <text 155 lines, 7241 bytes, sha256 70b5e38eb4535459>
+== create --fail-on xrechnung: minimal passes, not to an authority (relaxed to warnings)
+$ abdecker create templates/minimal.json --today 2026-11-14 --fail-on xrechnung -o $OUT/minimal-xr.xml
+exit: 0
+stdout:
+  Saved as $OUT/minimal-xr.xml
+file $OUT/minimal-xr.xml:
+  <text 147 lines, 6930 bytes, sha256 84cacabf0f755a0f>
+== create --fail-on warning,xrechnung: minimal would not pass as XRechnung
+$ abdecker create templates/minimal.json --today 2026-11-14 --fail-on warning,xrechnung -o $OUT/minimal-xrw.xml
+exit: 1
+stdout:
+  Saved as $OUT/minimal-xrw.xml
+stderr:
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+  Failed: no XRechnung, and it would not pass as one (--fail-on xrechnung).
+file $OUT/minimal-xrw.xml:
+  <text 147 lines, 6930 bytes, sha256 84cacabf0f755a0f>
 == create --lang de: errors and infos in German
 $ abdecker create tests/create/check-errors.json --lang de -o $OUT/check-de.xml
 exit: 1

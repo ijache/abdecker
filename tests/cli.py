@@ -114,6 +114,11 @@ CASES = [
     ('check warning --fail-on warning --json', ['check', TEIL, '--fail-on', 'warning', '--json'], None, []),
     ('check warning --fail-on error', ['check', TEIL, '--fail-on', 'error'], None, []),
     ('check valid --fail-on warning', ['check', CII, '--fail-on', 'warning'], None, []),
+    ('check ZUGFeRD --fail-on xrechnung: would not pass as one, exit 1', ['check', FX, '--fail-on', 'xrechnung'], None, []),
+    ('check ZUGFeRD --fail-on xrechnung --json', ['check', FX, '--fail-on', 'xrechnung', '--json'], None, []),
+    ('check XRechnung --fail-on xrechnung', ['check', CII, '--fail-on', 'xrechnung'], None, []),
+    ('check EN 16931 template --fail-on warning,xrechnung: passes as XRechnung', ['check', 'tests/templates/paid.xml', '--fail-on', 'warning,xrechnung'], None, []),
+    ('--fail-on list with an unknown value', ['check', CII, '--fail-on', 'error,info'], None, []),
     ('check stdin', ['check', '-'], CII, []),
     ('check no invoice', ['check', PLAIN], None, []),
     ('check no invoice --json', ['check', PLAIN, '--json'], None, []),
@@ -237,6 +242,8 @@ CASES = [
     ('create, not to an authority: BR-DE-15 relaxed to a warning, exit 0', ['create', CR + '/no-buyer-reference.json', '-o', OUT + '/relaxed.xml'], None, []),
     ('create without input', ['create'], None, []),
     ('create: VAT as on the shop invoice, paid', ['create', CR + '/shop-paid.json', '-o', OUT + '/shop.xml'], None, []),
+    ('create --fail-on xrechnung: minimal passes, not to an authority (relaxed to warnings)', ['create', TPL + '/minimal.json', '--today', '2026-11-14', '--fail-on', 'xrechnung', '-o', OUT + '/minimal-xr.xml'], None, []),
+    ('create --fail-on warning,xrechnung: minimal would not pass as XRechnung', ['create', TPL + '/minimal.json', '--today', '2026-11-14', '--fail-on', 'warning,xrechnung', '-o', OUT + '/minimal-xrw.xml'], None, []),
     ('create --lang de: errors and infos in German', ['create', CR + '/check-errors.json', '--lang', 'de', '-o', OUT + '/check-de.xml'], None, []),
 
     # serve: only the argument errors (the server itself: tests/serve.py)

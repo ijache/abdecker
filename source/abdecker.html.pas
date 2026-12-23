@@ -656,6 +656,38 @@ begin
   h.W('</details>');
 end;
 
+{ Would the invoice pass as an XRechnung (TAbCheckReport.AsXRechnung)? One
+  sentence, below it what is missing; nothing for an XRechnung itself }
+procedure AsXRechnungSection(var h: THtml; const Rep: TAbCheckReport);
+var
+  lang, key: string;
+  i: Integer;
+  m: TAbMessage;
+begin
+  if not Rep.AsXRechnung.Checked then exit;
+  lang := IfThen(h.En, 'en', 'de');
+
+  if Rep.AsXRechnung.Errors > 0 then begin
+    key := 'asxr.major';
+  end else if Rep.AsXRechnung.Warnings > 0 then begin
+    key := 'asxr.minor';
+  end else begin
+    key := 'asxr.ok';
+  end;
+
+  h.W('<p class="small">' + Esc(TAbdecker.Phrase(key, lang)) + '</p>');
+  if key = 'asxr.ok' then exit;
+  h.W('<ul class="small">');
+
+  for i := 0 to High(Rep.AsXRechnung.Messages) do begin
+    m := Rep.AsXRechnung.Messages[i];
+    if m.Level = abInfo then continue;
+    h.W('<li>' + Esc(TAbdecker.MessageText(m, lang)) + ' <small>' + Esc(m.Code) + '</small></li>');
+  end;
+
+  h.W('</ul>');
+end;
+
 procedure CheckSection(var h: THtml; const Rep: TAbCheckReport);
 var
   i, g: Integer;
@@ -681,6 +713,7 @@ begin
   h.W('<span class="status ' + cls + '">' + Esc(TAbdecker.Phrase(summary, lang)) + '</span>');
 
   if (Length(Rep.Messages) = 0) and (Length(Rep.NotChecked) = 0) then begin
+    AsXRechnungSection(h, Rep);
     RulesSection(h, Rep);
     exit;
   end;
@@ -740,6 +773,7 @@ begin
   end;
 
   h.W('</details>');
+  AsXRechnungSection(h, Rep);
   RulesSection(h, Rep);
 end;
 

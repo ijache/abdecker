@@ -497,6 +497,25 @@ type
     only, acsMajor at least one error }
   TAbCheckSummary = (acsNone, acsMinor, acsMajor);
 
+  { The invoice checked as if it were an XRechnung 3.0
+    (TAbCheckReport.AsXRechnung): would it pass as one? }
+  TAbAsXRechnung = record
+    { The check was made: an EN 16931 invoice that is no XRechnung. Not for
+      XRechnung itself, EXTENDED, MINIMUM, BASIC WL and ZUGFeRD 1.0 }
+    Checked: Boolean;
+    { What the rules of XRechnung 3.0 (BR-DE-*, and the PEPPOL-* rules it
+      applies) find beyond the report itself: findings already in
+      TAbCheckReport.Messages are not repeated. BR-DE-21 (the specification
+      identifier must be the one of XRechnung) is left out, it would always
+      fail. Relaxed as in the report (TAbCheckReport.ToAuthority) }
+    Messages: TAbMessages;
+    Errors: Integer;            //< messages with Level abError
+    Warnings: Integer;          //< messages with Level abWarning
+    { Checked, and no message of at least MinSeverity (by Level): abError =
+      would pass as an XRechnung, abWarning = without warnings, too }
+    function Passes(MinSeverity: TAbSeverity = abError): Boolean;
+  end;
+
   { Result of the plausibility check }
   TAbCheckReport = record
     Messages: TAbMessages;      //< findings, Code = rule ID (e.g. 'BR-CO-10'), plus load messages
@@ -514,6 +533,8 @@ type
       checks, ordered by ID (numbers by value: BR-DE-2 before BR-DE-10);
       empty if no rule set was applied }
     Rules: TAbRuleResults;
+    { the invoice checked as if it were an XRechnung 3.0 (IJ, 2026-12-23) }
+    AsXRechnung: TAbAsXRechnung;
     { True if there is a message of at least MinSeverity, by its Level:
       abError = errors only (the default meaning of "failed"), abWarning =
       errors or warnings, abInfo = any message. NotChecked never counts. }
@@ -2222,6 +2243,18 @@ begin
     abWarning: result := (Errors > 0) or (Warnings > 0);
   else
     result := Length(Messages) > 0;
+  end;
+end;
+
+function TAbAsXRechnung.Passes(MinSeverity: TAbSeverity): Boolean;
+begin
+  if not Checked then exit(false);
+
+  case MinSeverity of
+    abError: result := Errors = 0;
+    abWarning: result := (Errors = 0) and (Warnings = 0);
+  else
+    result := Length(Messages) = 0;
   end;
 end;
 

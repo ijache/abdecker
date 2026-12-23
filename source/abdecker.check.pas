@@ -1769,20 +1769,26 @@ begin
   end;
 end;
 
-procedure CheckInvoice(const Inv: TEInvoice; var r: TAbCheckReport);
+{ the content rules of EN 16931 apply: a known specification, no ZUGFeRD 1.0,
+  no MINIMUM or BASIC WL }
+function IsEN16931(const Inv: TEInvoice): Boolean;
+begin
+  result := ((Inv.Specification = '') or (Pos('urn:cen.eu:en16931:2017', Inv.Specification) = 1)) and
+    (Inv.Info.Syntax <> eisynZUGFeRD1) and not (Inv.Info.Profile in [eiprofMinimum, eiprofBasicWL]);
+end;
+
+procedure CheckRules(const Inv: TEInvoice; var r: TAbCheckReport);
 var
   en: Boolean;
   i, n: Integer;
   path: string;
 begin
   InitRules(r);
-  en := (Inv.Specification = '') or (Pos('urn:cen.eu:en16931:2017', Inv.Specification) = 1);
+  en := IsEN16931(Inv);
 
   if Inv.Info.Syntax = eisynZUGFeRD1 then begin
-    en := false;
     NotChecked(r, 'nc.zugferd1', []);
   end else if Inv.Info.Profile in [eiprofMinimum, eiprofBasicWL] then begin
-    en := false;
     NotChecked(r, 'nc.profile', [ProfileText(Inv.Info.Profile)]);
   end else if not en then begin
     NotChecked(r, 'nc.spec', []);
@@ -1860,6 +1866,56 @@ begin
   end;
 
   KeepRules(r);
+end;
+
+{ M5 (IJ, 2026-12-23): would the invoice pass as an XRechnung 3.0? The whole
+  check again, on the invoice marked as one; kept are the findings of the
+  XRechnung rule set that the report does not have already. BR-DE-21 cannot
+  fail then (the identifier is the one of XRechnung). Not for EXTENDED: it is
+  only checked in part, and an XRechnung is never EXTENDED }
+procedure CheckAsXRechnung(const Inv: TEInvoice; var r: TAbCheckReport);
+var
+  x: TEInvoice;
+  xr: TAbCheckReport;
+  i, j: Integer;
+  m: TAbMessage;
+  known: Boolean;
+begin
+  r.AsXRechnung := Default(TAbAsXRechnung);
+  if not IsEN16931(Inv) or (Inv.Info.Profile in [eiprofXRechnung, eiprofExtended]) then exit;
+
+  x := Inv;
+  x.Specification := XR_CIUS_ID;
+  x.Info.Profile := eiprofXRechnung;
+  x.Info.XRechnungVersion := '3.0';
+  xr := Default(TAbCheckReport);
+  CheckRules(x, xr);
+  r.AsXRechnung.Checked := true;
+
+  for i := 0 to High(xr.Messages) do begin
+    m := xr.Messages[i];
+    if (RuleSetOf(m.Code) <> 'XRechnung 3.0') or (m.Code = 'BR-DE-21') then continue;
+    known := false;
+
+    for j := 0 to High(r.Messages) do begin
+      if (r.Messages[j].Code = m.Code) and (r.Messages[j].Detail = m.Detail) then known := true;
+    end;
+
+    if known then continue;
+    SetLength(r.AsXRechnung.Messages, Length(r.AsXRechnung.Messages) + 1);
+    r.AsXRechnung.Messages[High(r.AsXRechnung.Messages)] := m;
+
+    case m.Level of
+      abError: Inc(r.AsXRechnung.Errors);
+      abWarning: Inc(r.AsXRechnung.Warnings);
+    end;
+  end;
+end;
+
+procedure CheckInvoice(const Inv: TEInvoice; var r: TAbCheckReport);
+begin
+  CheckRules(Inv, r);
+  CheckAsXRechnung(Inv, r);
 end;
 
 { ===========================================================================

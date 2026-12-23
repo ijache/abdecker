@@ -30,6 +30,7 @@ type
     HasBlocks: Boolean;  // ... if given; else all of them
     Index: Integer;      // attachments, detach --index: number in the list (from 1), 0 = all / not given
     FailOn: TAbSeverity; // check, create: lowest severity that fails (abError or abWarning)
+    FailOnXRechnung: Boolean;  // check, create: --fail-on xrechnung, see FailsAsXRechnung
     // create
     Vars: array of string;  // --var name=value (in the order given)
     VarsFile: string;       // --vars <file.json>
@@ -281,6 +282,24 @@ begin
   if extra then Writeln('  * extra check (beyond its rule set)');
 end;
 
+{ --fail-on xrechnung: an invoice that is no XRechnung fails unless it would
+  pass as one (TAbCheckReport.AsXRechnung), at the level of --fail-on; one that
+  cannot be checked as one (EXTENDED, MINIMUM ...) fails, too }
+function FailsAsXRechnung(const o: TCliOptions; const Inv: TEInvoice; const Rep: TAbCheckReport): Boolean;
+begin
+  result := o.FailOnXRechnung and (Inv.Info.Profile <> eiprofXRechnung) and not Rep.AsXRechnung.Passes(o.FailOn);
+end;
+
+{ the reason for the exit code 1 of FailsAsXRechnung }
+function AsXRechnungFailure(const Rep: TAbCheckReport): string;
+begin
+  if Rep.AsXRechnung.Checked then begin
+    result := 'Failed: no XRechnung, and it would not pass as one (--fail-on xrechnung).';
+  end else begin
+    result := 'Failed: no XRechnung, and it cannot be checked as one (--fail-on xrechnung).';
+  end;
+end;
+
 procedure PrintCheckText(const Name: string; r: TAbResult; const Inv: TEInvoice;
   const Rep: TAbCheckReport; Verbose: Boolean);
 var
@@ -327,6 +346,19 @@ begin
   end;
 
   if Verbose then PrintRules(Rep);
+
+  // would it pass as an XRechnung? Only what the XRechnung rules add
+  if Rep.AsXRechnung.Checked then begin
+    Writeln;
+
+    if Length(Rep.AsXRechnung.Messages) = 0 then begin
+      Writeln('As XRechnung: OK');
+    end else begin
+      Writeln(Format('As XRechnung: %d error(s), %d warning(s)', [Rep.AsXRechnung.Errors, Rep.AsXRechnung.Warnings]));
+      PrintMessages(Output, Rep.AsXRechnung.Messages);
+    end;
+  end;
+
   Writeln;
 
   if Rep.Errors > 0 then begin
@@ -373,6 +405,9 @@ begin
       Writeln('Failed: warnings count as failure (--fail-on warning).');
     end;
 
+    result := 1;
+  end else if FailsAsXRechnung(o, inv, rep) then begin
+    if not o.Json then Writeln(AsXRechnungFailure(rep));
     result := 1;
   end else begin
     result := 0;
@@ -1097,6 +1132,10 @@ begin
 
   if rep.Failed(o.FailOn) then begin
     Writeln(ErrOutput, Format('Check: %d error(s), %d warning(s)', [rep.Errors, rep.Warnings]));
+    result := 1;
+  end else if FailsAsXRechnung(o, inv, rep) then begin
+    PrintMessages(ErrOutput, rep.AsXRechnung.Messages);
+    Writeln(ErrOutput, AsXRechnungFailure(rep));
     result := 1;
   end else begin
     result := 0;

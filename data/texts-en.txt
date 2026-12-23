@@ -372,6 +372,11 @@ summary.none	No inconsistencies were found in the invoice.
 summary.minor	Minor inconsistencies were found in the invoice.
 summary.major	Inconsistencies were found in the invoice.
 summary.unchecked	The content of the invoice was not checked: no rule set applies.
+asxr.title	As XRechnung
+asxr.note	The invoice is no XRechnung. Public authorities and some companies require one; this says whether its details would be enough for one, too.
+asxr.ok	The invoice also meets the rules of XRechnung 3.0.
+asxr.minor	The invoice also meets the rules of XRechnung 3.0, except for warnings:
+asxr.major	As an XRechnung the invoice would not pass:
 nc.numbers	Calculations with invalid numbers were skipped
 nc.sublines	Sums over sub-lines (CII with ParentLineID)
 nc.thirdparty	Amount due (BT-115) with third party payments (XRechnung extension)

@@ -153,8 +153,11 @@ end;
 
 procedure OptFailOn;
 begin
-  Opt('--fail-on <level>', 'error (default): exit code 1 on errors;');
-  More('warning: also on warnings');
+  Opt('--fail-on <list>', 'error (default): exit code 1 on errors;');
+  More('warning: also on warnings; xrechnung: also if the');
+  More('invoice is no XRechnung and would not pass as one');
+  More('(at the same level). Separated by commas, e.g.');
+  More('warning,xrechnung');
 end;
 
 { exit codes: what 0 and 1 mean for this command; 2 is the same everywhere }
@@ -216,6 +219,10 @@ begin
   Writeln('With -v, the report lists every rule of the applied rule sets: passed,');
   Writeln('failed, or not applied (the invoice does not contain what the rule is about,');
   Writeln('or it cannot be decided; see the list of what was not checked).');
+  Writeln;
+  Writeln('An EN 16931 invoice that is no XRechnung (ZUGFeRD/Factur-X, Peppol) is also');
+  Writeln('checked as if it were one: "As XRechnung" (--json: "asXRechnung") lists what');
+  Writeln('the XRechnung rules would add. It does not change the result above.');
   StdinNote;
   Heading('Options');
   Opt('--json', 'machine-readable output');
@@ -223,9 +230,11 @@ begin
   OptLang;
   OptFailOn;
   ExitCodes(['no errors (with --fail-on warning: no warnings either)'],
-    ['errors found (with --fail-on warning: also warnings),', 'or no (readable) e-invoice']);
+    ['errors found (with --fail-on warning: also warnings; with --fail-on',
+     'xrechnung: also if it would not pass as an XRechnung),', 'or no (readable) e-invoice']);
   Heading('Examples');
   Writeln('  abdecker check invoice.xml --fail-on warning');
+  Writeln('  abdecker check invoice.pdf --fail-on xrechnung');
   Writeln('  abdecker check invoice.pdf -v');
 end;
 
@@ -340,7 +349,8 @@ begin
   Writeln('value is an error.');
   ExitCodes(['invoice created, the check found no errors'],
     ['invalid invoice data (nothing written), or the check found errors',
-     '(with --fail-on warning: also warnings; the XML is written then)']);
+     '(with --fail-on warning: also warnings; with --fail-on xrechnung: also',
+     'if it would not pass as an XRechnung; the XML is written then)']);
   Heading('Examples');
   Writeln('  abdecker create templates/minimal.json -o invoice.xml');
   Writeln('  abdecker create invoice.json --vars values.json --var nr=2026-0815 -o out.xml');

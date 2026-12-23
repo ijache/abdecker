@@ -186,7 +186,8 @@ Creating runs in two stages:
 2. **Check the invoice.** The finished XML goes through the check of abdecker (as
    `abdecker check`): EN 16931 and, with the profile `xrechnung`, the XRechnung and Peppol
    rules. The XML is written even with findings; `create` ends with exit code 1 on errors
-   (with `--fail-on warning` also on warnings). The server returns the XML with status 200
+   (with `--fail-on warning` also on warnings; with `--fail-on xrechnung` also if an
+   EN 16931 invoice would not pass as an XRechnung). The server returns the XML with status 200
    and the findings in the header `X-Abdecker-Messages`
 
    ```text

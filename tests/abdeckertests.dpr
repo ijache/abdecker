@@ -1069,6 +1069,17 @@ begin
   end;
 end;
 
+{ the codes of the check as an XRechnung, as Codes }
+function XrCodes(const Rep: TAbCheckReport): string;
+var
+  i: Integer;
+begin
+  result := '';
+  for i := 0 to High(Rep.AsXRechnung.Messages) do begin
+    result := result + Rep.AsXRechnung.Messages[i].Code + ' ';
+  end;
+end;
+
 { Checks Inv and expects exactly the given rule IDs (space separated) }
 procedure Expect(const Name: string; const Inv: TEInvoice; const Expected: string);
 var
@@ -1336,6 +1347,37 @@ begin
   Check(Length(rep.NotChecked) = 0, 'Gültige XRechnung: alles geprüft', IntToStr(Length(rep.NotChecked)));
   Check((Length(rep.RuleSets) = 2) and (rep.RuleSets[1] = 'XRechnung 3.0'), 'Regelwerke EN 16931 + XRechnung');
   Expect('Gültig', inv, '');
+
+  // as an XRechnung (M5): only for an EN 16931 invoice that is none; only what the
+  // XRechnung rules add, BR-DE-21 (its identifier) left out
+  Check(not rep.AsXRechnung.Checked, 'Als XRechnung: nicht bei einer XRechnung');
+  inv := ValidInvoice;
+  inv.Info.Profile := eiprofEN16931;
+  inv.Info.XRechnungVersion := '';
+  inv.Specification := 'urn:cen.eu:en16931:2017';
+  TAbdecker.Check(inv, rep);
+  Check(not rep.Failed and (Length(rep.RuleSets) = 1) and rep.AsXRechnung.Checked and
+    rep.AsXRechnung.Passes(abWarning), 'Als XRechnung: EN 16931 mit allen Angaben', XrCodes(rep));
+  inv.Seller.Contact := Default(TEInvoiceContact);
+  TAbdecker.Check(inv, rep);
+  // not to an authority: relaxed as in the report itself, the missing contact is a warning
+  Check(not rep.Failed and (Pos('BR-DE', Codes(rep)) = 0) and not rep.ToAuthority and
+    (rep.AsXRechnung.Errors = 0) and (rep.AsXRechnung.Warnings = 1) and rep.AsXRechnung.Passes and
+    not rep.AsXRechnung.Passes(abWarning) and (Pos('BR-DE-2 ', XrCodes(rep)) > 0) and
+    (Pos('BR-DE-21', XrCodes(rep)) = 0), 'Als XRechnung: ohne Kontakt', XrCodes(rep));
+  inv.BuyerReference := '';
+  inv.Buyer.ElectronicAddress.Scheme := '0204';
+  inv.Buyer.ElectronicAddress.Value := '04011000-12345-03';
+  TAbdecker.Check(inv, rep);
+  Check(rep.ToAuthority and (rep.AsXRechnung.Errors = 2) and not rep.AsXRechnung.Passes and
+    (Pos('BR-DE-2 ', XrCodes(rep)) > 0) and (Pos('BR-DE-15', XrCodes(rep)) > 0),
+    'Als XRechnung: an eine Behörde, ohne Kontakt und Leitweg-ID', XrCodes(rep));
+  inv.Info.Profile := eiprofExtended;
+  TAbdecker.Check(inv, rep);
+  Check(not rep.AsXRechnung.Checked and not rep.AsXRechnung.Passes, 'Als XRechnung: nicht bei EXTENDED');
+  inv.Info.Profile := eiprofBasicWL;
+  TAbdecker.Check(inv, rep);
+  Check(not rep.AsXRechnung.Checked, 'Als XRechnung: nicht bei BASIC WL');
 
   inv := ValidInvoice; inv.Number := '';
   Expect('BR-02 Rechnungsnummer', inv, 'BR-02');
@@ -3336,6 +3378,14 @@ begin
       if r <> abOK then continue;
       r := TAbdecker.WriteCII(inv, xml, rep);
       Check((r = abOK) and (Length(rep.Messages) = 0), name + '.json: geschrieben und fehlerfrei', Codes(rep));
+
+      // the strict templates meet the XRechnung rules also as EN 16931 (docs/invoice-json)
+      if inv.Info.Profile = eiprofXRechnung then begin
+        Check(not rep.AsXRechnung.Checked, name + '.json: als XRechnung nicht noch einmal geprüft');
+      end else if name <> 'minimal' then begin
+        Check(rep.AsXRechnung.Checked and (Length(rep.AsXRechnung.Messages) = 0),
+          name + '.json: erfüllt auch die Regeln der XRechnung', XrCodes(rep));
+      end;
       Check(MaskVersion(xml) = MaskVersion(ReadFileBytes(files[i])), name + '.json: ergibt genau ' + name + '.xml',
         FirstDiff(MaskVersion(xml), MaskVersion(ReadFileBytes(files[i]))));
     end;

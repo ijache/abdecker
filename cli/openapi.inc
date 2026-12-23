@@ -484,6 +484,15 @@ const
     '          "toAuthority": {"type": "boolean", "description": "The invoice evidently goes to a public authority: the buyer reference (BT-10) is a Leitweg-ID with valid check digits, or the buyer''s elect' + 'ronic address (BT-49) has the scheme 0204. If not, messages of the group authority are relaxed"},' + #10 +
     '          "ruleSets": {"type": "array", "items": {"type": "string"}, "description": "e.g. EN 16931, XRechnung 3.0"},' + #10 +
     '          "notChecked": {"type": "array", "items": {"type": "string"}, "description": "What this invoice contains but the check does not cover"},' + #10 +
+    '          "asXRechnung": {' + #10 +
+    '            "type": "object",' + #10 +
+    '            "description": "The invoice checked as if it were an XRechnung 3.0: would it pass as one? Only for an EN 16931 invoice that is no XRechnung (not for EXTENDED, MINIMUM, BASIC WL, ZUGFeRD 1.' + '0); otherwise left out. Holds only what the XRechnung rules find beyond messages; BR-DE-21 (the specification identifier) is left out. Relaxed as there",' + #10 +
+    '            "properties": {' + #10 +
+    '              "errors": {"type": "integer", "description": "Messages with level error; 0 = would pass as an XRechnung"},' + #10 +
+    '              "warnings": {"type": "integer", "description": "Messages with level warning"},' + #10 +
+    '              "messages": {"type": "array", "items": {"$ref": "#/components/schemas/Message"}}' + #10 +
+    '            }' + #10 +
+    '          },' + #10 +
     '          "rules": {"type": "array", "items": {"$ref": "#/components/schemas/Rule"}, "description": "Only with verbose=1: every rule of the applied rule sets plus rules applied as extra checks, ordere' + 'd by ID (numbers by value)"},' + #10 +
     '          "messages": {"type": "array", "items": {"$ref": "#/components/schemas/Message"}}' + #10 +
     '        }' + #10 +

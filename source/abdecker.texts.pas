@@ -380,7 +380,12 @@ const
     (Key: 'xref'; De: 'Die Rechnung ließ sich trotzdem lesen. Andere Programme kommen mit dem beschädigten PDF womöglich nicht zurecht.'; En: 'The invoice could still be read. Other programs may not cope with the damaged PDF.')
   );
 
-  PhraseTexts: array[0..27] of TAbKeyText = (
+  PhraseTexts: array[0..32] of TAbKeyText = (
+    (Key: 'asxr.major'; De: 'Als XRechnung ginge die Rechnung so nicht durch:'; En: 'As an XRechnung the invoice would not pass:'),
+    (Key: 'asxr.minor'; De: 'Die Rechnung erfüllt auch die Regeln der XRechnung 3.0, bis auf Warnungen:'; En: 'The invoice also meets the rules of XRechnung 3.0, except for warnings:'),
+    (Key: 'asxr.note'; De: 'Die Rechnung ist keine XRechnung. Behörden und manche Unternehmen verlangen eine; hier steht, ob ihre Angaben auch dafür reichen würden.'; En: 'The invoice is no XRechnung. Public authorities and some companies require one; this says whether its details would be enough for one, too.'),
+    (Key: 'asxr.ok'; De: 'Die Rechnung erfüllt auch die Regeln der XRechnung 3.0.'; En: 'The invoice also meets the rules of XRechnung 3.0.'),
+    (Key: 'asxr.title'; De: 'Als XRechnung'; En: 'As XRechnung'),
     (Key: 'group.amounts'; De: 'Beträge'; En: 'Amounts'),
     (Key: 'group.authority'; De: 'Vorgaben für Behörden'; En: 'Requirements for public authorities'),
     (Key: 'group.file'; De: 'Datei'; En: 'File'),

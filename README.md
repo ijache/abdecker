@@ -22,7 +22,9 @@ beyond the RTL.
   status of every rule. Written for the recipient of the invoice: every finding comes with
   a text (English or German), a hint why it matters, and a group (tax, amounts, payment,
   public authorities, form, file). Requirements that apply only to public authorities count
-  one level lower if the invoice evidently does not go to one
+  one level lower if the invoice evidently does not go to one. An EN 16931 invoice that is
+  no XRechnung (ZUGFeRD/Factur-X, Peppol) is also checked as if it were one: would it pass
+  as an XRechnung? (`--fail-on xrechnung` makes that decide the exit code)
 - **Show:** the invoice as an HTML page; the payment like a transfer slip with a GiroCode
   for banking apps
 - **Create:** an invoice from a simple JSON format with templates and placeholders, as CII
@@ -104,7 +106,7 @@ end;
 ```text
 abdecker info invoice.pdf [--json]
 abdecker extract invoice.pdf [-o invoice.xml]
-abdecker check invoice.pdf [--json] [-v] [--fail-on warning]
+abdecker check invoice.pdf [--json] [-v] [--fail-on warning,xrechnung]
 abdecker embed letter.pdf invoice.xml -o invoice.pdf
 abdecker attachments invoice.xml [-o attachments]
 abdecker attachments invoice.pdf --index 2 -o timesheet.pdf

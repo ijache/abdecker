@@ -267,6 +267,28 @@ begin
   result := result + '],' + LF;
 end;
 
+{ "asXRechnung": the invoice checked as an XRechnung 3.0; left out if that
+  check was not made (an XRechnung itself, EXTENDED, no EN 16931) }
+function AsXRechnungJson(const x: TAbAsXRechnung; const Lang: string): string;
+var
+  i: Integer;
+begin
+  result := '';
+  if not x.Checked then exit;
+  result := '  "asXRechnung": {' + LF +
+    '    "errors": ' + IntToStr(x.Errors) + ',' + LF +
+    '    "warnings": ' + IntToStr(x.Warnings) + ',' + LF +
+    '    "messages": [';
+
+  for i := 0 to High(x.Messages) do begin
+    if i > 0 then result := result + ',';
+    result := result + LF + '      ' + MessageJson(x.Messages[i], Lang);
+  end;
+
+  if Length(x.Messages) > 0 then result := result + LF + '    ';
+  result := result + ']' + LF + '  },' + LF;
+end;
+
 function CheckJson(const FileName: string; r: TAbResult; const Inv: TEInvoice;
   const Report: TAbCheckReport; WithRules: Boolean; const Lang: string): string;
 var
@@ -287,6 +309,7 @@ begin
     Member('toAuthority', BoolJson(Report.ToAuthority)) +
     Member('ruleSets', StrList(Report.RuleSets)) +
     Member('notChecked', StrList(Report.NotChecked)) +
+    AsXRechnungJson(Report.AsXRechnung, Lang) +
     rules +
     MessageList(Report.Messages, Lang) + LF + '}';
 end;

@@ -294,6 +294,21 @@ body:
     "toAuthority": false,
     "ruleSets": ["EN 16931"],
     "notChecked": [],
+    "asXRechnung": {
+      "errors": 4,
+      "warnings": 5,
+      "messages": [
+        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing."},
+        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing."},
+        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing."},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing."},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."}
+      ]
+    },
     "messages": [
       {"severity": "warning", "level": "warning", "code": "PEPPOL-EN16931-R120", "origin": "extra", "group": "amounts", "text": "Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]"}
     ]
@@ -349,7 +364,7 @@ status: 200 OK
 content-type: text/html; charset=utf-8
 content-security-policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 body:
-  <text 15 lines, 8711 bytes, sha256 3daefd37e5655891>
+  <text 15 lines, 9261 bytes, sha256 767b0db14bdbe641>
 == POST /html?lang=en, without check
 status: 200 OK
 content-type: text/html; charset=utf-8

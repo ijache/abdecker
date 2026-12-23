@@ -40,7 +40,7 @@ uses
 function ParseArgs(out o: TCliOptions): Boolean;
 var
   i: Integer;
-  a: string;
+  a, v: string;
 
   { value of a numeric option: 1..Max }
   function Number(out n: Integer; Max: Integer): Boolean;
@@ -80,17 +80,24 @@ begin
     end else if a = '--fail-on' then begin
       Inc(i);
       if i > ParamCount then begin
-        Writeln(ErrOutput, 'Error: severity missing after --fail-on (error or warning)');
+        Writeln(ErrOutput, 'Error: value missing after --fail-on (error, warning, xrechnung)');
         exit;
       end;
-      a := LowerCase(ParamStr(i));
-      if a = 'error' then begin
-        o.FailOn := abError;
-      end else if a = 'warning' then begin
-        o.FailOn := abWarning;
-      end else begin
-        Writeln(ErrOutput, 'Error: --fail-on must be error or warning');
-        exit;
+      // a list: error or warning, and xrechnung (IJ, 2026-12-23)
+      a := LowerCase(ParamStr(i)) + ',';
+      while a <> '' do begin
+        v := Trim(Copy(a, 1, Pos(',', a) - 1));
+        Delete(a, 1, Pos(',', a));
+        if v = 'error' then begin
+          o.FailOn := abError;
+        end else if v = 'warning' then begin
+          o.FailOn := abWarning;
+        end else if v = 'xrechnung' then begin
+          o.FailOnXRechnung := true;
+        end else begin
+          Writeln(ErrOutput, 'Error: --fail-on takes error, warning and xrechnung, separated by commas');
+          exit;
+        end;
       end;
     end else if a = '--lang' then begin
       Inc(i);

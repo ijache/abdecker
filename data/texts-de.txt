@@ -372,6 +372,11 @@ summary.none	Es wurden keine Unstimmigkeiten in der Rechnung gefunden.
 summary.minor	Es wurden kleinere Unstimmigkeiten in der Rechnung gefunden.
 summary.major	Es wurden Unstimmigkeiten in der Rechnung gefunden.
 summary.unchecked	Der Inhalt der Rechnung wurde nicht geprüft: kein Regelwerk ist anwendbar.
+asxr.title	Als XRechnung
+asxr.note	Die Rechnung ist keine XRechnung. Behörden und manche Unternehmen verlangen eine; hier steht, ob ihre Angaben auch dafür reichen würden.
+asxr.ok	Die Rechnung erfüllt auch die Regeln der XRechnung 3.0.
+asxr.minor	Die Rechnung erfüllt auch die Regeln der XRechnung 3.0, bis auf Warnungen:
+asxr.major	Als XRechnung ginge die Rechnung so nicht durch:
 nc.numbers	Berechnungen mit ungültigen Zahlen wurden ausgelassen
 nc.sublines	Summen über Unterpositionen (CII mit ParentLineID)
 nc.thirdparty	Fälliger Betrag (BT-115) bei Zahlungen Dritter (Erweiterung der XRechnung)
