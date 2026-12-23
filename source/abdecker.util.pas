@@ -67,6 +67,20 @@ procedure AddMsg(var Msgs: TAbMessages; Sev: TAbSeverity; const Code, Fmt: strin
   their numbers differ }
 function FillArgs(const Fmt: string; const Args: array of string): string;
 function IMin(a, b: Integer): Integer;
+{ business terms 'BT-1, BT-2' as a list; '' gives none }
+function SplitTerms(const s: string): TAbStrings;
+{ The business terms of a field of the invoice format (data/fields.txt),
+  e.g. BT-152 for 'lines[2].vat'. A path not listed counts as the next
+  shorter one ('seller.electronicAddress.id' as 'seller.electronicAddress'). }
+function FieldsOfPath(const Path: string): TAbStrings;
+{ the invoice line of a path of the invoice format: 2 for 'lines[2].vat'
+  (counted from 1, like the line numbers); 0 = none }
+function LineOfPath(const Path: string): Integer;
+{ The fields of the invoice format that give the business terms
+  (data/fields.txt), in Line (1 = the first) for those of a line:
+  'lines[2].vat' for BT-152 in line 2, 'lines' without a line. A part
+  without a field of its own counts as its term (BT-34-1 as BT-34). }
+function PathsOfFields(const Fields: TAbStrings; Line: Integer): TAbStrings;
 { The only conversions between UTF-8 bytes and string: under Delphi string
   is UTF-16, under FPC it holds UTF-8 (then both are plain copies) }
 function Utf8Str(const b: TBytes; Start, Count: Integer): string;
@@ -91,6 +105,9 @@ function XmlMark(const Xml: TBytes): TBytes;
 procedure DumpModel(const Inv: TEInvoice; Norm, WithUnmapped: Boolean; l: TStrings);
 
 implementation
+
+uses
+  abdecker.texts;
 
 { ===========================================================================
   Small helpers
@@ -117,6 +134,155 @@ begin
   SetLength(Msgs[High(Msgs)].Args, Length(Args));
   for i := 0 to High(Args) do begin
     Msgs[High(Msgs)].Args[i] := Args[i];
+  end;
+end;
+
+{ ===========================================================================
+  Business terms and the fields of the invoice format (data/fields.txt)
+  =========================================================================== }
+
+function SplitTerms(const s: string): TAbStrings;
+var
+  rest: string;
+  p, n: Integer;
+begin
+  result := nil;
+  rest := s;
+
+  while rest <> '' do begin
+    p := Pos(', ', rest);
+    n := Length(result);
+    SetLength(result, n + 1);
+
+    if p = 0 then begin
+      result[n] := rest;
+      rest := '';
+    end else begin
+      result[n] := Copy(rest, 1, p - 1);
+      rest := Copy(rest, p + 2, MaxInt);
+    end;
+  end;
+end;
+
+procedure AddDistinct(var l: TAbStrings; const s: string);
+var
+  i: Integer;
+begin
+  for i := 0 to High(l) do begin
+    if l[i] = s then exit;
+  end;
+
+  SetLength(l, Length(l) + 1);
+  l[High(l)] := s;
+end;
+
+{ the path without indexes: 'lines[].vat' for 'lines[2].vat' }
+function PathPattern(const Path: string): string;
+var
+  i: Integer;
+  inIndex: Boolean;
+begin
+  result := '';
+  inIndex := false;
+
+  for i := 1 to Length(Path) do begin
+    if Path[i] = '[' then begin
+      inIndex := true;
+      result := result + '[';
+    end else if Path[i] = ']' then begin
+      inIndex := false;
+      result := result + ']';
+    end else if not inIndex then begin
+      result := result + Path[i];
+    end;
+  end;
+end;
+
+function FieldPathIndex(const Pattern: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FieldPaths) do begin
+    if FieldPaths[i].Path = Pattern then exit(i);
+  end;
+
+  result := -1;
+end;
+
+function FieldsOfPath(const Path: string): TAbStrings;
+var
+  p: string;
+  i, k: Integer;
+begin
+  result := nil;
+  p := PathPattern(Path);
+
+  while p <> '' do begin
+    i := FieldPathIndex(p);
+    // an array without [] counts as its elements: 'lines' as 'lines[]'
+    if i < 0 then i := FieldPathIndex(p + '[]');
+    if i >= 0 then exit(SplitTerms(FieldPaths[i].Fields));
+
+    // the next shorter path: up to the last '.'
+    k := Length(p);
+    while (k > 0) and (p[k] <> '.') do Dec(k);
+    p := Copy(p, 1, k - 1);
+  end;
+end;
+
+function LineOfPath(const Path: string): Integer;
+var
+  k: Integer;
+begin
+  result := 0;
+  if Copy(Path, 1, 6) <> 'lines[' then exit;
+  k := Pos(']', Path);
+  if k > 7 then result := StrToIntDef(Copy(Path, 7, k - 7), 0);
+end;
+
+{ 'BT-34' for 'BT-34-1'; '' for 'BT-34' }
+function TermParent(const t: string): string;
+var
+  k: Integer;
+begin
+  k := Length(t);
+  while (k > 0) and (t[k] <> '-') do Dec(k);
+  result := Copy(t, 1, k - 1);
+  if Pos('-', result) = 0 then result := '';
+end;
+
+function PathsOfFields(const Fields: TAbStrings; Line: Integer): TAbStrings;
+var
+  i, j, k: Integer;
+  t, p: string;
+  found: Boolean;
+begin
+  result := nil;
+
+  for i := 0 to High(Fields) do begin
+    t := Fields[i];
+    found := false;
+
+    while not found and (t <> '') do begin
+      for j := 0 to High(FieldPaths) do begin
+        if Pos(', ' + t + ', ', ', ' + FieldPaths[j].Fields + ', ') = 0 then continue;
+        found := true;
+        p := FieldPaths[j].Path;
+        k := Pos('[]', p);
+
+        if k > 0 then begin
+          if (Line > 0) and (Copy(p, 1, k - 1) = 'lines') then begin
+            p := 'lines[' + IntToStr(Line) + ']' + Copy(p, k + 2, MaxInt);
+          end else begin
+            p := Copy(p, 1, k - 1);
+          end;
+        end;
+
+        AddDistinct(result, p);
+      end;
+
+      if not found then t := TermParent(t);
+    end;
   end;
 end;
 

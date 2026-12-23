@@ -89,10 +89,11 @@ begin
   end;
 end;
 
-{ one message per line; with MessageLang its text for readers in that language }
+{ one message per line; with MessageLang its text for readers in that
+  language; with paths (create) the fields of the invoice format }
 procedure PrintMessages(var f: Text; const Msgs: TAbMessages);
 var
-  i: Integer;
+  i, j: Integer;
   notes, sev, text, d, extra, relaxed: string;
   de: Boolean;
 begin
@@ -122,6 +123,13 @@ begin
       text := TAbdecker.MessageText(Msgs[i], MessageLang);
       d := TAbdecker.MessageDetail(Msgs[i], MessageLang);
       if d <> '' then text := text + ' [' + d + ']';
+    end;
+
+    // the fields of the invoice format (create); format errors name them already
+    if (Length(Msgs[i].Paths) > 0) and (Msgs[i].Origin <> aboFile) then begin
+      text := text + ' (JSON: ' + Msgs[i].Paths[0];
+      for j := 1 to High(Msgs[i].Paths) do text := text + ', ' + Msgs[i].Paths[j];
+      text := text + ')';
     end;
 
     Writeln(f, '  [', sev, '] ', Msgs[i].Code, notes, ': ', text);
@@ -1116,6 +1124,8 @@ begin
   // infos of reading come first (e.g. a VAT amount taken as given)
   PrintMessages(ErrOutput, msgs);
   r := TAbdecker.WriteCII(inv, xml, rep);
+  TAbdecker.AddJsonPaths(rep.Messages);
+  TAbdecker.AddJsonPaths(rep.AsXRechnung.Messages);
   PrintMessages(ErrOutput, rep.Messages);
 
   if r <> abOK then begin

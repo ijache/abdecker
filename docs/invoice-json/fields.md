@@ -32,7 +32,7 @@ totals { net, vat, gross, prepaid, due }
 | `currency` | currency, ISO 4217 | BT-5 | default `"EUR"` |
 | `buyerReference` | buyer reference; for public authorities the Leitweg-ID | BT-10 | mandatory with `xrechnung` |
 | `orderReference` | the customer's order number | BT-13 | |
-| `period.start`, `period.end` | invoicing period | BG-14 | `period` or `deliveryDate`, see below |
+| `period.start`, `period.end` | invoicing period | BT-73, BT-74 | `period` or `deliveryDate`, see below |
 | `deliveryDate` | delivery or service date | BT-72 | |
 | `precedingInvoice.number` | number of the corrected invoice | BT-25 | mandatory in the object |
 | `precedingInvoice.issueDate` | date of the corrected invoice | BT-26 | |
@@ -100,7 +100,7 @@ Who issues the invoice (BG-4). Mandatory.
 | `contact.phone` | phone | BT-42 | mandatory with `xrechnung` |
 | `contact.email` | email | BT-43 | mandatory with `xrechnung` |
 | `electronicAddress` | electronic address, see below | BT-34 | mandatory with `xrechnung` |
-| `iban`, `bic`, `accountName` | see [Payment](#payment) | BT-84 to BT-86 | |
+| `iban`, `bic`, `accountName` | see [Payment](#payment) | BT-84, BT-86, BT-85 | |
 
 **Tax number only:** EN 16931 requires an identifier of the seller (BT-29), a registration
 number (BT-30) or the VAT ID (BT-31); the tax number alone does not count. If `vatId` and

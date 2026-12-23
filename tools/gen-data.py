@@ -7,11 +7,15 @@
 2. source/abdecker.rules.inc - Pascal constants built from data/rules.txt and
    data/codelists.txt. Also checks that every rule ID used in
    source/abdecker.check.pas is defined in data/rules.txt.
-   source/abdecker.texts.pas - the texts of the check report: group, hint and
-   the German and English text for a reader of every rule (data/rules.txt)
-   and of the messages of reading a file (data/messages.txt), the hints and
-   phrases (data/texts-de.txt, data/texts-en.txt). A unit of its
-   own with a UTF-8 BOM, so both compilers read the umlauts as UTF-8.
+   source/abdecker.texts.pas - the texts of the check report: group, hint,
+   fields and the German and English text for a reader of every rule
+   (data/rules.txt) and of the messages of reading a file
+   (data/messages.txt), the hints and phrases (data/texts-de.txt,
+   data/texts-en.txt), the fields of the invoice format (data/fields.txt).
+   A unit of its own with a UTF-8 BOM, so both compilers read the umlauts
+   as UTF-8.
+   docs/invoice-json/fields.md - the column BT/BG of its tables, from
+   data/fields.txt.
 
 3. cli/openapi.inc - the OpenAPI description of "abdecker serve"
    (data/openapi.json) as a Pascal string constant, served at /openapi.json.
@@ -34,6 +38,9 @@ MESSAGES = os.path.join(ROOT, 'data', 'messages.txt')
 TEXTS_DE = os.path.join(ROOT, 'data', 'texts-de.txt')
 TEXTS_EN = os.path.join(ROOT, 'data', 'texts-en.txt')
 TEXTS = os.path.join(ROOT, 'source', 'abdecker.texts.pas')
+FIELDS = os.path.join(ROOT, 'data', 'fields.txt')
+FIELDS_MD = os.path.join(ROOT, 'docs', 'invoice-json', 'fields.md')
+TERMS = r'B[TG]-\d+(?:-\d+)?'
 GROUPS = ('tax', 'amounts', 'payment', 'authority', 'form', 'file')
 OPENAPI = os.path.join(ROOT, 'data', 'openapi.json')
 OPENAPI_INC = os.path.join(ROOT, 'cli', 'openapi.inc')
@@ -145,14 +152,95 @@ def read_rules():
         if not line.strip() or line.startswith('#'):
             continue
         parts = line.split('\t')
-        if len(parts) != 5 or parts[1] not in ('error', 'warning', 'info') or parts[2] not in GROUPS:
-            sys.exit('%s:%d: expected ID<TAB>error|warning|info<TAB>group<TAB>hint<TAB>text' % (RULES, n))
+        if len(parts) != 6 or parts[1] not in ('error', 'warning', 'info') or parts[2] not in GROUPS:
+            sys.exit('%s:%d: expected ID<TAB>error|warning|info<TAB>group<TAB>hint<TAB>fields<TAB>text' % (RULES, n))
+        parts[4] = terms(parts[4], RULES, n)
         rules.append(parts)
     ids = [r[0] for r in rules]
     dup = sorted({i for i in ids if ids.count(i) > 1})
     if dup:
         sys.exit('duplicate rule ids: %s' % dup)
     return rules
+
+
+def terms(s, path, n):
+    """'BT-1, BG-2' or '-' (= '') checked; the list as text"""
+    if s == '-':
+        return ''
+    if not re.fullmatch(TERMS + r'(?:, ' + TERMS + r')*', s):
+        sys.exit('%s:%d: expected business terms like "BT-1, BG-25" or "-", not "%s"' % (path, n, s))
+    return s
+
+
+def read_fields():
+    """data/fields.txt -> [(path, fields, doc text)]"""
+    out = []
+    for n, line in enumerate(read(FIELDS).splitlines(), 1):
+        if not line.strip() or line.startswith('#'):
+            continue
+        parts = line.split('\t')
+        if len(parts) not in (2, 3) or not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9]*(?:\[\])?(?:\.[a-zA-Z][a-zA-Z0-9]*(?:\[\])?)*', parts[0]):
+            sys.exit('%s:%d: expected path<TAB>fields[<TAB>text]' % (FIELDS, n))
+        f = terms(parts[1], FIELDS, n)
+        doc = parts[2] if len(parts) == 3 else f
+        out.append((parts[0], f, doc))
+    paths = [f[0] for f in out]
+    dup = sorted({p for p in paths if paths.count(p) > 1})
+    if dup:
+        sys.exit('%s: paths given twice: %s' % (FIELDS, dup))
+    return out
+
+
+def write_fields_md(fields):
+    """The column BT/BG of the tables in fields.md: | `name` | meaning | BT/BG | ...
+    The path of a name: the section's object (## Seller (`seller`)) and the name."""
+    known = {f[0]: f for f in fields}
+    text = read(FIELDS_MD)
+    out, prefix, col, used = [], '', -1, set()
+    for n, line in enumerate(text.split('\n'), 1):
+        m = re.match(r'##+ .*\(`([a-zA-Z]+)`\)\s*$', line)
+        if line.startswith('## '):
+            prefix = ''
+            if m:
+                prefix = m.group(1) + ('[].' if m.group(1) + '[]' in known else '.')
+        if not line.startswith('|'):
+            col = -1
+            out.append(line)
+            continue
+        cells = line.split('|')[1:-1]
+        if col < 0 and [c.strip() for c in cells[:1]] == ['Field']:
+            col = [c.strip() for c in cells].index('BT/BG') if 'BT/BG' in line else -2
+            out.append(line)
+            continue
+        if col < 0 or set(cells[0].strip()) <= set('- '):
+            out.append(line)
+            continue
+        names = re.findall(r'`([a-zA-Z0-9.]+)`', cells[0])
+        if not names:
+            sys.exit('%s:%d: no field name in the first column' % (FIELDS_MD, n))
+        docs = []
+        for name in names:
+            path = name if '.' in name and name.split('.')[0] in ('seller', 'buyer', 'period', 'precedingInvoice',
+                                                                 'cashDiscount', 'totals') else prefix + name
+            if path not in known:
+                sys.exit('%s:%d: field %s (%s) not in data/fields.txt' % (FIELDS_MD, n, name, path))
+            if not known[path][2]:
+                sys.exit('%s:%d: %s has no fields: give a text for the documentation in data/fields.txt' % (
+                    FIELDS_MD, n, path))
+            used.add(path)
+            for d in known[path][2].split(', '):
+                if d not in docs:
+                    docs.append(d)
+        if col >= 0:
+            cells[col] = ' ' + ', '.join(docs) + ' '
+        out.append('|' + '|'.join(cells) + '|')
+    new = '\n'.join(out)
+    if new != text:
+        with open(FIELDS_MD, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(new)
+        print('written', FIELDS_MD)
+    else:
+        print('unchanged', FIELDS_MD)
 
 
 def pas(s):
@@ -165,9 +253,9 @@ def write_inc(rules, lists):
     o = ['{ Generated by tools/gen-data.py from data/rules.txt and data/codelists.txt.',
          '  Do not edit. }', '', 'const']
     o.append('  RuleTable: array[0..%d] of TRuleInfo = (' % (len(rules) - 1))
-    for k, (i, s, _g, _h, t) in enumerate(rules):
-        o.append('    (ID: %s; Severity: %s; Text: %s)%s' % (
-            pas(i), sev[s], pas(t), ',' if k < len(rules) - 1 else ''))
+    for k, (i, s, _g, _h, f, t) in enumerate(rules):
+        o.append('    (ID: %s; Severity: %s; Text: %s; Fields: %s)%s' % (
+            pas(i), sev[s], pas(t), pas(f), ',' if k < len(rules) - 1 else ''))
     o.append('  );')
     for name in sorted(lists):
         codes = sorted(set(lists[name]), key=lambda c: c.encode())
@@ -236,7 +324,7 @@ def pas_long(s):
     return ' + '.join(pas(p) for p in parts)
 
 
-def write_texts(rules):
+def write_texts(rules, fields):
     de, en = read_sections(TEXTS_DE), read_sections(TEXTS_EN)
     msgs = read_messages()
     hints_de, hints_en = de.get('hints', {}), en.get('hints', {})
@@ -262,13 +350,12 @@ def write_texts(rules):
         if extra:
             sys.exit('%s texts for messages not in data/messages.txt: %s' % (lang, extra))
     rules_de, rules_en = de.get('rules', {}), en.get('rules', {})
-    for i, _s, g, h, t in rules:
+    for i, _s, g, h, f, _t in rules:
         if i not in rules_de:
             sys.exit('no German text for rule %s' % i)
         if i not in rules_en:
             sys.exit('no English text for rule %s' % i)
-        fields = ', '.join(dict.fromkeys(re.findall(r'\b(B[TG]-\d+(?:-\d+)?)', t)))
-        codes.append((i, g, h, rules_de[i], rules_en[i], fields))
+        codes.append((i, g, h, rules_de[i], rules_en[i], f))
     msgs_de, msgs_en = de.get('messages', {}), en.get('messages', {})
     for c, g, h in msgs:
         if c not in msgs_de:
@@ -302,7 +389,12 @@ def write_texts(rules):
          "    Hint: string;    // key in HintTexts; '' = none",
          '    De: string;      // German text; messages: %s as in TAbMessage.Text',
          '    En: string;      // English text, as De',
-         "    Fields: string;  // business terms of the rule, e.g. 'BT-1'",
+         "    Fields: string;  // business terms of the rule, e.g. 'BT-1, BT-2'",
+         '  end;', '',
+         '  { a field of the invoice format (data/fields.txt) }',
+         '  TAbFieldPath = record',
+         "    Path: string;    // e.g. 'seller.vatId', 'lines[].vat'",
+         "    Fields: string;  // its business terms, e.g. 'BT-31'; '' = none",
          '  end;', '',
          '  TAbKeyText = record',
          '    Key: string;',
@@ -323,10 +415,16 @@ def write_texts(rules):
             o.append('    (Key: %s; De: %s; En: %s)%s' % (
                 pas(key), pas_long(d_de[key]), pas_long(d_en[key]), ',' if k < len(keys) - 1 else ''))
         o.append('  );')
+    o.append('')
+    o.append('  FieldPaths: array[0..%d] of TAbFieldPath = (' % (len(fields) - 1))
+    for k, (p, f, _d) in enumerate(fields):
+        o.append('    (Path: %s; Fields: %s)%s' % (pas(p), pas(f), ',' if k < len(fields) - 1 else ''))
+    o.append('  );')
     o += ['', 'implementation', '', 'end.']
     with open(TEXTS, 'w', encoding='utf-8-sig', newline='\n') as f:
         f.write('\n'.join(o) + '\n')
-    print('written', TEXTS, '(%d codes, %d hints, %d phrases)' % (len(codes), len(hints_de), len(ph_de)))
+    print('written', TEXTS, '(%d codes, %d hints, %d phrases, %d fields)' % (len(codes), len(hints_de), len(ph_de),
+                                                                          len(fields)))
 
 
 def write_openapi_inc():
@@ -354,5 +452,7 @@ if __name__ == '__main__':
     all_rules = read_rules()
     check_usage(all_rules)
     write_inc(all_rules, read_codelists())
-    write_texts(all_rules)
+    all_fields = read_fields()
+    write_texts(all_rules, all_fields)
+    write_fields_md(all_fields)
     write_openapi_inc()

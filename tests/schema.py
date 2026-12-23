@@ -7,6 +7,8 @@ Checks without extra packages:
 - the schema is valid JSON, and every object of the format allows exactly the
   field names of its list in abdecker.format.pas (RootFields, SellerFields ...)
 - every field name used in templates/*.json is known to the schema
+- every field of the schema is in data/fields.txt (business terms), and
+  every path there is a field of the schema
 If the package jsonschema is installed, the templates are also validated
 against the schema; otherwise that part is skipped (with a note).
 """
@@ -19,6 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = os.path.join(ROOT, 'docs', 'invoice-json', 'invoice.schema.json')
 FORMAT = os.path.join(ROOT, 'source', 'abdecker.format.pas')
+FIELDS = os.path.join(ROOT, 'data', 'fields.txt')
 
 
 def field_list(src, name):
@@ -68,7 +71,7 @@ def schema_fields(schema):
         'period': p['period'], 'precedingInvoice': p['precedingInvoice'],
         'cashDiscount': p['cashDiscount'], 'totals': p['totals'],
         'seller': d['seller'], 'buyer': d['buyer'], 'lines[]': d['line'],
-        'attachments[]': d['attachment'], 'seller.contact': d['contact'],
+        'attachments[]': d['attachment'], 'seller.contact': d['contact'], 'vat[]': d['vatAmount'],
     }
     for prefix, obj in nested.items():
         known |= {f'{prefix}.{k}' for k in obj['properties']}
@@ -89,6 +92,17 @@ def main():
             print(f'{name}: only in the code {sorted(code - doc)}, only in the schema {sorted(doc - code)}')
 
     known = schema_fields(schema)
+
+    # data/fields.txt: the parts of an electronic address count as the address
+    listed = {l.split('\t')[0] for l in open(FIELDS, encoding='utf-8').read().splitlines()
+              if l.strip() and not l.startswith('#')}
+    missing = sorted(p for p in known if p not in listed and p + '[]' not in listed
+                     and not re.match(r'(seller|buyer)\.electronicAddress\.', p))
+    unknown = sorted(p for p in listed if p not in known and p[:-2] not in known)
+    if missing or unknown:
+        failed = True
+        print(f'data/fields.txt: missing {missing}, not in the schema {unknown}')
+
     templates = sorted(glob.glob(os.path.join(ROOT, 'templates', '*.json')))
 
     for fn in templates:

@@ -587,6 +587,7 @@ begin
 
   // the infos of reading first (e.g. a VAT amount taken as given)
   r := TAbdecker.WriteCII(inv, xml, rep);
+  TAbdecker.AddJsonPaths(rep.Messages);
   FileResult(r, Concat(msgs, rep.Messages), xml, ContentXml, Resp, ReqLang(Req));
 end;
 

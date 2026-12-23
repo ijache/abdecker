@@ -131,6 +131,20 @@ begin
   end;
 end;
 
+function StrList(const l: TAbStrings): string;
+var
+  i: Integer;
+begin
+  result := '[';
+
+  for i := 0 to High(l) do begin
+    if i > 0 then result := result + ', ';
+    result := result + JsonStr(l[i]);
+  end;
+
+  result := result + ']';
+end;
+
 { "relaxed" only if true: a finding for public authorities on an invoice that
   evidently does not go to one (TAbMessage.Relaxed); "level" is then one
   lower than "severity" }
@@ -152,6 +166,10 @@ begin
   if m.Relaxed then result := result + ', "relaxed": true';
   result := result + ', "text": ' + JsonStr(m.Text);
   if Lang <> '' then result := result + ', "localText": ' + JsonStr(LocalText(m, Lang));
+  // where: only if known
+  if m.Detail <> '' then result := result + ', "detail": ' + JsonStr(m.Detail);
+  if Length(m.Fields) > 0 then result := result + ', "fields": ' + StrList(m.Fields);
+  if Length(m.Paths) > 0 then result := result + ', "paths": ' + StrList(m.Paths);
   result := result + '}';
 end;
 
@@ -167,20 +185,6 @@ begin
   end;
 
   if Length(Msgs) > 0 then result := result + LF + '  ';
-  result := result + ']';
-end;
-
-function StrList(const l: TAbStrings): string;
-var
-  i: Integer;
-begin
-  result := '[';
-
-  for i := 0 to High(l) do begin
-    if i > 0 then result := result + ', ';
-    result := result + JsonStr(l[i]);
-  end;
-
   result := result + ']';
 end;
 

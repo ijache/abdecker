@@ -510,9 +510,9 @@ stdout:
     "ruleSets": ["EN 16931", "XRechnung 3.0"],
     "notChecked": [],
     "messages": [
-      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing."},
-      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing."},
-      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]"}
+      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "fields": ["BT-40"]},
+      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "fields": ["BT-55"]},
+      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "detail": "application/octet-stream", "fields": ["BT-125"]}
     ]
   }
 == check -v
@@ -529,7 +529,7 @@ stdout:
 $ abdecker check testdata/external/corpus/corpus-master/other/eicar.cii.xml --json -v
 exit: 1
 stdout:
-  <text 276 lines, 18466 bytes, sha256 7dff42c5e3b05f4e>
+  <text 276 lines, 18568 bytes, sha256 9c4f6fbf241de63d>
 == check errors --lang de
 $ abdecker check testdata/external/corpus/corpus-master/other/eicar.cii.xml --lang de
 exit: 1
@@ -562,9 +562,9 @@ stdout:
     "ruleSets": ["EN 16931", "XRechnung 3.0"],
     "notChecked": [],
     "messages": [
-      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "localText": "Das Land in der Anschrift des Verkäufers fehlt."},
-      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "localText": "Das Land in der Anschrift des Käufers fehlt."},
-      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "localText": "Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]"}
+      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "localText": "Das Land in der Anschrift des Verkäufers fehlt.", "fields": ["BT-40"]},
+      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "localText": "Das Land in der Anschrift des Käufers fehlt.", "fields": ["BT-55"]},
+      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "localText": "Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]", "detail": "application/octet-stream", "fields": ["BT-125"]}
     ]
   }
 == check EN 16931 -v (R120 as extra check)
@@ -646,19 +646,19 @@ stdout:
       "errors": 4,
       "warnings": 5,
       "messages": [
-        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing."},
-        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing."},
-        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing."},
-        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
-        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
-        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."}
+        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing.", "fields": ["BG-16"]},
+        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing.", "fields": ["BG-6"]},
+        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.", "fields": ["BT-10"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing.", "fields": ["BT-23"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing.", "fields": ["BT-49"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing.", "fields": ["BT-34"]},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage.", "fields": ["BT-94"]},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage.", "fields": ["BT-94"]},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage.", "fields": ["BT-101"]}
       ]
     },
     "messages": [
-      {"severity": "warning", "level": "warning", "code": "PEPPOL-EN16931-R120", "origin": "extra", "group": "amounts", "text": "Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]"}
+      {"severity": "warning", "level": "warning", "code": "PEPPOL-EN16931-R120", "origin": "extra", "group": "amounts", "text": "Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]", "detail": "line 4: 55.46, expected 55.40", "fields": ["BT-131"]}
     ]
   }
 == check warning --fail-on error
@@ -734,12 +734,12 @@ stdout:
       "errors": 1,
       "warnings": 5,
       "messages": [
-        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing."},
-        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing."},
-        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing."}
+        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing.", "fields": ["BG-16"]},
+        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing.", "fields": ["BG-6"]},
+        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.", "fields": ["BT-10"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing.", "fields": ["BT-23"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing.", "fields": ["BT-49"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing.", "fields": ["BT-34"]}
       ]
     },
     "messages": []
@@ -1467,7 +1467,7 @@ exit: 1
 stdout:
   Saved as $OUT/check.xml
 stderr:
-    [Error] BR-02: Invoice number (BT-1) is missing.
+    [Error] BR-02: Invoice number (BT-1) is missing. (JSON: number)
   Check: 1 error(s), 0 warning(s)
 file $OUT/check.xml:
   <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
@@ -1484,7 +1484,7 @@ exit: 0
 stdout:
   Saved as $OUT/relaxed.xml
 stderr:
-    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing. (JSON: buyerReference)
 file $OUT/relaxed.xml:
   <text 154 lines, 7386 bytes, sha256 58e901fb0e70475b>
 == create without input
@@ -1515,9 +1515,9 @@ exit: 1
 stdout:
   Saved as $OUT/minimal-xrw.xml
 stderr:
-    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
-    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing.
-    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing.
+    [Warning] BR-DE-15 (relaxed: not to a public authority): XRechnung: buyer reference (BT-10, Leitweg-ID) is missing. (JSON: buyerReference)
+    [Warning] PEPPOL-EN16931-R010 (relaxed: not to a public authority): Buyer electronic address (BT-49) is missing. (JSON: buyer.electronicAddress)
+    [Warning] PEPPOL-EN16931-R020 (relaxed: not to a public authority): Seller electronic address (BT-34) is missing. (JSON: seller.electronicAddress)
   Failed: no XRechnung, and it would not pass as one (--fail-on xrechnung).
 file $OUT/minimal-xrw.xml:
   <text 147 lines, 6930 bytes, sha256 84cacabf0f755a0f>
@@ -1527,7 +1527,7 @@ exit: 1
 stdout:
   Saved as $OUT/check-de.xml
 stderr:
-    [Fehler] BR-02: Die Rechnungsnummer fehlt.
+    [Fehler] BR-02: Die Rechnungsnummer fehlt. (JSON: number)
   Check: 1 error(s), 0 warning(s)
 file $OUT/check-de.xml:
   <text 100 lines, 4779 bytes, sha256 deb8365c89001338>

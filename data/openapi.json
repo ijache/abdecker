@@ -401,7 +401,10 @@
           "group": {"type": "string", "enum": ["tax", "amounts", "payment", "authority", "form", "file"], "description": "What the message is about, for the recipient of the invoice: tax (mandatory details under \u00a7 14 UStG), amounts (does not add up), payment, authority (requirements only for invoices to public authorities), form (other requirements of the standard), file (PDF/A, metadata, file structure)"},
           "relaxed": {"type": "boolean", "description": "Only present if true: a requirement only for invoices to public authorities, and the invoice evidently does not go to one (see toAuthority). level is one lower than severity, which stays as the rule set says"},
           "text": {"type": "string", "description": "Technical English text, with the details in [...]"},
-          "localText": {"type": "string", "description": "Only with ?lang=: the text for a reader in that language, with the details in [...]"}
+          "localText": {"type": "string", "description": "Only with ?lang=: the text for a reader in that language, with the details in [...]"},
+          "detail": {"type": "string", "description": "Only if known: where, or which values, as in [...] of text, e.g. \"line 2: 99.50, expected 100.00\" (technical, English)"},
+          "fields": {"type": "array", "items": {"type": "string"}, "description": "Only if known: the business terms of EN 16931 the message is about, e.g. [\"BT-55\"], the one to correct first. Findings: those of the rule, or the one concerned (the buyer's country, not the seller's)"},
+          "paths": {"type": "array", "items": {"type": "string"}, "description": "Only for /create: the fields of the invoice format the message is about, e.g. [\"lines[2].vat\"] (counted from 1, like the line numbers). Format errors name the field, findings the fields of their business terms; terms that abdecker calculates (BT-131) have none"}
         }
       },
       "Error": {

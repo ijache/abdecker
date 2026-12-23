@@ -258,16 +258,16 @@ body:
     "ruleSets": ["EN 16931", "XRechnung 3.0"],
     "notChecked": [],
     "messages": [
-      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing."},
-      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing."},
-      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]"}
+      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "fields": ["BT-40"]},
+      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "fields": ["BT-55"]},
+      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "detail": "application/octet-stream", "fields": ["BT-125"]}
     ]
   }
 == POST /check?verbose=1
 status: 200 OK
 content-type: application/json; charset=utf-8
 body:
-  <text 276 lines, 18407 bytes, sha256 72e0321b0d3b666a>
+  <text 276 lines, 18509 bytes, sha256 8e5cb5a8e29beff3>
 == POST /check?verbose=x
 status: 400 Bad Request
 content-type: application/json; charset=utf-8
@@ -298,19 +298,19 @@ body:
       "errors": 4,
       "warnings": 5,
       "messages": [
-        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing."},
-        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing."},
-        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing."},
-        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing."},
-        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
-        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."},
-        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage."}
+        {"severity": "error", "level": "error", "code": "BR-DE-1", "origin": "official", "group": "payment", "text": "XRechnung: payment instructions (BG-16) are missing.", "fields": ["BG-16"]},
+        {"severity": "error", "level": "warning", "code": "BR-DE-2", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: seller contact (BG-6) is missing.", "fields": ["BG-6"]},
+        {"severity": "error", "level": "warning", "code": "BR-DE-15", "origin": "official", "group": "authority", "relaxed": true, "text": "XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.", "fields": ["BT-10"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R001", "origin": "official", "group": "authority", "relaxed": true, "text": "Business process (BT-23) is missing.", "fields": ["BT-23"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R010", "origin": "official", "group": "authority", "relaxed": true, "text": "Buyer electronic address (BT-49) is missing.", "fields": ["BT-49"]},
+        {"severity": "error", "level": "warning", "code": "PEPPOL-EN16931-R020", "origin": "official", "group": "authority", "relaxed": true, "text": "Seller electronic address (BT-34) is missing.", "fields": ["BT-34"]},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage.", "fields": ["BT-94"]},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage.", "fields": ["BT-94"]},
+        {"severity": "error", "level": "error", "code": "PEPPOL-EN16931-R042", "origin": "official", "group": "amounts", "text": "Allowance/charge base amount given without percentage.", "fields": ["BT-101"]}
       ]
     },
     "messages": [
-      {"severity": "warning", "level": "warning", "code": "PEPPOL-EN16931-R120", "origin": "extra", "group": "amounts", "text": "Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]"}
+      {"severity": "warning", "level": "warning", "code": "PEPPOL-EN16931-R120", "origin": "extra", "group": "amounts", "text": "Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances. [line 4: 55.46, expected 55.40]", "detail": "line 4: 55.46, expected 55.40", "fields": ["BT-131"]}
     ]
   }
 == POST /check no invoice
@@ -398,9 +398,9 @@ body:
     "ruleSets": ["EN 16931", "XRechnung 3.0"],
     "notChecked": [],
     "messages": [
-      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "localText": "Das Land in der Anschrift des Verkäufers fehlt."},
-      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "localText": "Das Land in der Anschrift des Käufers fehlt."},
-      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "localText": "Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]"}
+      {"severity": "error", "level": "error", "code": "BR-09", "origin": "official", "group": "tax", "text": "Seller country code (BT-40) is missing.", "localText": "Das Land in der Anschrift des Verkäufers fehlt.", "fields": ["BT-40"]},
+      {"severity": "error", "level": "error", "code": "BR-11", "origin": "official", "group": "tax", "text": "Buyer country code (BT-55) is missing.", "localText": "Das Land in der Anschrift des Käufers fehlt.", "fields": ["BT-55"]},
+      {"severity": "error", "level": "error", "code": "BR-CL-24", "origin": "official", "group": "form", "text": "MIME code of the attached document (BT-125) is not allowed. [application/octet-stream]", "localText": "Der Dateityp eines Anhangs ist nicht erlaubt. [application/octet-stream]", "detail": "application/octet-stream", "fields": ["BT-125"]}
     ]
   }
 == POST /check?lang=fr
@@ -636,29 +636,29 @@ body:
   {
     "result": "invalid-data",
     "messages": [
-      {"severity": "error", "level": "error", "code": "JSON-FIELD", "origin": "file", "group": "file", "text": "line 3, column 3: isueDate: unknown field"},
-      {"severity": "error", "level": "error", "code": "JSON-PLACEHOLDER", "origin": "file", "group": "file", "text": "line 5, column 11: note: unknown placeholder {{unknown}}"},
-      {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 9, column 39: lines[1].quantity: \"1,5\" is not a number (digits with \".\" as decimal point)"},
-      {"severity": "error", "level": "error", "code": "JSON-MISSING", "origin": "file", "group": "file", "text": "line 9, column 5: lines[1].vat: required"},
-      {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 4, column 14: dueDate: \"2026-13-01\" is not a date (YYYY-MM-DD)"}
+      {"severity": "error", "level": "error", "code": "JSON-FIELD", "origin": "file", "group": "file", "text": "line 3, column 3: isueDate: unknown field", "paths": ["isueDate"]},
+      {"severity": "error", "level": "error", "code": "JSON-PLACEHOLDER", "origin": "file", "group": "file", "text": "line 5, column 11: note: unknown placeholder {{unknown}}", "fields": ["BT-22"], "paths": ["note"]},
+      {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 9, column 39: lines[1].quantity: \"1,5\" is not a number (digits with \".\" as decimal point)", "fields": ["BT-129"], "paths": ["lines[1].quantity"]},
+      {"severity": "error", "level": "error", "code": "JSON-MISSING", "origin": "file", "group": "file", "text": "line 9, column 5: lines[1].vat: required", "fields": ["BT-152"], "paths": ["lines[1].vat"]},
+      {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 4, column 14: dueDate: \"2026-13-01\" is not a date (YYYY-MM-DD)", "fields": ["BT-9"], "paths": ["dueDate"]}
     ]
   }
 == POST /create check errors
 status: 200 OK
 content-type: application/xml
-x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing."}]}
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing.", "fields": ["BT-1"], "paths": ["number"]}]}
 body:
   <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
 == POST /create?lang=de check errors
 status: 200 OK
 content-type: application/xml
-x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing.", "localText": "Die Rechnungsnummer fehlt."}]}
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing.", "localText": "Die Rechnungsnummer fehlt.", "fields": ["BT-1"], "paths": ["number"]}]}
 body:
   <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
 == POST /create shop invoice, VAT taken, paid
 status: 200 OK
 content-type: application/xml
-x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "JSON-VAT", "origin": "file", "group": "file", "text": "vat[1].vat: 3.24 taken as given, 3.23 calculated"}]}
+x-abdecker-messages: {"result": "ok","messages": [{"severity": "info", "level": "info", "code": "JSON-VAT", "origin": "file", "group": "file", "text": "vat[1].vat: 3.24 taken as given, 3.23 calculated", "fields": ["BT-117"], "paths": ["vat[1].vat"]}]}
 body:
   <text 155 lines, 7241 bytes, sha256 70b5e38eb4535459>
 == POST /create attachment file
@@ -668,7 +668,7 @@ body:
   {
     "result": "invalid-data",
     "messages": [
-      {"severity": "error", "level": "error", "code": "JSON-ATTACHMENT", "origin": "file", "group": "file", "text": "line 15, column 5: attachments[1].file: files cannot be read here; use \"name\" and \"content\" (base64)"}
+      {"severity": "error", "level": "error", "code": "JSON-ATTACHMENT", "origin": "file", "group": "file", "text": "line 15, column 5: attachments[1].file: files cannot be read here; use \"name\" and \"content\" (base64)", "fields": ["BT-125"], "paths": ["attachments[1].file"]}
     ]
   }
 == POST /create not JSON

@@ -1,4 +1,5 @@
-# Rules of the plausibility check: ID <TAB> severity <TAB> group <TAB> hint <TAB> text
+# Rules of the plausibility check:
+# ID <TAB> severity <TAB> group <TAB> hint <TAB> fields <TAB> text
 #
 # IDs are those of the official rule sets (EN 16931 validation artefacts of CEN,
 # XRechnung schematron of KoSIT, Peppol rules used by XRechnung), so that results
@@ -19,280 +20,284 @@
 #   form       other requirements of the standard (codes, decimals, references)
 #   file       PDF/A, metadata, file structure (data/messages.txt)
 # Hint: key of a text in data/texts-de.txt and data/texts-en.txt, section [hints]
-# (why the finding matters, as a fact), or '-'. The texts here are technical,
-# with the business terms (they go into TAbMessage.Text and the JSON output);
-# the texts for a reader of the invoice are in data/texts-de.txt and
-# data/texts-en.txt, section [rules].
+# (why the finding matters, as a fact), or '-'.
+# Fields: the business terms (BT, BG of EN 16931) the rule is about, separated by
+# ", ", the one to correct first; or '-'. A finding gets them (TAbMessage.Fields);
+# where the check knows better (e.g. the seller's country, not the buyer's), it
+# names the one concerned. data/fields.txt leads from them to the invoice format.
+# The texts here are technical, with the business terms (they go into
+# TAbMessage.Text and the JSON output); the texts for a reader of the invoice
+# are in data/texts-de.txt and data/texts-en.txt, section [rules].
 # Edit this file, then run: python tools/gen-data.py
 
 # ---- EN 16931: mandatory content
-BR-01	error	form	spec-id	Specification identifier (BT-24) is missing.
-BR-02	error	tax	tax	Invoice number (BT-1) is missing.
-BR-03	error	tax	tax	Invoice issue date (BT-2) is missing.
-BR-04	error	form	type-code	Invoice type code (BT-3) is missing.
-BR-05	error	form	currency	Invoice currency code (BT-5) is missing.
-BR-06	error	tax	tax-address	Seller name (BT-27) is missing.
-BR-07	error	tax	tax-address	Buyer name (BT-44) is missing.
-BR-08	error	tax	tax-address	Seller postal address (BG-5) is missing.
-BR-09	error	tax	tax-address	Seller country code (BT-40) is missing.
-BR-10	error	tax	tax-address	Buyer postal address (BG-8) is missing.
-BR-11	error	tax	tax-address	Buyer country code (BT-55) is missing.
-BR-12	error	amounts	total-missing	Sum of invoice line net amounts (BT-106) is missing.
-BR-13	error	amounts	total-missing	Invoice total without VAT (BT-109) is missing.
-BR-14	error	amounts	total-missing	Invoice total with VAT (BT-112) is missing.
-BR-15	error	amounts	total-missing	Amount due for payment (BT-115) is missing.
-BR-16	error	tax	tax-lines	The invoice has no invoice line (BG-25).
-BR-17	error	form	en16931	Payee name (BT-59) is missing although a payee (BG-10) is given.
-BR-18	error	form	taxrep	Seller tax representative name (BT-62) is missing.
-BR-19	error	form	taxrep	Seller tax representative postal address (BG-12) is missing.
-BR-20	error	form	taxrep	Seller tax representative country code (BT-69) is missing.
-BR-21	error	form	en16931	Invoice line identifier (BT-126) is missing.
-BR-22	error	tax	tax-lines-detail	Invoiced quantity (BT-129) is missing.
-BR-23	error	form	en16931	Unit of measure (BT-130) is missing.
-BR-24	error	amounts	calc-missing	Invoice line net amount (BT-131) is missing.
-BR-25	error	tax	tax-lines-detail	Item name (BT-153) is missing.
-BR-26	error	amounts	calc-missing	Item net price (BT-146) is missing.
-BR-27	error	amounts	negative	Item net price (BT-146) is negative.
-BR-28	error	amounts	negative	Item gross price (BT-148) is negative.
-BR-29	error	tax	tax-period	Invoicing period ends (BT-74) before it starts (BT-73).
-BR-30	error	form	period	Invoice line period ends (BT-135) before it starts (BT-134).
-BR-31	error	amounts	calc-missing	Document level allowance amount (BT-92) is missing.
-BR-32	error	tax	tax-rate-missing	Document level allowance VAT category (BT-95) is missing.
-BR-33	error	form	reason	Document level allowance has neither reason (BT-97) nor reason code (BT-98).
-BR-36	error	amounts	calc-missing	Document level charge amount (BT-99) is missing.
-BR-37	error	tax	tax-rate-missing	Document level charge VAT category (BT-102) is missing.
-BR-38	error	form	reason	Document level charge has neither reason (BT-104) nor reason code (BT-105).
-BR-41	error	amounts	calc-missing	Invoice line allowance amount (BT-136) is missing.
-BR-42	error	form	reason	Invoice line allowance has neither reason (BT-139) nor reason code (BT-140).
-BR-43	error	amounts	calc-missing	Invoice line charge amount (BT-141) is missing.
-BR-44	error	form	reason	Invoice line charge has neither reason (BT-144) nor reason code (BT-145).
-BR-45	error	tax	tax-breakdown-missing	VAT breakdown: taxable amount (BT-116) is missing.
-BR-46	error	tax	tax-breakdown-missing	VAT breakdown: tax amount (BT-117) is missing.
-BR-47	error	tax	tax-breakdown-missing	VAT breakdown: VAT category code (BT-118) is missing.
-BR-48	error	tax	tax-breakdown-missing	VAT breakdown: VAT rate (BT-119) is missing.
-BR-49	error	payment	pay-means	Payment means type code (BT-81) is missing.
-BR-50	error	payment	pay-account	Credit transfer without payment account identifier (BT-84).
-BR-51	warning	payment	card	Card number (BT-87) should show at most the first 6 and last 4 digits.
-BR-52	error	form	attach-ref	Additional supporting document without reference (BT-122).
-BR-53	error	form	en16931	VAT accounting currency (BT-6) is given, but not the VAT total in that currency (BT-111).
-BR-55	error	form	preceding	Preceding invoice reference (BT-25) is missing.
-BR-56	error	form	taxrep	Seller tax representative VAT identifier (BT-63) is missing.
-BR-57	error	form	en16931	Deliver to country code (BT-80) is missing.
-BR-61	error	payment	pay-account	Payment means is a credit transfer, but the payment account (BT-84) is missing.
-BR-62	error	form	scheme	Seller electronic address (BT-34) has no scheme identifier.
-BR-63	error	form	scheme	Buyer electronic address (BT-49) has no scheme identifier.
-BR-64	error	form	scheme	Item standard identifier (BT-157) has no scheme identifier.
-BR-65	error	form	scheme	Item classification identifier (BT-158) has no scheme identifier.
+BR-01	error	form	spec-id	BT-24	Specification identifier (BT-24) is missing.
+BR-02	error	tax	tax	BT-1	Invoice number (BT-1) is missing.
+BR-03	error	tax	tax	BT-2	Invoice issue date (BT-2) is missing.
+BR-04	error	form	type-code	BT-3	Invoice type code (BT-3) is missing.
+BR-05	error	form	currency	BT-5	Invoice currency code (BT-5) is missing.
+BR-06	error	tax	tax-address	BT-27	Seller name (BT-27) is missing.
+BR-07	error	tax	tax-address	BT-44	Buyer name (BT-44) is missing.
+BR-08	error	tax	tax-address	BG-5	Seller postal address (BG-5) is missing.
+BR-09	error	tax	tax-address	BT-40	Seller country code (BT-40) is missing.
+BR-10	error	tax	tax-address	BG-8	Buyer postal address (BG-8) is missing.
+BR-11	error	tax	tax-address	BT-55	Buyer country code (BT-55) is missing.
+BR-12	error	amounts	total-missing	BT-106	Sum of invoice line net amounts (BT-106) is missing.
+BR-13	error	amounts	total-missing	BT-109	Invoice total without VAT (BT-109) is missing.
+BR-14	error	amounts	total-missing	BT-112	Invoice total with VAT (BT-112) is missing.
+BR-15	error	amounts	total-missing	BT-115	Amount due for payment (BT-115) is missing.
+BR-16	error	tax	tax-lines	BG-25	The invoice has no invoice line (BG-25).
+BR-17	error	form	en16931	BT-59, BG-10	Payee name (BT-59) is missing although a payee (BG-10) is given.
+BR-18	error	form	taxrep	BT-62	Seller tax representative name (BT-62) is missing.
+BR-19	error	form	taxrep	BG-12	Seller tax representative postal address (BG-12) is missing.
+BR-20	error	form	taxrep	BT-69	Seller tax representative country code (BT-69) is missing.
+BR-21	error	form	en16931	BT-126	Invoice line identifier (BT-126) is missing.
+BR-22	error	tax	tax-lines-detail	BT-129	Invoiced quantity (BT-129) is missing.
+BR-23	error	form	en16931	BT-130	Unit of measure (BT-130) is missing.
+BR-24	error	amounts	calc-missing	BT-131	Invoice line net amount (BT-131) is missing.
+BR-25	error	tax	tax-lines-detail	BT-153	Item name (BT-153) is missing.
+BR-26	error	amounts	calc-missing	BT-146	Item net price (BT-146) is missing.
+BR-27	error	amounts	negative	BT-146	Item net price (BT-146) is negative.
+BR-28	error	amounts	negative	BT-148	Item gross price (BT-148) is negative.
+BR-29	error	tax	tax-period	BT-74, BT-73	Invoicing period ends (BT-74) before it starts (BT-73).
+BR-30	error	form	period	BT-135, BT-134	Invoice line period ends (BT-135) before it starts (BT-134).
+BR-31	error	amounts	calc-missing	BT-92	Document level allowance amount (BT-92) is missing.
+BR-32	error	tax	tax-rate-missing	BT-95	Document level allowance VAT category (BT-95) is missing.
+BR-33	error	form	reason	BT-97, BT-98	Document level allowance has neither reason (BT-97) nor reason code (BT-98).
+BR-36	error	amounts	calc-missing	BT-99	Document level charge amount (BT-99) is missing.
+BR-37	error	tax	tax-rate-missing	BT-102	Document level charge VAT category (BT-102) is missing.
+BR-38	error	form	reason	BT-104, BT-105	Document level charge has neither reason (BT-104) nor reason code (BT-105).
+BR-41	error	amounts	calc-missing	BT-136	Invoice line allowance amount (BT-136) is missing.
+BR-42	error	form	reason	BT-139, BT-140	Invoice line allowance has neither reason (BT-139) nor reason code (BT-140).
+BR-43	error	amounts	calc-missing	BT-141	Invoice line charge amount (BT-141) is missing.
+BR-44	error	form	reason	BT-144, BT-145	Invoice line charge has neither reason (BT-144) nor reason code (BT-145).
+BR-45	error	tax	tax-breakdown-missing	BT-116	VAT breakdown: taxable amount (BT-116) is missing.
+BR-46	error	tax	tax-breakdown-missing	BT-117	VAT breakdown: tax amount (BT-117) is missing.
+BR-47	error	tax	tax-breakdown-missing	BT-118	VAT breakdown: VAT category code (BT-118) is missing.
+BR-48	error	tax	tax-breakdown-missing	BT-119	VAT breakdown: VAT rate (BT-119) is missing.
+BR-49	error	payment	pay-means	BT-81	Payment means type code (BT-81) is missing.
+BR-50	error	payment	pay-account	BT-84	Credit transfer without payment account identifier (BT-84).
+BR-51	warning	payment	card	BT-87	Card number (BT-87) should show at most the first 6 and last 4 digits.
+BR-52	error	form	attach-ref	BT-122	Additional supporting document without reference (BT-122).
+BR-53	error	form	en16931	BT-6, BT-111	VAT accounting currency (BT-6) is given, but not the VAT total in that currency (BT-111).
+BR-55	error	form	preceding	BT-25	Preceding invoice reference (BT-25) is missing.
+BR-56	error	form	taxrep	BT-63	Seller tax representative VAT identifier (BT-63) is missing.
+BR-57	error	form	en16931	BT-80	Deliver to country code (BT-80) is missing.
+BR-61	error	payment	pay-account	BT-84	Payment means is a credit transfer, but the payment account (BT-84) is missing.
+BR-62	error	form	scheme	BT-34	Seller electronic address (BT-34) has no scheme identifier.
+BR-63	error	form	scheme	BT-49	Buyer electronic address (BT-49) has no scheme identifier.
+BR-64	error	form	scheme	BT-157	Item standard identifier (BT-157) has no scheme identifier.
+BR-65	error	form	scheme	BT-158	Item classification identifier (BT-158) has no scheme identifier.
 
 # ---- EN 16931: calculations and consistency
-BR-CO-03	error	form	either	VAT point date (BT-7) and VAT point date code (BT-8) must not both be given.
-BR-CO-04	error	tax	tax-rate-missing	Invoice line has no VAT category (BT-151).
-BR-CO-09	error	tax	tax-vatid	VAT identifier does not start with a country code.
-BR-CO-10	error	amounts	calc	Sum of invoice line net amounts (BT-106) does not match the lines (BT-131).
-BR-CO-11	error	amounts	calc	Sum of document level allowances (BT-107) does not match the allowances (BT-92).
-BR-CO-12	error	amounts	calc	Sum of document level charges (BT-108) does not match the charges (BT-99).
-BR-CO-13	error	amounts	calc	Total without VAT (BT-109) is not line total (BT-106) - allowances (BT-107) + charges (BT-108).
-BR-CO-14	error	amounts	calc	Total VAT amount (BT-110) is not the sum of the VAT breakdown (BT-117).
-BR-CO-15	error	amounts	calc	Total with VAT (BT-112) is not total without VAT (BT-109) + VAT (BT-110).
-BR-CO-16	error	amounts	calc	Amount due (BT-115) is not total with VAT (BT-112) - paid (BT-113) + rounding (BT-114).
-BR-CO-17	error	tax	tax-amount	VAT amount (BT-117) does not match taxable amount (BT-116) x rate (BT-119).
-BR-CO-18	error	tax	tax-breakdown-missing	The invoice has no VAT breakdown (BG-23).
-BR-CO-21	error	form	reason	Document level allowance has neither reason (BT-97) nor reason code (BT-98).
-BR-CO-22	error	form	reason	Document level charge has neither reason (BT-104) nor reason code (BT-105).
-BR-CO-23	error	form	reason	Invoice line allowance has neither reason (BT-139) nor reason code (BT-140).
-BR-CO-24	error	form	reason	Invoice line charge has neither reason (BT-144) nor reason code (BT-145).
-BR-CO-26	error	form	seller-id	Seller cannot be identified: none of seller identifier (BT-29), legal registration (BT-30) or VAT identifier (BT-31).
+BR-CO-03	error	form	either	BT-7, BT-8	VAT point date (BT-7) and VAT point date code (BT-8) must not both be given.
+BR-CO-04	error	tax	tax-rate-missing	BT-151	Invoice line has no VAT category (BT-151).
+BR-CO-09	error	tax	tax-vatid	BT-31, BT-48, BT-63	VAT identifier does not start with a country code.
+BR-CO-10	error	amounts	calc	BT-106, BT-131	Sum of invoice line net amounts (BT-106) does not match the lines (BT-131).
+BR-CO-11	error	amounts	calc	BT-107, BT-92	Sum of document level allowances (BT-107) does not match the allowances (BT-92).
+BR-CO-12	error	amounts	calc	BT-108, BT-99	Sum of document level charges (BT-108) does not match the charges (BT-99).
+BR-CO-13	error	amounts	calc	BT-109, BT-106, BT-107, BT-108	Total without VAT (BT-109) is not line total (BT-106) - allowances (BT-107) + charges (BT-108).
+BR-CO-14	error	amounts	calc	BT-110, BT-117	Total VAT amount (BT-110) is not the sum of the VAT breakdown (BT-117).
+BR-CO-15	error	amounts	calc	BT-112, BT-109, BT-110	Total with VAT (BT-112) is not total without VAT (BT-109) + VAT (BT-110).
+BR-CO-16	error	amounts	calc	BT-115, BT-112, BT-113, BT-114	Amount due (BT-115) is not total with VAT (BT-112) - paid (BT-113) + rounding (BT-114).
+BR-CO-17	error	tax	tax-amount	BT-117, BT-116, BT-119	VAT amount (BT-117) does not match taxable amount (BT-116) x rate (BT-119).
+BR-CO-18	error	tax	tax-breakdown-missing	BG-23	The invoice has no VAT breakdown (BG-23).
+BR-CO-21	error	form	reason	BT-97, BT-98	Document level allowance has neither reason (BT-97) nor reason code (BT-98).
+BR-CO-22	error	form	reason	BT-104, BT-105	Document level charge has neither reason (BT-104) nor reason code (BT-105).
+BR-CO-23	error	form	reason	BT-139, BT-140	Invoice line allowance has neither reason (BT-139) nor reason code (BT-140).
+BR-CO-24	error	form	reason	BT-144, BT-145	Invoice line charge has neither reason (BT-144) nor reason code (BT-145).
+BR-CO-26	error	form	seller-id	BT-29, BT-30, BT-31	Seller cannot be identified: none of seller identifier (BT-29), legal registration (BT-30) or VAT identifier (BT-31).
 
 # ---- EN 16931: at most two decimals
-BR-DEC-01	error	form	decimals	Document level allowance amount (BT-92) has more than 2 decimals.
-BR-DEC-02	error	form	decimals	Document level allowance base amount (BT-93) has more than 2 decimals.
-BR-DEC-05	error	form	decimals	Document level charge amount (BT-99) has more than 2 decimals.
-BR-DEC-06	error	form	decimals	Document level charge base amount (BT-100) has more than 2 decimals.
-BR-DEC-09	error	form	decimals	Sum of line net amounts (BT-106) has more than 2 decimals.
-BR-DEC-10	error	form	decimals	Sum of allowances (BT-107) has more than 2 decimals.
-BR-DEC-11	error	form	decimals	Sum of charges (BT-108) has more than 2 decimals.
-BR-DEC-12	error	form	decimals	Total without VAT (BT-109) has more than 2 decimals.
-BR-DEC-13	error	form	decimals	Total VAT amount (BT-110) has more than 2 decimals.
-BR-DEC-14	error	form	decimals	Total with VAT (BT-112) has more than 2 decimals.
-BR-DEC-15	error	form	decimals	VAT total in accounting currency (BT-111) has more than 2 decimals.
-BR-DEC-16	error	form	decimals	Paid amount (BT-113) has more than 2 decimals.
-BR-DEC-17	error	form	decimals	Rounding amount (BT-114) has more than 2 decimals.
-BR-DEC-18	error	form	decimals	Amount due (BT-115) has more than 2 decimals.
-BR-DEC-19	error	form	decimals	VAT taxable amount (BT-116) has more than 2 decimals.
-BR-DEC-20	error	form	decimals	VAT tax amount (BT-117) has more than 2 decimals.
-BR-DEC-23	error	form	decimals	Invoice line net amount (BT-131) has more than 2 decimals.
-BR-DEC-24	error	form	decimals	Invoice line allowance amount (BT-136) has more than 2 decimals.
-BR-DEC-25	error	form	decimals	Invoice line allowance base amount (BT-137) has more than 2 decimals.
-BR-DEC-27	error	form	decimals	Invoice line charge amount (BT-141) has more than 2 decimals.
-BR-DEC-28	error	form	decimals	Invoice line charge base amount (BT-142) has more than 2 decimals.
+BR-DEC-01	error	form	decimals	BT-92	Document level allowance amount (BT-92) has more than 2 decimals.
+BR-DEC-02	error	form	decimals	BT-93	Document level allowance base amount (BT-93) has more than 2 decimals.
+BR-DEC-05	error	form	decimals	BT-99	Document level charge amount (BT-99) has more than 2 decimals.
+BR-DEC-06	error	form	decimals	BT-100	Document level charge base amount (BT-100) has more than 2 decimals.
+BR-DEC-09	error	form	decimals	BT-106	Sum of line net amounts (BT-106) has more than 2 decimals.
+BR-DEC-10	error	form	decimals	BT-107	Sum of allowances (BT-107) has more than 2 decimals.
+BR-DEC-11	error	form	decimals	BT-108	Sum of charges (BT-108) has more than 2 decimals.
+BR-DEC-12	error	form	decimals	BT-109	Total without VAT (BT-109) has more than 2 decimals.
+BR-DEC-13	error	form	decimals	BT-110	Total VAT amount (BT-110) has more than 2 decimals.
+BR-DEC-14	error	form	decimals	BT-112	Total with VAT (BT-112) has more than 2 decimals.
+BR-DEC-15	error	form	decimals	BT-111	VAT total in accounting currency (BT-111) has more than 2 decimals.
+BR-DEC-16	error	form	decimals	BT-113	Paid amount (BT-113) has more than 2 decimals.
+BR-DEC-17	error	form	decimals	BT-114	Rounding amount (BT-114) has more than 2 decimals.
+BR-DEC-18	error	form	decimals	BT-115	Amount due (BT-115) has more than 2 decimals.
+BR-DEC-19	error	form	decimals	BT-116	VAT taxable amount (BT-116) has more than 2 decimals.
+BR-DEC-20	error	form	decimals	BT-117	VAT tax amount (BT-117) has more than 2 decimals.
+BR-DEC-23	error	form	decimals	BT-131	Invoice line net amount (BT-131) has more than 2 decimals.
+BR-DEC-24	error	form	decimals	BT-136	Invoice line allowance amount (BT-136) has more than 2 decimals.
+BR-DEC-25	error	form	decimals	BT-137	Invoice line allowance base amount (BT-137) has more than 2 decimals.
+BR-DEC-27	error	form	decimals	BT-141	Invoice line charge amount (BT-141) has more than 2 decimals.
+BR-DEC-28	error	form	decimals	BT-142	Invoice line charge base amount (BT-142) has more than 2 decimals.
 
 # ---- EN 16931: code lists
-BR-CL-01	error	form	code	Invoice type code (BT-3) is not in the code list (UNTDID 1001).
-BR-CL-04	error	form	code	Invoice currency code (BT-5) is not in the code list (ISO 4217).
-BR-CL-05	error	form	code	VAT accounting currency code (BT-6) is not in the code list (ISO 4217).
-BR-CL-06	error	form	code	VAT point date code (BT-8) is not in the code list (UNTDID 2005).
-BR-CL-07	error	form	code	Object identifier scheme (BT-18-1, BT-128-1) is not in the code list (UNTDID 1153).
-BR-CL-08	error	form	code	Note subject code (BT-21) is not in the code list (UNTDID 4451).
-BR-CL-10	error	form	code	Identifier scheme is not in the code list (ISO 6523).
-BR-CL-11	error	form	code	Legal registration identifier scheme is not in the code list (ISO 6523).
-BR-CL-13	error	form	code	Item classification scheme (BT-158-1) is not in the code list (UNTDID 7143).
-BR-CL-14	error	form	code	Country code is not in the code list (ISO 3166-1).
-BR-CL-15	error	form	code	Item country of origin (BT-159) is not in the code list (ISO 3166-1).
-BR-CL-16	error	form	code	Payment means type code (BT-81) is not in the code list (UNTDID 4461).
-BR-CL-17	error	form	code	VAT category code is not in the code list (UNTDID 5305).
-BR-CL-18	error	form	code	Invoice line VAT category code (BT-151) is not in the code list (UNTDID 5305).
-BR-CL-19	error	form	code	Allowance reason code is not in the code list (UNTDID 5189).
-BR-CL-20	error	form	code	Charge reason code is not in the code list (UNTDID 7161).
-BR-CL-21	error	form	code	Item standard identifier scheme (BT-157-1) is not in the code list (ISO 6523).
-BR-CL-22	error	form	code	VAT exemption reason code (BT-121) is not in the code list (VATEX).
-BR-CL-23	error	form	code-unit	Unit of measure code is not in the code list (UN/ECE Rec. 20/21).
-BR-CL-24	error	form	attach-type	MIME code of the attached document (BT-125) is not allowed.
-BR-CL-25	error	form	code	Electronic address scheme is not in the code list (EAS).
-BR-CL-26	error	form	code	Deliver to location identifier scheme (BT-71-1) is not in the code list (ISO 6523).
+BR-CL-01	error	form	code	BT-3	Invoice type code (BT-3) is not in the code list (UNTDID 1001).
+BR-CL-04	error	form	code	BT-5	Invoice currency code (BT-5) is not in the code list (ISO 4217).
+BR-CL-05	error	form	code	BT-6	VAT accounting currency code (BT-6) is not in the code list (ISO 4217).
+BR-CL-06	error	form	code	BT-8	VAT point date code (BT-8) is not in the code list (UNTDID 2005).
+BR-CL-07	error	form	code	BT-18-1, BT-128-1	Object identifier scheme (BT-18-1, BT-128-1) is not in the code list (UNTDID 1153).
+BR-CL-08	error	form	code	BT-21	Note subject code (BT-21) is not in the code list (UNTDID 4451).
+BR-CL-10	error	form	code	BT-29-1, BT-46-1, BT-60-1	Identifier scheme is not in the code list (ISO 6523).
+BR-CL-11	error	form	code	BT-30-1, BT-47-1, BT-61-1	Legal registration identifier scheme is not in the code list (ISO 6523).
+BR-CL-13	error	form	code	BT-158-1	Item classification scheme (BT-158-1) is not in the code list (UNTDID 7143).
+BR-CL-14	error	form	code	BT-40, BT-55, BT-69, BT-80	Country code is not in the code list (ISO 3166-1).
+BR-CL-15	error	form	code	BT-159	Item country of origin (BT-159) is not in the code list (ISO 3166-1).
+BR-CL-16	error	form	code	BT-81	Payment means type code (BT-81) is not in the code list (UNTDID 4461).
+BR-CL-17	error	form	code	BT-118, BT-95, BT-102	VAT category code is not in the code list (UNTDID 5305).
+BR-CL-18	error	form	code	BT-151	Invoice line VAT category code (BT-151) is not in the code list (UNTDID 5305).
+BR-CL-19	error	form	code	BT-98, BT-140	Allowance reason code is not in the code list (UNTDID 5189).
+BR-CL-20	error	form	code	BT-105, BT-145	Charge reason code is not in the code list (UNTDID 7161).
+BR-CL-21	error	form	code	BT-157-1	Item standard identifier scheme (BT-157-1) is not in the code list (ISO 6523).
+BR-CL-22	error	form	code	BT-121	VAT exemption reason code (BT-121) is not in the code list (VATEX).
+BR-CL-23	error	form	code-unit	BT-130, BT-150	Unit of measure code is not in the code list (UN/ECE Rec. 20/21).
+BR-CL-24	error	form	attach-type	BT-125	MIME code of the attached document (BT-125) is not allowed.
+BR-CL-25	error	form	code	BT-34-1, BT-49-1	Electronic address scheme is not in the code list (EAS).
+BR-CL-26	error	form	code	BT-71-1	Deliver to location identifier scheme (BT-71-1) is not in the code list (ISO 6523).
 
 # ---- EN 16931: VAT categories. One block per category, same pattern:
 #      -01 breakdown present, -02..-04 identifiers, -05..-07 rate,
 #      -08 taxable amount, -09 tax amount, -10 exemption reason
-BR-S-01	error	tax	tax-breakdown	Category S (standard rate) is used, but the VAT breakdown does not match.
-BR-S-02	error	tax	tax-id	Invoice line with category S, but neither seller VAT identifier, tax registration nor tax representative.
-BR-S-03	error	tax	tax-id	Allowance with category S, but neither seller VAT identifier, tax registration nor tax representative.
-BR-S-04	error	tax	tax-id	Charge with category S, but neither seller VAT identifier, tax registration nor tax representative.
-BR-S-05	error	tax	tax-rate	Invoice line with category S needs a VAT rate greater than zero.
-BR-S-06	error	tax	tax-rate	Allowance with category S needs a VAT rate greater than zero.
-BR-S-07	error	tax	tax-rate	Charge with category S needs a VAT rate greater than zero.
-BR-S-08	error	tax	tax-breakdown	VAT breakdown S: taxable amount does not match lines, allowances and charges of this rate.
-BR-S-09	error	tax	tax-amount	VAT breakdown S: tax amount does not match taxable amount x rate.
-BR-S-10	error	tax	vat-contradiction	VAT breakdown S must not have an exemption reason.
-BR-Z-01	error	tax	tax-breakdown	Category Z (zero rated) is used, but there is not exactly one VAT breakdown Z.
-BR-Z-02	error	tax	tax-id	Invoice line with category Z, but neither seller VAT identifier, tax registration nor tax representative.
-BR-Z-03	error	tax	tax-id	Allowance with category Z, but neither seller VAT identifier, tax registration nor tax representative.
-BR-Z-04	error	tax	tax-id	Charge with category Z, but neither seller VAT identifier, tax registration nor tax representative.
-BR-Z-05	error	tax	tax-rate	Invoice line with category Z must have VAT rate 0.
-BR-Z-06	error	tax	tax-rate	Allowance with category Z must have VAT rate 0.
-BR-Z-07	error	tax	tax-rate	Charge with category Z must have VAT rate 0.
-BR-Z-08	error	tax	tax-breakdown	VAT breakdown Z: taxable amount does not match lines, allowances and charges.
-BR-Z-09	error	tax	tax-amount-zero	VAT breakdown Z: tax amount must be 0.
-BR-Z-10	error	tax	vat-contradiction	VAT breakdown Z must not have an exemption reason.
-BR-E-01	error	tax	tax-breakdown	Category E (exempt) is used, but there is not exactly one VAT breakdown E.
-BR-E-02	error	tax	tax-id	Invoice line with category E, but neither seller VAT identifier, tax registration nor tax representative.
-BR-E-03	error	tax	tax-id	Allowance with category E, but neither seller VAT identifier, tax registration nor tax representative.
-BR-E-04	error	tax	tax-id	Charge with category E, but neither seller VAT identifier, tax registration nor tax representative.
-BR-E-05	error	tax	tax-rate	Invoice line with category E must have VAT rate 0.
-BR-E-06	error	tax	tax-rate	Allowance with category E must have VAT rate 0.
-BR-E-07	error	tax	tax-rate	Charge with category E must have VAT rate 0.
-BR-E-08	error	tax	tax-breakdown	VAT breakdown E: taxable amount does not match lines, allowances and charges.
-BR-E-09	error	tax	tax-amount-zero	VAT breakdown E: tax amount must be 0.
-BR-E-10	error	tax	tax-exempt	VAT breakdown E needs an exemption reason (BT-120) or reason code (BT-121).
-BR-AE-01	error	tax	tax-breakdown	Category AE (reverse charge) is used, but there is not exactly one VAT breakdown AE.
-BR-AE-02	error	tax	tax-reverse-ids	Invoice line with category AE: seller VAT/tax identifier and buyer VAT or legal identifier are required.
-BR-AE-03	error	tax	tax-reverse-ids	Allowance with category AE: seller VAT/tax identifier and buyer VAT or legal identifier are required.
-BR-AE-04	error	tax	tax-reverse-ids	Charge with category AE: seller VAT/tax identifier and buyer VAT or legal identifier are required.
-BR-AE-05	error	tax	tax-rate	Invoice line with category AE must have VAT rate 0.
-BR-AE-06	error	tax	tax-rate	Allowance with category AE must have VAT rate 0.
-BR-AE-07	error	tax	tax-rate	Charge with category AE must have VAT rate 0.
-BR-AE-08	error	tax	tax-breakdown	VAT breakdown AE: taxable amount does not match lines, allowances and charges.
-BR-AE-09	error	tax	tax-amount-zero	VAT breakdown AE: tax amount must be 0.
-BR-AE-10	error	tax	tax-reverse	VAT breakdown AE needs an exemption reason (BT-120) or reason code (BT-121).
-BR-IC-01	error	tax	tax-breakdown	Category K (intra-community supply) is used, but there is not exactly one VAT breakdown K.
-BR-IC-02	error	tax	tax-ic	Invoice line with category K: seller and buyer VAT identifiers are required.
-BR-IC-03	error	tax	tax-ic	Allowance with category K: seller and buyer VAT identifiers are required.
-BR-IC-04	error	tax	tax-ic	Charge with category K: seller and buyer VAT identifiers are required.
-BR-IC-05	error	tax	tax-rate	Invoice line with category K must have VAT rate 0.
-BR-IC-06	error	tax	tax-rate	Allowance with category K must have VAT rate 0.
-BR-IC-07	error	tax	tax-rate	Charge with category K must have VAT rate 0.
-BR-IC-08	error	tax	tax-breakdown	VAT breakdown K: taxable amount does not match lines, allowances and charges.
-BR-IC-09	error	tax	tax-amount-zero	VAT breakdown K: tax amount must be 0.
-BR-IC-10	error	tax	tax-exempt	VAT breakdown K needs an exemption reason (BT-120) or reason code (BT-121).
-BR-IC-11	error	tax	tax-delivery	Intra-community supply needs the actual delivery date (BT-72) or the invoicing period (BG-14).
-BR-IC-12	error	form	en16931	Intra-community supply needs the deliver to country code (BT-80).
-BR-G-01	error	tax	tax-breakdown	Category G (export outside the EU) is used, but there is not exactly one VAT breakdown G.
-BR-G-02	error	tax	tax-id	Invoice line with category G needs the seller VAT identifier or the tax representative VAT identifier.
-BR-G-03	error	tax	tax-id	Allowance with category G needs the seller VAT identifier or the tax representative VAT identifier.
-BR-G-04	error	tax	tax-id	Charge with category G needs the seller VAT identifier or the tax representative VAT identifier.
-BR-G-05	error	tax	tax-rate	Invoice line with category G must have VAT rate 0.
-BR-G-06	error	tax	tax-rate	Allowance with category G must have VAT rate 0.
-BR-G-07	error	tax	tax-rate	Charge with category G must have VAT rate 0.
-BR-G-08	error	tax	tax-breakdown	VAT breakdown G: taxable amount does not match lines, allowances and charges.
-BR-G-09	error	tax	tax-amount-zero	VAT breakdown G: tax amount must be 0.
-BR-G-10	error	tax	tax-exempt	VAT breakdown G needs an exemption reason (BT-120) or reason code (BT-121).
-BR-O-01	error	tax	tax-breakdown	Category O (not subject to VAT) is used, but there is not exactly one VAT breakdown O.
-BR-O-02	error	tax	vat-contradiction	Invoice line with category O: no seller, tax representative or buyer VAT identifier allowed.
-BR-O-03	error	tax	vat-contradiction	Allowance with category O: no seller, tax representative or buyer VAT identifier allowed.
-BR-O-04	error	tax	vat-contradiction	Charge with category O: no seller, tax representative or buyer VAT identifier allowed.
-BR-O-05	error	tax	vat-contradiction	Invoice line with category O must not have a VAT rate.
-BR-O-06	error	tax	vat-contradiction	Allowance with category O must not have a VAT rate.
-BR-O-07	error	tax	vat-contradiction	Charge with category O must not have a VAT rate.
-BR-O-08	error	tax	tax-breakdown	VAT breakdown O: taxable amount does not match lines, allowances and charges.
-BR-O-09	error	tax	tax-amount-zero	VAT breakdown O: tax amount must be 0.
-BR-O-10	error	tax	vat-reason	VAT breakdown O needs an exemption reason (BT-120) or reason code (BT-121).
-BR-O-11	error	tax	vat-contradiction	With a VAT breakdown O no other VAT breakdown is allowed.
-BR-O-12	error	tax	vat-contradiction	With a VAT breakdown O all invoice lines must have category O.
-BR-O-13	error	tax	vat-contradiction	With a VAT breakdown O all allowances must have category O.
-BR-O-14	error	tax	vat-contradiction	With a VAT breakdown O all charges must have category O.
-BR-IG-01	error	tax	tax-breakdown	Category L (IGIC, Canary Islands) is used, but there is no VAT breakdown L.
-BR-IG-02	error	tax	tax-id	Invoice line with category L, but neither seller VAT identifier, tax registration nor tax representative.
-BR-IG-03	error	tax	tax-id	Allowance with category L, but neither seller VAT identifier, tax registration nor tax representative.
-BR-IG-04	error	tax	tax-id	Charge with category L, but neither seller VAT identifier, tax registration nor tax representative.
-BR-IG-05	error	tax	tax-rate	Invoice line with category L needs a VAT rate of 0 or more.
-BR-IG-06	error	tax	tax-rate	Allowance with category L needs a VAT rate of 0 or more.
-BR-IG-07	error	tax	tax-rate	Charge with category L needs a VAT rate of 0 or more.
-BR-IG-08	error	tax	tax-breakdown	VAT breakdown L: taxable amount does not match lines, allowances and charges of this rate.
-BR-IG-09	error	tax	tax-amount	VAT breakdown L: tax amount does not match taxable amount x rate.
-BR-IG-10	error	tax	vat-contradiction	VAT breakdown L must not have an exemption reason.
-BR-IP-01	error	tax	tax-breakdown	Category M (IPSI, Ceuta and Melilla) is used, but there is no VAT breakdown M.
-BR-IP-02	error	tax	tax-id	Invoice line with category M, but neither seller VAT identifier, tax registration nor tax representative.
-BR-IP-03	error	tax	tax-id	Allowance with category M, but neither seller VAT identifier, tax registration nor tax representative.
-BR-IP-04	error	tax	tax-id	Charge with category M, but neither seller VAT identifier, tax registration nor tax representative.
-BR-IP-05	error	tax	tax-rate	Invoice line with category M needs a VAT rate of 0 or more.
-BR-IP-06	error	tax	tax-rate	Allowance with category M needs a VAT rate of 0 or more.
-BR-IP-07	error	tax	tax-rate	Charge with category M needs a VAT rate of 0 or more.
-BR-IP-08	error	tax	tax-breakdown	VAT breakdown M: taxable amount does not match lines, allowances and charges of this rate.
-BR-IP-09	error	tax	tax-amount	VAT breakdown M: tax amount does not match taxable amount x rate.
-BR-IP-10	error	tax	vat-contradiction	VAT breakdown M must not have an exemption reason.
+BR-S-01	error	tax	tax-breakdown	BG-23, BT-118	Category S (standard rate) is used, but the VAT breakdown does not match.
+BR-S-02	error	tax	tax-id	BT-31, BT-32, BT-63, BT-151	Invoice line with category S, but neither seller VAT identifier, tax registration nor tax representative.
+BR-S-03	error	tax	tax-id	BT-31, BT-32, BT-63, BT-95	Allowance with category S, but neither seller VAT identifier, tax registration nor tax representative.
+BR-S-04	error	tax	tax-id	BT-31, BT-32, BT-63, BT-102	Charge with category S, but neither seller VAT identifier, tax registration nor tax representative.
+BR-S-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category S needs a VAT rate greater than zero.
+BR-S-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category S needs a VAT rate greater than zero.
+BR-S-07	error	tax	tax-rate	BT-103, BT-102	Charge with category S needs a VAT rate greater than zero.
+BR-S-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown S: taxable amount does not match lines, allowances and charges of this rate.
+BR-S-09	error	tax	tax-amount	BT-117, BT-116, BT-119	VAT breakdown S: tax amount does not match taxable amount x rate.
+BR-S-10	error	tax	vat-contradiction	BT-120, BT-121	VAT breakdown S must not have an exemption reason.
+BR-Z-01	error	tax	tax-breakdown	BG-23, BT-118	Category Z (zero rated) is used, but there is not exactly one VAT breakdown Z.
+BR-Z-02	error	tax	tax-id	BT-31, BT-32, BT-63, BT-151	Invoice line with category Z, but neither seller VAT identifier, tax registration nor tax representative.
+BR-Z-03	error	tax	tax-id	BT-31, BT-32, BT-63, BT-95	Allowance with category Z, but neither seller VAT identifier, tax registration nor tax representative.
+BR-Z-04	error	tax	tax-id	BT-31, BT-32, BT-63, BT-102	Charge with category Z, but neither seller VAT identifier, tax registration nor tax representative.
+BR-Z-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category Z must have VAT rate 0.
+BR-Z-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category Z must have VAT rate 0.
+BR-Z-07	error	tax	tax-rate	BT-103, BT-102	Charge with category Z must have VAT rate 0.
+BR-Z-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown Z: taxable amount does not match lines, allowances and charges.
+BR-Z-09	error	tax	tax-amount-zero	BT-117	VAT breakdown Z: tax amount must be 0.
+BR-Z-10	error	tax	vat-contradiction	BT-120, BT-121	VAT breakdown Z must not have an exemption reason.
+BR-E-01	error	tax	tax-breakdown	BG-23, BT-118	Category E (exempt) is used, but there is not exactly one VAT breakdown E.
+BR-E-02	error	tax	tax-id	BT-31, BT-32, BT-63, BT-151	Invoice line with category E, but neither seller VAT identifier, tax registration nor tax representative.
+BR-E-03	error	tax	tax-id	BT-31, BT-32, BT-63, BT-95	Allowance with category E, but neither seller VAT identifier, tax registration nor tax representative.
+BR-E-04	error	tax	tax-id	BT-31, BT-32, BT-63, BT-102	Charge with category E, but neither seller VAT identifier, tax registration nor tax representative.
+BR-E-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category E must have VAT rate 0.
+BR-E-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category E must have VAT rate 0.
+BR-E-07	error	tax	tax-rate	BT-103, BT-102	Charge with category E must have VAT rate 0.
+BR-E-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown E: taxable amount does not match lines, allowances and charges.
+BR-E-09	error	tax	tax-amount-zero	BT-117	VAT breakdown E: tax amount must be 0.
+BR-E-10	error	tax	tax-exempt	BT-120, BT-121	VAT breakdown E needs an exemption reason (BT-120) or reason code (BT-121).
+BR-AE-01	error	tax	tax-breakdown	BG-23, BT-118	Category AE (reverse charge) is used, but there is not exactly one VAT breakdown AE.
+BR-AE-02	error	tax	tax-reverse-ids	BT-31, BT-32, BT-63, BT-48, BT-47, BT-151	Invoice line with category AE: seller VAT/tax identifier and buyer VAT or legal identifier are required.
+BR-AE-03	error	tax	tax-reverse-ids	BT-31, BT-32, BT-63, BT-48, BT-47, BT-95	Allowance with category AE: seller VAT/tax identifier and buyer VAT or legal identifier are required.
+BR-AE-04	error	tax	tax-reverse-ids	BT-31, BT-32, BT-63, BT-48, BT-47, BT-102	Charge with category AE: seller VAT/tax identifier and buyer VAT or legal identifier are required.
+BR-AE-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category AE must have VAT rate 0.
+BR-AE-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category AE must have VAT rate 0.
+BR-AE-07	error	tax	tax-rate	BT-103, BT-102	Charge with category AE must have VAT rate 0.
+BR-AE-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown AE: taxable amount does not match lines, allowances and charges.
+BR-AE-09	error	tax	tax-amount-zero	BT-117	VAT breakdown AE: tax amount must be 0.
+BR-AE-10	error	tax	tax-reverse	BT-120, BT-121	VAT breakdown AE needs an exemption reason (BT-120) or reason code (BT-121).
+BR-IC-01	error	tax	tax-breakdown	BG-23, BT-118	Category K (intra-community supply) is used, but there is not exactly one VAT breakdown K.
+BR-IC-02	error	tax	tax-ic	BT-31, BT-63, BT-48, BT-151	Invoice line with category K: seller and buyer VAT identifiers are required.
+BR-IC-03	error	tax	tax-ic	BT-31, BT-63, BT-48, BT-95	Allowance with category K: seller and buyer VAT identifiers are required.
+BR-IC-04	error	tax	tax-ic	BT-31, BT-63, BT-48, BT-102	Charge with category K: seller and buyer VAT identifiers are required.
+BR-IC-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category K must have VAT rate 0.
+BR-IC-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category K must have VAT rate 0.
+BR-IC-07	error	tax	tax-rate	BT-103, BT-102	Charge with category K must have VAT rate 0.
+BR-IC-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown K: taxable amount does not match lines, allowances and charges.
+BR-IC-09	error	tax	tax-amount-zero	BT-117	VAT breakdown K: tax amount must be 0.
+BR-IC-10	error	tax	tax-exempt	BT-120, BT-121	VAT breakdown K needs an exemption reason (BT-120) or reason code (BT-121).
+BR-IC-11	error	tax	tax-delivery	BT-72, BG-14	Intra-community supply needs the actual delivery date (BT-72) or the invoicing period (BG-14).
+BR-IC-12	error	form	en16931	BT-80	Intra-community supply needs the deliver to country code (BT-80).
+BR-G-01	error	tax	tax-breakdown	BG-23, BT-118	Category G (export outside the EU) is used, but there is not exactly one VAT breakdown G.
+BR-G-02	error	tax	tax-id	BT-31, BT-63, BT-151	Invoice line with category G needs the seller VAT identifier or the tax representative VAT identifier.
+BR-G-03	error	tax	tax-id	BT-31, BT-63, BT-95	Allowance with category G needs the seller VAT identifier or the tax representative VAT identifier.
+BR-G-04	error	tax	tax-id	BT-31, BT-63, BT-102	Charge with category G needs the seller VAT identifier or the tax representative VAT identifier.
+BR-G-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category G must have VAT rate 0.
+BR-G-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category G must have VAT rate 0.
+BR-G-07	error	tax	tax-rate	BT-103, BT-102	Charge with category G must have VAT rate 0.
+BR-G-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown G: taxable amount does not match lines, allowances and charges.
+BR-G-09	error	tax	tax-amount-zero	BT-117	VAT breakdown G: tax amount must be 0.
+BR-G-10	error	tax	tax-exempt	BT-120, BT-121	VAT breakdown G needs an exemption reason (BT-120) or reason code (BT-121).
+BR-O-01	error	tax	tax-breakdown	BG-23, BT-118	Category O (not subject to VAT) is used, but there is not exactly one VAT breakdown O.
+BR-O-02	error	tax	vat-contradiction	BT-31, BT-63, BT-48, BT-151	Invoice line with category O: no seller, tax representative or buyer VAT identifier allowed.
+BR-O-03	error	tax	vat-contradiction	BT-31, BT-63, BT-48, BT-95	Allowance with category O: no seller, tax representative or buyer VAT identifier allowed.
+BR-O-04	error	tax	vat-contradiction	BT-31, BT-63, BT-48, BT-102	Charge with category O: no seller, tax representative or buyer VAT identifier allowed.
+BR-O-05	error	tax	vat-contradiction	BT-152, BT-151	Invoice line with category O must not have a VAT rate.
+BR-O-06	error	tax	vat-contradiction	BT-96, BT-95	Allowance with category O must not have a VAT rate.
+BR-O-07	error	tax	vat-contradiction	BT-103, BT-102	Charge with category O must not have a VAT rate.
+BR-O-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown O: taxable amount does not match lines, allowances and charges.
+BR-O-09	error	tax	tax-amount-zero	BT-117	VAT breakdown O: tax amount must be 0.
+BR-O-10	error	tax	vat-reason	BT-120, BT-121	VAT breakdown O needs an exemption reason (BT-120) or reason code (BT-121).
+BR-O-11	error	tax	vat-contradiction	BG-23, BT-118	With a VAT breakdown O no other VAT breakdown is allowed.
+BR-O-12	error	tax	vat-contradiction	BT-151	With a VAT breakdown O all invoice lines must have category O.
+BR-O-13	error	tax	vat-contradiction	BT-95	With a VAT breakdown O all allowances must have category O.
+BR-O-14	error	tax	vat-contradiction	BT-102	With a VAT breakdown O all charges must have category O.
+BR-IG-01	error	tax	tax-breakdown	BG-23, BT-118	Category L (IGIC, Canary Islands) is used, but there is no VAT breakdown L.
+BR-IG-02	error	tax	tax-id	BT-31, BT-32, BT-63, BT-151	Invoice line with category L, but neither seller VAT identifier, tax registration nor tax representative.
+BR-IG-03	error	tax	tax-id	BT-31, BT-32, BT-63, BT-95	Allowance with category L, but neither seller VAT identifier, tax registration nor tax representative.
+BR-IG-04	error	tax	tax-id	BT-31, BT-32, BT-63, BT-102	Charge with category L, but neither seller VAT identifier, tax registration nor tax representative.
+BR-IG-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category L needs a VAT rate of 0 or more.
+BR-IG-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category L needs a VAT rate of 0 or more.
+BR-IG-07	error	tax	tax-rate	BT-103, BT-102	Charge with category L needs a VAT rate of 0 or more.
+BR-IG-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown L: taxable amount does not match lines, allowances and charges of this rate.
+BR-IG-09	error	tax	tax-amount	BT-117, BT-116, BT-119	VAT breakdown L: tax amount does not match taxable amount x rate.
+BR-IG-10	error	tax	vat-contradiction	BT-120, BT-121	VAT breakdown L must not have an exemption reason.
+BR-IP-01	error	tax	tax-breakdown	BG-23, BT-118	Category M (IPSI, Ceuta and Melilla) is used, but there is no VAT breakdown M.
+BR-IP-02	error	tax	tax-id	BT-31, BT-32, BT-63, BT-151	Invoice line with category M, but neither seller VAT identifier, tax registration nor tax representative.
+BR-IP-03	error	tax	tax-id	BT-31, BT-32, BT-63, BT-95	Allowance with category M, but neither seller VAT identifier, tax registration nor tax representative.
+BR-IP-04	error	tax	tax-id	BT-31, BT-32, BT-63, BT-102	Charge with category M, but neither seller VAT identifier, tax registration nor tax representative.
+BR-IP-05	error	tax	tax-rate	BT-152, BT-151	Invoice line with category M needs a VAT rate of 0 or more.
+BR-IP-06	error	tax	tax-rate	BT-96, BT-95	Allowance with category M needs a VAT rate of 0 or more.
+BR-IP-07	error	tax	tax-rate	BT-103, BT-102	Charge with category M needs a VAT rate of 0 or more.
+BR-IP-08	error	tax	tax-breakdown	BT-116, BG-23	VAT breakdown M: taxable amount does not match lines, allowances and charges of this rate.
+BR-IP-09	error	tax	tax-amount	BT-117, BT-116, BT-119	VAT breakdown M: tax amount does not match taxable amount x rate.
+BR-IP-10	error	tax	vat-contradiction	BT-120, BT-121	VAT breakdown M must not have an exemption reason.
 
 # ---- XRechnung 3.0 (KoSIT), only for invoices with XRechnung specification identifier
-BR-DE-1	error	payment	pay-means	XRechnung: payment instructions (BG-16) are missing.
-BR-DE-2	error	authority	gov	XRechnung: seller contact (BG-6) is missing.
-BR-DE-3	error	tax	tax-address	XRechnung: seller city (BT-37) is missing.
-BR-DE-4	error	tax	tax-address	XRechnung: seller post code (BT-38) is missing.
-BR-DE-5	error	authority	gov	XRechnung: seller contact point (BT-41) is missing.
-BR-DE-6	error	authority	gov	XRechnung: seller contact telephone number (BT-42) is missing.
-BR-DE-7	error	authority	gov	XRechnung: seller contact email address (BT-43) is missing.
-BR-DE-8	error	tax	tax-address	XRechnung: buyer city (BT-52) is missing.
-BR-DE-9	error	tax	tax-address	XRechnung: buyer post code (BT-53) is missing.
-BR-DE-10	error	authority	gov-rule	XRechnung: deliver to city (BT-77) is missing.
-BR-DE-11	error	authority	gov-rule	XRechnung: deliver to post code (BT-78) is missing.
-BR-DE-14	error	tax	tax-breakdown-missing	XRechnung: VAT breakdown without VAT rate (BT-119).
-BR-DE-15	error	authority	leitweg	XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
-BR-DE-16	error	tax	tax-id	XRechnung: with VAT categories S, Z, E, AE, K, G, L or M the seller VAT identifier (BT-31), tax number (BT-32) or a tax representative (BG-11) is required.
-BR-DE-17	warning	authority	gov-rule	XRechnung: invoice type code (BT-3) should be 326, 380, 381, 384, 389, 875, 876 or 877.
-BR-DE-18	error	payment	skonto	XRechnung: early payment discount line in the payment terms (BT-20) is not in the required format (#SKONTO#TAGE=n#PROZENT=n.nn#).
-BR-DE-19	warning	payment	iban	XRechnung: payment account (BT-84) should be a valid IBAN for SEPA credit transfer (58).
-BR-DE-20	warning	payment	iban	XRechnung: debited account (BT-91) should be a valid IBAN for SEPA direct debit (59).
-BR-DE-21	warning	authority	gov-rule	XRechnung: specification identifier (BT-24) should be the one of XRechnung 3.0.
-BR-DE-22	error	form	attach-name	XRechnung: attached documents must have unique file names.
-BR-DE-23-a	error	payment	pay-means	XRechnung: credit transfer (30, 58) needs the credit transfer information (BG-17).
-BR-DE-23-b	error	payment	pay-mixed	XRechnung: with credit transfer (30, 58) no card (BG-18) or direct debit (BG-19) information is allowed.
-BR-DE-24-a	error	payment	pay-means	XRechnung: card payment (48, 54, 55) needs the card information (BG-18).
-BR-DE-24-b	error	payment	pay-mixed	XRechnung: with card payment (48, 54, 55) no credit transfer (BG-17) or direct debit (BG-19) information is allowed.
-BR-DE-25-a	error	payment	pay-means	XRechnung: direct debit (59) needs the direct debit information (BG-19).
-BR-DE-25-b	error	payment	pay-mixed	XRechnung: with direct debit (59) no credit transfer (BG-17) or card (BG-18) information is allowed.
-BR-DE-26	warning	form	preceding	XRechnung: a corrected invoice (384) should reference the preceding invoice (BG-3).
-BR-DE-27	warning	authority	gov-rule	XRechnung: seller telephone number (BT-42) should contain at least three digits.
-BR-DE-28	warning	authority	gov-rule	XRechnung: seller email address (BT-43) does not look like an email address.
-BR-DE-30	error	payment	debit	XRechnung: direct debit needs the creditor identifier (BT-90).
-BR-DE-31	error	payment	debit	XRechnung: direct debit needs the debited account (BT-91).
+BR-DE-1	error	payment	pay-means	BG-16	XRechnung: payment instructions (BG-16) are missing.
+BR-DE-2	error	authority	gov	BG-6	XRechnung: seller contact (BG-6) is missing.
+BR-DE-3	error	tax	tax-address	BT-37	XRechnung: seller city (BT-37) is missing.
+BR-DE-4	error	tax	tax-address	BT-38	XRechnung: seller post code (BT-38) is missing.
+BR-DE-5	error	authority	gov	BT-41	XRechnung: seller contact point (BT-41) is missing.
+BR-DE-6	error	authority	gov	BT-42	XRechnung: seller contact telephone number (BT-42) is missing.
+BR-DE-7	error	authority	gov	BT-43	XRechnung: seller contact email address (BT-43) is missing.
+BR-DE-8	error	tax	tax-address	BT-52	XRechnung: buyer city (BT-52) is missing.
+BR-DE-9	error	tax	tax-address	BT-53	XRechnung: buyer post code (BT-53) is missing.
+BR-DE-10	error	authority	gov-rule	BT-77	XRechnung: deliver to city (BT-77) is missing.
+BR-DE-11	error	authority	gov-rule	BT-78	XRechnung: deliver to post code (BT-78) is missing.
+BR-DE-14	error	tax	tax-breakdown-missing	BT-119	XRechnung: VAT breakdown without VAT rate (BT-119).
+BR-DE-15	error	authority	leitweg	BT-10	XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+BR-DE-16	error	tax	tax-id	BT-31, BT-32, BG-11	XRechnung: with VAT categories S, Z, E, AE, K, G, L or M the seller VAT identifier (BT-31), tax number (BT-32) or a tax representative (BG-11) is required.
+BR-DE-17	warning	authority	gov-rule	BT-3	XRechnung: invoice type code (BT-3) should be 326, 380, 381, 384, 389, 875, 876 or 877.
+BR-DE-18	error	payment	skonto	BT-20	XRechnung: early payment discount line in the payment terms (BT-20) is not in the required format (#SKONTO#TAGE=n#PROZENT=n.nn#).
+BR-DE-19	warning	payment	iban	BT-84	XRechnung: payment account (BT-84) should be a valid IBAN for SEPA credit transfer (58).
+BR-DE-20	warning	payment	iban	BT-91	XRechnung: debited account (BT-91) should be a valid IBAN for SEPA direct debit (59).
+BR-DE-21	warning	authority	gov-rule	BT-24	XRechnung: specification identifier (BT-24) should be the one of XRechnung 3.0.
+BR-DE-22	error	form	attach-name	BT-125	XRechnung: attached documents must have unique file names.
+BR-DE-23-a	error	payment	pay-means	BG-17	XRechnung: credit transfer (30, 58) needs the credit transfer information (BG-17).
+BR-DE-23-b	error	payment	pay-mixed	BG-18, BG-19	XRechnung: with credit transfer (30, 58) no card (BG-18) or direct debit (BG-19) information is allowed.
+BR-DE-24-a	error	payment	pay-means	BG-18	XRechnung: card payment (48, 54, 55) needs the card information (BG-18).
+BR-DE-24-b	error	payment	pay-mixed	BG-17, BG-19	XRechnung: with card payment (48, 54, 55) no credit transfer (BG-17) or direct debit (BG-19) information is allowed.
+BR-DE-25-a	error	payment	pay-means	BG-19	XRechnung: direct debit (59) needs the direct debit information (BG-19).
+BR-DE-25-b	error	payment	pay-mixed	BG-17, BG-18	XRechnung: with direct debit (59) no credit transfer (BG-17) or card (BG-18) information is allowed.
+BR-DE-26	warning	form	preceding	BG-3	XRechnung: a corrected invoice (384) should reference the preceding invoice (BG-3).
+BR-DE-27	warning	authority	gov-rule	BT-42	XRechnung: seller telephone number (BT-42) should contain at least three digits.
+BR-DE-28	warning	authority	gov-rule	BT-43	XRechnung: seller email address (BT-43) does not look like an email address.
+BR-DE-30	error	payment	debit	BT-90	XRechnung: direct debit needs the creditor identifier (BT-90).
+BR-DE-31	error	payment	debit	BT-91	XRechnung: direct debit needs the debited account (BT-91).
 
 # ---- Peppol rules that XRechnung 3.0 applies as well
-PEPPOL-EN16931-R001	error	authority	peppol	Business process (BT-23) is missing.
-PEPPOL-EN16931-R005	error	form	currency-same	VAT accounting currency (BT-6) must differ from the invoice currency (BT-5).
-PEPPOL-EN16931-R010	error	authority	peppol	Buyer electronic address (BT-49) is missing.
-PEPPOL-EN16931-R020	error	authority	peppol	Seller electronic address (BT-34) is missing.
-PEPPOL-EN16931-R040	error	amounts	calc	Allowance/charge amount is not base amount x percentage / 100.
-PEPPOL-EN16931-R041	error	amounts	calc-missing	Allowance/charge percentage given without base amount.
-PEPPOL-EN16931-R042	error	amounts	calc-missing	Allowance/charge base amount given without percentage.
-PEPPOL-EN16931-R061	error	payment	debit	Direct debit (49, 59) needs the mandate reference (BT-89).
-PEPPOL-EN16931-R110	error	form	period	Invoice line period starts before the invoicing period.
-PEPPOL-EN16931-R111	error	form	period	Invoice line period ends after the invoicing period.
-PEPPOL-EN16931-R120	warning	amounts	calc-line	Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances.
-PEPPOL-EN16931-R121	error	amounts	base-qty	Item price base quantity (BT-149) must be greater than zero.
+PEPPOL-EN16931-R001	error	authority	peppol	BT-23	Business process (BT-23) is missing.
+PEPPOL-EN16931-R005	error	form	currency-same	BT-6, BT-5	VAT accounting currency (BT-6) must differ from the invoice currency (BT-5).
+PEPPOL-EN16931-R010	error	authority	peppol	BT-49	Buyer electronic address (BT-49) is missing.
+PEPPOL-EN16931-R020	error	authority	peppol	BT-34	Seller electronic address (BT-34) is missing.
+PEPPOL-EN16931-R040	error	amounts	calc	BT-92, BT-99, BT-136, BT-141	Allowance/charge amount is not base amount x percentage / 100.
+PEPPOL-EN16931-R041	error	amounts	calc-missing	BT-93, BT-100, BT-137, BT-142	Allowance/charge percentage given without base amount.
+PEPPOL-EN16931-R042	error	amounts	calc-missing	BT-94, BT-101, BT-138, BT-143	Allowance/charge base amount given without percentage.
+PEPPOL-EN16931-R061	error	payment	debit	BT-89	Direct debit (49, 59) needs the mandate reference (BT-89).
+PEPPOL-EN16931-R110	error	form	period	BT-134, BT-73	Invoice line period starts before the invoicing period.
+PEPPOL-EN16931-R111	error	form	period	BT-135, BT-74	Invoice line period ends after the invoicing period.
+PEPPOL-EN16931-R120	warning	amounts	calc-line	BT-131	Invoice line net amount (BT-131) is not quantity x price / base quantity + charges - allowances.
+PEPPOL-EN16931-R121	error	amounts	base-qty	BT-149	Item price base quantity (BT-149) must be greater than zero.

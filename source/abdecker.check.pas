@@ -65,6 +65,7 @@ type
     ID: string;
     Severity: TAbSeverity;
     Text: string;
+    Fields: string;   // business terms, e.g. 'BT-40, BT-55'
   end;
 
 {$I abdecker.rules.inc}
@@ -147,16 +148,21 @@ begin
   r.Rules[i].Status := arsFailed;
 end;
 
-procedure AddFinding(var r: TAbCheckReport; const ID, Detail: string; Origin: TAbOrigin);
+{ Line: the invoice line (1 = the first), 0 = none; Fields: the business
+  terms concerned, '' = those of the rule }
+procedure AddFinding(var r: TAbCheckReport; const ID, Detail: string; Origin: TAbOrigin; Line: Integer;
+  const Fields: string);
 var
   i: Integer;
   sev: TAbSeverity;
-  t: string;
+  t, f: string;
 begin
+  f := Fields;
   i := FindRule(ID);
   if i >= 0 then begin
     sev := RuleTable[i].Severity;
     t := RuleTable[i].Text;
+    if f = '' then f := RuleTable[i].Fields;
   end else begin
     sev := abError;
     t := ID;
@@ -166,6 +172,8 @@ begin
   AddMsg(r.Messages, sev, ID, t);
   r.Messages[High(r.Messages)].Origin := Origin;
   r.Messages[High(r.Messages)].Detail := Detail;
+  r.Messages[High(r.Messages)].Line := Line;
+  r.Messages[High(r.Messages)].Fields := SplitTerms(f);
 
   case sev of
     abError: Inc(r.Errors);
@@ -173,38 +181,43 @@ begin
   end;
 end;
 
-{ A rule applied within its rule set: official, unless it is an own AB- rule. }
-procedure Fail(var r: TAbCheckReport; const ID: string; const Detail: string = '');
+{ A rule applied within its rule set: official, unless it is an own AB- rule.
+  Line and Fields: see AddFinding. }
+procedure Fail(var r: TAbCheckReport; const ID: string; const Detail: string = ''; Line: Integer = 0;
+  const Fields: string = '');
 begin
   Apply(r, ID);
   MarkFailed(r, ID);
 
   if IsOwnRule(ID) then begin
-    AddFinding(r, ID, Detail, aboExtra);
+    AddFinding(r, ID, Detail, aboExtra, Line, Fields);
   end else begin
-    AddFinding(r, ID, Detail, aboOfficial);
+    AddFinding(r, ID, Detail, aboOfficial, Line, Fields);
   end;
 end;
 
 { An official rule applied beyond its rule set: an additional check. }
-procedure FailExtra(var r: TAbCheckReport; const ID: string; const Detail: string = '');
+procedure FailExtra(var r: TAbCheckReport; const ID: string; const Detail: string = ''; Line: Integer = 0;
+  const Fields: string = '');
 begin
   Apply(r, ID, true);
   MarkFailed(r, ID);
-  AddFinding(r, ID, Detail, aboExtra);
+  AddFinding(r, ID, Detail, aboExtra, Line, Fields);
 end;
 
 { applies the rule ID: a finding unless Cond holds }
-procedure Req(Cond: Boolean; var r: TAbCheckReport; const ID: string; const Detail: string = '');
+procedure Req(Cond: Boolean; var r: TAbCheckReport; const ID: string; const Detail: string = ''; Line: Integer = 0;
+  const Fields: string = '');
 begin
   Apply(r, ID);
-  if not Cond then Fail(r, ID, Detail);
+  if not Cond then Fail(r, ID, Detail, Line, Fields);
 end;
 
-procedure ReqExtra(Cond: Boolean; var r: TAbCheckReport; const ID: string; const Detail: string = '');
+procedure ReqExtra(Cond: Boolean; var r: TAbCheckReport; const ID: string; const Detail: string = '';
+  Line: Integer = 0; const Fields: string = '');
 begin
   Apply(r, ID, true);
-  if not Cond then FailExtra(r, ID, Detail);
+  if not Cond then FailExtra(r, ID, Detail, Line, Fields);
 end;
 
 procedure AddUnique(var l: TAbStrings; const s: string);
@@ -465,33 +478,33 @@ begin
     l := Inv.Lines[i];
     if not IsTopLevel(l) then continue;
     ref := LineRef(l, i);
-    Req(l.ID <> '', r, 'BR-21', ref);
-    Req(l.Quantity.Present, r, 'BR-22', ref);
-    Req(l.UnitCode <> '', r, 'BR-23', ref);
-    Req(l.NetAmount.Present, r, 'BR-24', ref);
-    Req(l.ItemName <> '', r, 'BR-25', ref);
-    Req(l.NetPrice.Present, r, 'BR-26', ref);
+    Req(l.ID <> '', r, 'BR-21', ref, i + 1);
+    Req(l.Quantity.Present, r, 'BR-22', ref, i + 1);
+    Req(l.UnitCode <> '', r, 'BR-23', ref, i + 1);
+    Req(l.NetAmount.Present, r, 'BR-24', ref, i + 1);
+    Req(l.ItemName <> '', r, 'BR-25', ref, i + 1);
+    Req(l.NetPrice.Present, r, 'BR-26', ref, i + 1);
 
     if l.NetPrice.Present and l.NetPrice.Valid then begin
-      Req(l.NetPrice.Sign >= 0, r, 'BR-27', ref);
+      Req(l.NetPrice.Sign >= 0, r, 'BR-27', ref, i + 1);
     end;
 
     if l.GrossPrice.Present and l.GrossPrice.Valid then begin
-      Req(l.GrossPrice.Sign >= 0, r, 'BR-28', ref);
+      Req(l.GrossPrice.Sign >= 0, r, 'BR-28', ref, i + 1);
     end;
 
     if IsISODate(l.PeriodStart) and IsISODate(l.PeriodEnd) then begin
-      Req(not DateBefore(l.PeriodEnd, l.PeriodStart), r, 'BR-30', ref);
+      Req(not DateBefore(l.PeriodEnd, l.PeriodStart), r, 'BR-30', ref, i + 1);
     end;
 
-    Req(l.TaxCategory <> '', r, 'BR-CO-04', ref);
+    Req(l.TaxCategory <> '', r, 'BR-CO-04', ref, i + 1);
 
     if l.StandardItemID.Value <> '' then begin
-      Req(l.StandardItemID.Scheme <> '', r, 'BR-64', ref);
+      Req(l.StandardItemID.Scheme <> '', r, 'BR-64', ref, i + 1);
     end;
 
     for j := 0 to High(l.Classifications) do begin
-      Req(l.Classifications[j].Scheme <> '', r, 'BR-65', ref);
+      Req(l.Classifications[j].Scheme <> '', r, 'BR-65', ref, i + 1);
     end;
 
     for j := 0 to High(l.AllowancesCharges) do begin
@@ -499,13 +512,13 @@ begin
       reason := (ac.Reason <> '') or (ac.ReasonCode <> '');
 
       if ac.IsCharge then begin
-        Req(ac.Amount.Present, r, 'BR-43', ref);
-        Req(reason, r, 'BR-44', ref);
-        Req(reason, r, 'BR-CO-24', ref);
+        Req(ac.Amount.Present, r, 'BR-43', ref, i + 1);
+        Req(reason, r, 'BR-44', ref, i + 1);
+        Req(reason, r, 'BR-CO-24', ref, i + 1);
       end else begin
-        Req(ac.Amount.Present, r, 'BR-41', ref);
-        Req(reason, r, 'BR-42', ref);
-        Req(reason, r, 'BR-CO-23', ref);
+        Req(ac.Amount.Present, r, 'BR-41', ref, i + 1);
+        Req(reason, r, 'BR-42', ref, i + 1);
+        Req(reason, r, 'BR-CO-23', ref, i + 1);
       end;
     end;
   end;
@@ -596,13 +609,14 @@ end;
   EN 16931: totals and VAT calculation
   =========================================================================== }
 
-procedure CheckVatId(var r: TAbCheckReport; const VATID: string);
+{ Field: its business term (BT-31 seller, BT-48 buyer, BT-63 tax representative) }
+procedure CheckVatId(var r: TAbCheckReport; const VATID, Field: string);
 var
   p: string;
 begin
   if VATID = '' then exit;
   p := Copy(VATID, 1, 2);
-  Req(InList(CL_VAT_PREFIX, p) or (p = 'EL'), r, 'BR-CO-09', VATID);
+  Req(InList(CL_VAT_PREFIX, p) or (p = 'EL'), r, 'BR-CO-09', VATID, 0, Field);
 end;
 
 procedure CheckTotals(const Inv: TEInvoice; var r: TAbCheckReport);
@@ -738,23 +752,25 @@ begin
 
   Req(Length(Inv.Taxes) > 0, r, 'BR-CO-18');
 
-  CheckVatId(r, Inv.Seller.VATID);
-  CheckVatId(r, Inv.Buyer.VATID);
-  CheckVatId(r, Inv.TaxRepresentative.VATID);
+  CheckVatId(r, Inv.Seller.VATID, 'BT-31');
+  CheckVatId(r, Inv.Buyer.VATID, 'BT-48');
+  CheckVatId(r, Inv.TaxRepresentative.VATID, 'BT-63');
 end;
 
 { ===========================================================================
   EN 16931: decimals
   =========================================================================== }
 
-procedure Dec2(var r: TAbCheckReport; const d: TAbDecimal; const ID: string; const Ref: string = '');
+{ Ref: where, for the detail; Line: see AddFinding }
+procedure Dec2(var r: TAbCheckReport; const d: TAbDecimal; const ID: string; const Ref: string = '';
+  Line: Integer = 0);
 var
   detail: string;
 begin
   if not (d.Present and d.Valid) then exit;
   detail := d.Text;
   if Ref <> '' then detail := Ref + ': ' + d.Text;
-  Req(not MoreThan2Decimals(d), r, ID, detail);
+  Req(not MoreThan2Decimals(d), r, ID, detail, Line);
 end;
 
 procedure CheckDecimals(const Inv: TEInvoice; var r: TAbCheckReport);
@@ -793,16 +809,16 @@ begin
   for i := 0 to High(Inv.Lines) do begin
     l := Inv.Lines[i];
     if not IsTopLevel(l) then continue;
-    Dec2(r, l.NetAmount, 'BR-DEC-23', LineRef(l, i));
+    Dec2(r, l.NetAmount, 'BR-DEC-23', LineRef(l, i), i + 1);
 
     for j := 0 to High(l.AllowancesCharges) do begin
       ac := l.AllowancesCharges[j];
       if ac.IsCharge then begin
-        Dec2(r, ac.Amount, 'BR-DEC-27', LineRef(l, i));
-        Dec2(r, ac.BaseAmount, 'BR-DEC-28', LineRef(l, i));
+        Dec2(r, ac.Amount, 'BR-DEC-27', LineRef(l, i), i + 1);
+        Dec2(r, ac.BaseAmount, 'BR-DEC-28', LineRef(l, i), i + 1);
       end else begin
-        Dec2(r, ac.Amount, 'BR-DEC-24', LineRef(l, i));
-        Dec2(r, ac.BaseAmount, 'BR-DEC-25', LineRef(l, i));
+        Dec2(r, ac.Amount, 'BR-DEC-24', LineRef(l, i), i + 1);
+        Dec2(r, ac.BaseAmount, 'BR-DEC-25', LineRef(l, i), i + 1);
       end;
     end;
   end;
@@ -812,8 +828,10 @@ end;
   EN 16931: code lists
   =========================================================================== }
 
+{ Value must be in the code list L or in Extra (' A B '). Ref: where, for the
+  detail; Line, Fields: see AddFinding }
 procedure Code(var r: TAbCheckReport; const l: array of string; const Value, ID: string;
-  const Ref: string = ''; const Extra: string = '');
+  const Ref: string = ''; const Extra: string = ''; Line: Integer = 0; const Fields: string = '');
 var
   known: Boolean;
   detail: string;
@@ -822,20 +840,24 @@ begin
   known := InList(l, Value) or ((Extra <> '') and (Pos(' ' + Value + ' ', Extra) > 0));
   detail := Value;
   if Ref <> '' then detail := Ref + ': ' + Value;
-  Req(known, r, ID, detail);
+  Req(known, r, ID, detail, Line, Fields);
 end;
 
-procedure CheckPartyCodes(var r: TAbCheckReport; const p: TEInvoiceParty; const Ext: string);
+{ the codes of a party; F: its business terms for the scheme of an
+  identifier, the scheme of the legal registration, the country and the
+  scheme of the electronic address ('' = those of the rule) }
+procedure CheckPartyCodes(var r: TAbCheckReport; const p: TEInvoiceParty; const Ext: string;
+  const F: array of string);
 var
   i: Integer;
 begin
   for i := 0 to High(p.IDs) do begin
-    Code(r, CL_ISO6523, p.IDs[i].Scheme, 'BR-CL-10', '', Ext);
+    Code(r, CL_ISO6523, p.IDs[i].Scheme, 'BR-CL-10', '', Ext, 0, F[0]);
   end;
 
-  Code(r, CL_ISO6523, p.LegalID.Scheme, 'BR-CL-11', '', Ext);
-  Code(r, CL_ISO3166, p.Address.Country, 'BR-CL-14');
-  Code(r, CL_EAS, p.ElectronicAddress.Scheme, 'BR-CL-25', '', Ext);
+  Code(r, CL_ISO6523, p.LegalID.Scheme, 'BR-CL-11', '', Ext, 0, F[1]);
+  Code(r, CL_ISO3166, p.Address.Country, 'BR-CL-14', '', '', 0, F[2]);
+  Code(r, CL_EAS, p.ElectronicAddress.Scheme, 'BR-CL-25', '', Ext, 0, F[3]);
 end;
 
 procedure CheckCodes(const Inv: TEInvoice; var r: TAbCheckReport);
@@ -861,33 +883,33 @@ begin
   Code(r, CL_ISO4217, Inv.Currency, 'BR-CL-04');
   Code(r, CL_ISO4217, Inv.TaxCurrency, 'BR-CL-05');
   Code(r, CL_UNTDID2005, Inv.TaxPointDateCode, 'BR-CL-06');
-  Code(r, CL_UNTDID1153, Inv.InvoicedObject.Scheme, 'BR-CL-07');
+  Code(r, CL_UNTDID1153, Inv.InvoicedObject.Scheme, 'BR-CL-07', '', '', 0, 'BT-18-1');
 
   for i := 0 to High(Inv.Notes) do begin
     Code(r, CL_UNTDID4451, Inv.Notes[i].SubjectCode, 'BR-CL-08');
   end;
 
-  CheckPartyCodes(r, Inv.Seller, ext);
-  CheckPartyCodes(r, Inv.Buyer, ext);
-  CheckPartyCodes(r, Inv.Payee, ext);
-  CheckPartyCodes(r, Inv.TaxRepresentative, ext);
-  Code(r, CL_ISO3166, Inv.Delivery.Address.Country, 'BR-CL-14');
+  CheckPartyCodes(r, Inv.Seller, ext, ['BT-29-1', 'BT-30-1', 'BT-40', 'BT-34-1']);
+  CheckPartyCodes(r, Inv.Buyer, ext, ['BT-46-1', 'BT-47-1', 'BT-55', 'BT-49-1']);
+  CheckPartyCodes(r, Inv.Payee, ext, ['BT-60-1', 'BT-61-1', '', '']);
+  CheckPartyCodes(r, Inv.TaxRepresentative, ext, ['', '', 'BT-69', '']);
+  Code(r, CL_ISO3166, Inv.Delivery.Address.Country, 'BR-CL-14', '', '', 0, 'BT-80');
   Code(r, CL_ISO6523, Inv.Delivery.LocationID.Scheme, 'BR-CL-26', '', ext);
   Code(r, CL_UNTDID4461, Inv.Payment.MeansCode, 'BR-CL-16');
 
   for i := 0 to High(Inv.Taxes) do begin
-    Code(r, CL_UNTDID5305, Inv.Taxes[i].Category, 'BR-CL-17');
+    Code(r, CL_UNTDID5305, Inv.Taxes[i].Category, 'BR-CL-17', '', '', 0, 'BT-118');
     Code(r, CL_VATEX, UpperCase(Inv.Taxes[i].ExemptionReasonCode), 'BR-CL-22');
   end;
 
   for i := 0 to High(Inv.AllowancesCharges) do begin
     ac := Inv.AllowancesCharges[i];
-    Code(r, CL_UNTDID5305, ac.TaxCategory, 'BR-CL-17');
-
     if ac.IsCharge then begin
-      Code(r, CL_UNTDID7161, ac.ReasonCode, 'BR-CL-20');
+      Code(r, CL_UNTDID5305, ac.TaxCategory, 'BR-CL-17', '', '', 0, 'BT-102');
+      Code(r, CL_UNTDID7161, ac.ReasonCode, 'BR-CL-20', '', '', 0, 'BT-105');
     end else begin
-      Code(r, CL_UNTDID5189, ac.ReasonCode, 'BR-CL-19');
+      Code(r, CL_UNTDID5305, ac.TaxCategory, 'BR-CL-17', '', '', 0, 'BT-95');
+      Code(r, CL_UNTDID5189, ac.ReasonCode, 'BR-CL-19', '', '', 0, 'BT-98');
     end;
   end;
 
@@ -898,23 +920,23 @@ begin
   for i := 0 to High(Inv.Lines) do begin
     l := Inv.Lines[i];
     if not IsTopLevel(l) then continue;
-    Code(r, CL_UNTDID1153, l.ObjectID.Scheme, 'BR-CL-07', LineRef(l, i));
+    Code(r, CL_UNTDID1153, l.ObjectID.Scheme, 'BR-CL-07', LineRef(l, i), '', i + 1, 'BT-128-1');
 
     for j := 0 to High(l.Classifications) do begin
-      Code(r, CL_UNTDID7143, l.Classifications[j].Scheme, 'BR-CL-13', LineRef(l, i), cvd);
+      Code(r, CL_UNTDID7143, l.Classifications[j].Scheme, 'BR-CL-13', LineRef(l, i), cvd, i + 1);
     end;
 
-    Code(r, CL_ISO3166, l.OriginCountry, 'BR-CL-15', LineRef(l, i));
-    Code(r, CL_UNTDID5305, l.TaxCategory, 'BR-CL-18', LineRef(l, i));
-    Code(r, CL_ISO6523, l.StandardItemID.Scheme, 'BR-CL-21', LineRef(l, i), ext);
-    Code(r, CL_UNECE_REC20, l.UnitCode, 'BR-CL-23', LineRef(l, i));
-    Code(r, CL_UNECE_REC20, l.BaseQuantityUnit, 'BR-CL-23', LineRef(l, i));
+    Code(r, CL_ISO3166, l.OriginCountry, 'BR-CL-15', LineRef(l, i), '', i + 1);
+    Code(r, CL_UNTDID5305, l.TaxCategory, 'BR-CL-18', LineRef(l, i), '', i + 1);
+    Code(r, CL_ISO6523, l.StandardItemID.Scheme, 'BR-CL-21', LineRef(l, i), ext, i + 1);
+    Code(r, CL_UNECE_REC20, l.UnitCode, 'BR-CL-23', LineRef(l, i), '', i + 1, 'BT-130');
+    Code(r, CL_UNECE_REC20, l.BaseQuantityUnit, 'BR-CL-23', LineRef(l, i), '', i + 1, 'BT-150');
 
     for j := 0 to High(l.AllowancesCharges) do begin
       if l.AllowancesCharges[j].IsCharge then begin
-        Code(r, CL_UNTDID7161, l.AllowancesCharges[j].ReasonCode, 'BR-CL-20', LineRef(l, i));
+        Code(r, CL_UNTDID7161, l.AllowancesCharges[j].ReasonCode, 'BR-CL-20', LineRef(l, i), '', i + 1, 'BT-145');
       end else begin
-        Code(r, CL_UNTDID5189, l.AllowancesCharges[j].ReasonCode, 'BR-CL-19', LineRef(l, i));
+        Code(r, CL_UNTDID5189, l.AllowancesCharges[j].ReasonCode, 'BR-CL-19', LineRef(l, i), '', i + 1, 'BT-140');
       end;
     end;
   end;
@@ -1029,7 +1051,7 @@ begin
   for i := 0 to High(Inv.Lines) do begin
     l := Inv.Lines[i];
     if IsTopLevel(l) and (l.TaxCategory = Cat) and (l.TaxRate.Valid or not l.TaxRate.Present) then begin
-      Req(RateOK(l.TaxRate, RateMode), r, p + '-05', LineRef(l, i));
+      Req(RateOK(l.TaxRate, RateMode), r, p + '-05', LineRef(l, i), i + 1);
     end;
   end;
 
@@ -1142,7 +1164,7 @@ begin
     Req(other = '', r, 'BR-O-11', other);
 
     for i := 0 to High(Inv.Lines) do begin
-      Req(Inv.Lines[i].TaxCategory = 'O', r, 'BR-O-12', LineRef(Inv.Lines[i], i));
+      Req(Inv.Lines[i].TaxCategory = 'O', r, 'BR-O-12', LineRef(Inv.Lines[i], i), i + 1);
     end;
 
     for i := 0 to High(Inv.AllowancesCharges) do begin
@@ -1474,21 +1496,32 @@ begin
     detail := LineRef(l, i) + ': ' + net.ToString + ', expected ' + exp.Rounded(2).ToString;
 
     if official then begin
-      Req(Near(net, exp, slack, false), r, 'PEPPOL-EN16931-R120', detail);
+      Req(Near(net, exp, slack, false), r, 'PEPPOL-EN16931-R120', detail, i + 1);
     end else begin
-      ReqExtra(Near(net, exp, slack, false), r, 'PEPPOL-EN16931-R120', detail);
+      ReqExtra(Near(net, exp, slack, false), r, 'PEPPOL-EN16931-R120', detail, i + 1);
     end;
   end;
 end;
 
+{ an allowance or charge of the document (Line 0) or of a line (1 = the first);
+  Ref: where, for the detail }
 procedure CheckAllowanceChargePeppol(var r: TAbCheckReport; const AC: TEInvoiceAllowanceCharge;
-  const Slack: TAbDecimal; const Ref: string);
+  const Slack: TAbDecimal; const Ref: string; Line: Integer);
+const
+  // amount, base amount, percentage: document allowance, document charge,
+  // line allowance, line charge
+  Terms: array[0..3, 0..2] of string = (('BT-92', 'BT-93', 'BT-94'), ('BT-99', 'BT-100', 'BT-101'),
+    ('BT-136', 'BT-137', 'BT-138'), ('BT-141', 'BT-142', 'BT-143'));
 var
   canCompute: Boolean;
   exp: TAbDecimal;
+  k: Integer;
 begin
-  if AC.Percent.Present then Req(AC.BaseAmount.Present, r, 'PEPPOL-EN16931-R041', Ref);
-  if AC.BaseAmount.Present then Req(AC.Percent.Present, r, 'PEPPOL-EN16931-R042', Ref);
+  k := 0;
+  if AC.IsCharge then k := 1;
+  if Line > 0 then k := k + 2;
+  if AC.Percent.Present then Req(AC.BaseAmount.Present, r, 'PEPPOL-EN16931-R041', Ref, Line, Terms[k, 1]);
+  if AC.BaseAmount.Present then Req(AC.Percent.Present, r, 'PEPPOL-EN16931-R042', Ref, Line, Terms[k, 2]);
 
   canCompute := AC.Percent.Present and AC.BaseAmount.Present and Usable(AC.Percent, r) and
     Usable(AC.BaseAmount, r) and Usable(AC.Amount, r);
@@ -1498,7 +1531,7 @@ begin
 
     if exp.Valid then begin
       Req(Near(AC.Amount, exp, Slack, false), r, 'PEPPOL-EN16931-R040',
-        Ref + 'amount ' + AC.Amount.ToString + ', expected ' + exp.Rounded(2).ToString);
+        Ref + 'amount ' + AC.Amount.ToString + ', expected ' + exp.Rounded(2).ToString, Line, Terms[k, 0]);
     end;
   end;
 end;
@@ -1632,7 +1665,7 @@ begin
   slack := RoundingSlack(Inv);
 
   for i := 0 to High(Inv.AllowancesCharges) do begin
-    CheckAllowanceChargePeppol(r, Inv.AllowancesCharges[i], slack, '');
+    CheckAllowanceChargePeppol(r, Inv.AllowancesCharges[i], slack, '', 0);
   end;
 
   for i := 0 to High(Inv.Lines) do begin
@@ -1640,19 +1673,19 @@ begin
     if not IsTopLevel(l) then continue;
 
     for j := 0 to High(l.AllowancesCharges) do begin
-      CheckAllowanceChargePeppol(r, l.AllowancesCharges[j], slack, LineRef(l, i) + ': ');
+      CheckAllowanceChargePeppol(r, l.AllowancesCharges[j], slack, LineRef(l, i) + ': ', i + 1);
     end;
 
     if IsISODate(l.PeriodStart) and IsISODate(Inv.PeriodStart) then begin
-      Req(not DateBefore(l.PeriodStart, Inv.PeriodStart), r, 'PEPPOL-EN16931-R110', LineRef(l, i));
+      Req(not DateBefore(l.PeriodStart, Inv.PeriodStart), r, 'PEPPOL-EN16931-R110', LineRef(l, i), i + 1);
     end;
 
     if IsISODate(l.PeriodEnd) and IsISODate(Inv.PeriodEnd) then begin
-      Req(not DateBefore(Inv.PeriodEnd, l.PeriodEnd), r, 'PEPPOL-EN16931-R111', LineRef(l, i));
+      Req(not DateBefore(Inv.PeriodEnd, l.PeriodEnd), r, 'PEPPOL-EN16931-R111', LineRef(l, i), i + 1);
     end;
 
     if l.BaseQuantity.Present and l.BaseQuantity.Valid then begin
-      Req(l.BaseQuantity.Sign > 0, r, 'PEPPOL-EN16931-R121', LineRef(l, i));
+      Req(l.BaseQuantity.Sign > 0, r, 'PEPPOL-EN16931-R121', LineRef(l, i), i + 1);
     end;
   end;
 end;

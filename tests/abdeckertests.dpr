@@ -3599,6 +3599,98 @@ end;
 
 { InvoiceToJson: reduced view, empty fields left out, numbers as in the
   invoice, valid JSON, array positions kept }
+{ the list as 'a b c' }
+function Joined(const l: TAbStrings): string;
+var
+  i: Integer;
+begin
+  result := '';
+  for i := 0 to High(l) do begin
+    if i > 0 then result := result + ' ';
+    result := result + l[i];
+  end;
+end;
+
+{ the first message with Code; Default() if none }
+function MsgOf(const Msgs: TAbMessages; const Code: string): TAbMessage;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Msgs) do begin
+    if Msgs[i].Code = Code then exit(Msgs[i]);
+  end;
+  result := Default(TAbMessage);
+end;
+
+{ messages with business terms and fields of the invoice format (A11) }
+procedure TestFieldPaths;
+const
+  Base = '{"number": "1", "issueDate": "2026-11-14", "paymentTerms": "Sofort", "seller": {"name": "S", ' +
+    '"vatId": "DE123456788", "iban": "DE02120300000000202051"%s}, "buyer": {"name": "B"%s}, "lines": [%s]%s}';
+  Line1 = '{"name": "A", "quantity": 1, "unit": "piece", "price": 10, "vat": 19}';
+var
+  inv: TEInvoice;
+  msgs: TAbMessages;
+  rep: TAbCheckReport;
+  xml: TBytes;
+  r: TAbResult;
+  m: TAbMessage;
+  s: string;
+begin
+  Writeln('Befunde mit Feldbezug');
+
+  // the table of data/fields.txt
+  Check(Joined(FieldsOfPath('lines[3].vat')) = 'BT-152', 'Felder: lines[3].vat', Joined(FieldsOfPath('lines[3].vat')));
+  Check(Joined(FieldsOfPath('seller.electronicAddress.id')) = 'BT-34', 'Felder: kürzerer Pfad');
+  Check(Joined(FieldsOfPath('lines')) = 'BG-25', 'Felder: Liste ohne []');
+  Check(Joined(FieldsOfPath('cashDiscount.days')) = '', 'Felder: ohne eigenen Begriff');
+  Check(Joined(FieldsOfPath('nothing')) = '', 'Felder: unbekannt');
+  Check((LineOfPath('lines[3].vat') = 3) and (LineOfPath('lines') = 0) and (LineOfPath('vat[0].rate') = 0),
+    'Felder: Position aus dem Pfad');
+  Check(Joined(PathsOfFields(SplitTerms('BT-152, BT-151'), 2)) = 'lines[2].vat vatMode', 'Pfade: in Position 2',
+    Joined(PathsOfFields(SplitTerms('BT-152, BT-151'), 2)));
+  Check(Joined(PathsOfFields(SplitTerms('BT-152'), 0)) = 'lines', 'Pfade: Position unbekannt');
+  Check(Joined(PathsOfFields(SplitTerms('BT-34-1'), 0)) = 'seller.electronicAddress', 'Pfade: Teil zum Begriff');
+  Check(Joined(PathsOfFields(SplitTerms('BT-113'), 0)) = 'paidBy totals.prepaid', 'Pfade: mehrere Felder',
+    Joined(PathsOfFields(SplitTerms('BT-113'), 0)));
+  Check(Joined(PathsOfFields(SplitTerms('BT-131, BT-29-1'), 0)) = 'seller.id', 'Pfade: berechnet ohne Feld',
+    Joined(PathsOfFields(SplitTerms('BT-131, BT-29-1'), 0)));
+
+  // format errors: path, line and business terms of the field
+  r := FromJson(Format(Base, ['', '', Line1 + ', {"name": "B", "quantity": 1, "unit": "piece", "price": 5}', '']),
+    inv, msgs);
+  m := MsgOf(msgs, 'JSON-MISSING');
+  Check((r = abInvalidData) and (Joined(m.Paths) = 'lines[2].vat') and (m.Line = 2) and (Joined(m.Fields) = 'BT-152'),
+    'Formatfehler: Pfad, Position, Begriff', MsgTexts(msgs));
+  r := FromJson(Format(Base, [', "electronicAddress": {"scheme": "0204"}', '', Line1, '']), inv, msgs);
+  m := MsgOf(msgs, 'JSON-MISSING');
+  Check((r = abInvalidData) and (Joined(m.Paths) = 'seller.electronicAddress.id') and (Joined(m.Fields) = 'BT-34'),
+    'Formatfehler: Teil eines Felds', MsgTexts(msgs));
+
+  // findings: the terms of the rule, narrowed where the check knows better
+  r := FromJson(Format(Base, ['', ', "country": "XX"', '{"name": "A", "quantity": 1, "unit": "QQQ", "price": 10, ' +
+    '"vat": 19}', ', "profile": "xrechnung"']), inv, msgs);
+  Check(r = abOK, 'Befunde: gelesen', MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  m := MsgOf(rep.Messages, 'BR-CL-14');
+  Check((Joined(m.Fields) = 'BT-55') and (Length(m.Paths) = 0), 'Befunde: Land des Käufers, ohne Pfad vor AddJsonPaths',
+    Joined(m.Fields));
+  m := MsgOf(rep.Messages, 'BR-CL-23');
+  Check((Joined(m.Fields) = 'BT-130') and (m.Line = 1), 'Befunde: Einheit in Position 1', Joined(m.Fields));
+  TAbdecker.AddJsonPaths(rep.Messages);
+  Check(Joined(MsgOf(rep.Messages, 'BR-CL-14').Paths) = 'buyer.country', 'Befunde: Pfad buyer.country');
+  Check(Joined(MsgOf(rep.Messages, 'BR-CL-23').Paths) = 'lines[1].unit', 'Befunde: Pfad lines[1].unit');
+  Check(Joined(MsgOf(rep.Messages, 'BR-DE-15').Paths) = 'buyerReference', 'Befunde: Pfad buyerReference');
+  Check(Joined(MsgOf(rep.Messages, 'BR-DE-2').Paths) = 'seller.contact', 'Befunde: Pfad seller.contact');
+  Check(TAbdecker.MessageFields(MsgOf(rep.Messages, 'BR-CL-14')) = 'BT-55', 'Befunde: MessageFields');
+
+  // JSON: detail, fields, paths
+  s := TAbdecker.MessagesToJson(abOK, rep.Messages);
+  Check((Pos('"code": "BR-CL-23", "origin": "official", "group": "form", "text": "Unit of measure code is not in ' +
+    'the code list (UN/ECE Rec. 20/21). [line 1: QQQ]", "detail": "line 1: QQQ", "fields": ["BT-130"], ' +
+    '"paths": ["lines[1].unit"]}', s) > 0), 'Befunde: JSON', s);
+end;
+
 procedure TestInvoiceJson;
 var
   inv: TEInvoice;
@@ -3880,6 +3972,7 @@ begin
     TestTemplates;
     TestWriter;
     TestCreate;
+    TestFieldPaths;
     TestInvoiceJson;
     TestMarks;
     RunCorpus(UpdateMode);

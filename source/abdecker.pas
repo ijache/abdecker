@@ -121,6 +121,18 @@ type
       (TAbCheckReport.ToAuthority): the finding counts one level lower, see
       Level. Severity stays as the rule set says. }
     Relaxed: Boolean;
+    { The business terms the message is about, e.g. 'BT-31', the one to
+      correct first. Findings: those of the rule (data/rules.txt), or the one
+      concerned where the check knows it (the seller's country, not the
+      buyer's). Format errors of InvoiceFromJson: those of the field. Empty if
+      unknown. }
+    Fields: TAbStrings;
+    { the invoice line the message is about: 1 = TEInvoice.Lines[0]; 0 = none }
+    Line: Integer;
+    { Where in the invoice format of abdecker (JSON), e.g. 'lines[2].vat'
+      (counted from 1, like the line numbers): format errors of InvoiceFromJson, and findings after
+      AddJsonPaths. Empty = none. }
+    Paths: TAbStrings;
     { the severity for the recipient: Severity, one level lower if Relaxed }
     function Level: TAbSeverity;
   end;
@@ -715,10 +727,17 @@ type
       breakdown, totals, rounding). Errors of the format (JSON syntax,
       unknown or duplicate fields, wrong types, unusable numbers or dates,
       unknown placeholders, given totals that differ ...) give abInvalidData,
-      each message with line and column. Whether the invoice is complete is
-      up to the check (WriteCII). }
+      each message with line and column, its path (TAbMessage.Paths) and the
+      business terms of the field. Whether the invoice is complete is up to
+      the check (WriteCII). }
     class function InvoiceFromJson(const Json: TBytes; const Options: TAbJsonOptions;
       out Inv: TEInvoice; out Msgs: TAbMessages): TAbResult; static;
+    { For an invoice from InvoiceFromJson: the fields of the format that the
+      findings are about (TAbMessage.Paths, from Fields and Line through
+      data/fields.txt), e.g. 'lines[2].vat' for BT-152 in line 2. A message
+      that has paths keeps them; terms without a field of their own (BT-131,
+      calculated by abdecker) give none. }
+    class procedure AddJsonPaths(var Msgs: TAbMessages); static;
     { Placeholder values from a JSON object ('name=value' for TAbJsonOptions.Vars):
       only the strings and numbers at the top level, everything else is
       ignored. abInvalidData if the JSON is broken or not an object. }
@@ -826,7 +845,8 @@ type
     { What a message is about: one of AbGroups. Codes without a text of their
       own: 'file' for messages of reading the file, else 'form'. }
     class function MessageGroup(const m: TAbMessage): string; static;
-    { The business terms of a rule, e.g. 'BT-1'; '' = none. }
+    { The business terms of a message (TAbMessage.Fields; if empty, those
+      of its rule), e.g. 'BT-40, BT-55'; '' = none. }
     class function MessageFields(const m: TAbMessage): string; static;
     { Where in the invoice, from TAbMessage.Detail; in German with German
       words and decimal commas, e.g. 'Position 2: 99,50; erwartet 100,00'. }
@@ -2338,8 +2358,26 @@ var
   i: Integer;
 begin
   result := '';
+
+  if Length(m.Fields) > 0 then begin
+    for i := 0 to High(m.Fields) do begin
+      if i > 0 then result := result + ', ';
+      result := result + m.Fields[i];
+    end;
+    exit;
+  end;
+
   i := CodeTextIndex(m.Code);
   if i >= 0 then result := CodeTexts[i].Fields;
+end;
+
+class procedure TAbdecker.AddJsonPaths(var Msgs: TAbMessages);
+var
+  i: Integer;
+begin
+  for i := 0 to High(Msgs) do begin
+    if Length(Msgs[i].Paths) = 0 then Msgs[i].Paths := PathsOfFields(Msgs[i].Fields, Msgs[i].Line);
+  end;
 end;
 
 { a number like 12.50 or -3.5 in a detail, maybe followed by , ; : % ) }

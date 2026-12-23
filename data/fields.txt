@@ -1,0 +1,100 @@
+# Fields of the invoice format (docs/invoice-json) and their business terms:
+# path <TAB> fields [<TAB> text for the documentation]
+#
+# Path: as in the format errors, without the index: lines[].vat for lines[2].vat.
+# A path not listed belongs to the next shorter one (seller.electronicAddress.id
+# to seller.electronicAddress), an array without [] to its elements (lines to
+# lines[]).
+# Fields: the business terms (BT, BG of EN 16931) the field gives, separated by
+# ", "; '-' = none of its own. The terms of the findings (data/rules.txt) lead
+# back to the paths: a finding about BT-152 in line 2 is about lines[2].vat. A
+# part not listed belongs to its term: BT-34-1 (the scheme) to BT-34.
+# Text: what docs/invoice-json/fields.md says in its column BT/BG, if not the
+# fields (e.g. "in BT-20" for a part of a field).
+#
+# tools/gen-data.py builds a table of it (source/abdecker.texts.pas) and writes
+# the column BT/BG of docs/invoice-json/fields.md; every field of a table there
+# must be listed here. tests/schema.py checks that every field of the format is.
+# Edit this file, then run: python tools/gen-data.py
+
+profile	BT-24
+type	BT-3
+number	BT-1
+issueDate	BT-2
+currency	BT-5
+buyerReference	BT-10
+orderReference	BT-13
+period	BG-14
+period.start	BT-73
+period.end	BT-74
+deliveryDate	BT-72
+precedingInvoice	BG-3
+precedingInvoice.number	BT-25
+precedingInvoice.issueDate	BT-26
+note	BT-22
+
+dueDate	BT-9
+paymentTerms	BT-20
+cashDiscount	-	in BT-20
+cashDiscount.days	-	in BT-20
+cashDiscount.percent	-	in BT-20
+paidBy	BT-81, BT-113
+cardNumber	BT-87
+
+seller	BG-4, BG-5
+seller.name	BT-27
+seller.street	BT-35
+seller.line2	BT-36
+seller.postcode	BT-38
+seller.city	BT-37
+seller.country	BT-40
+seller.vatId	BT-31
+seller.taxNumber	BT-32
+seller.id	BT-29
+seller.legalInfo	BT-33
+seller.contact	BG-6
+seller.contact.name	BT-41
+seller.contact.phone	BT-42
+seller.contact.email	BT-43
+seller.electronicAddress	BT-34
+seller.iban	BT-84
+seller.bic	BT-86
+seller.accountName	BT-85
+
+buyer	BG-7, BG-8
+buyer.name	BT-44
+buyer.street	BT-50
+buyer.line2	BT-51
+buyer.postcode	BT-53
+buyer.city	BT-52
+buyer.country	BT-55
+buyer.vatId	BT-48
+buyer.electronicAddress	BT-49
+
+vatMode	BT-151, BT-118
+
+lines[]	BG-25
+lines[].name	BT-153
+lines[].description	BT-154
+lines[].itemNumber	BT-155
+lines[].quantity	BT-129
+lines[].unit	BT-130
+lines[].price	BT-146
+lines[].vat	BT-152
+
+attachments[]	BG-24
+attachments[].file	BT-125
+attachments[].name	BT-125
+attachments[].content	BT-125
+attachments[].description	BT-123
+
+vat[]	-
+vat[].rate	BT-119
+vat[].vat	BT-117
+
+totals	BG-22
+totals.net	BT-109
+totals.vat	BT-110
+totals.gross	BT-112
+totals.prepaid	BT-113
+totals.due	BT-115

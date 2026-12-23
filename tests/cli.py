@@ -30,7 +30,7 @@ GOLDEN = os.path.join(ROOT, 'tests', 'golden', 'cli.txt')
 ACTUAL = os.path.join(ROOT, 'tests', 'golden', 'cli.actual.txt')
 OUT = '$OUT'  # replaced by a temporary folder at run time
 MAX_LINES = 40
-MAX_WIDTH = 300
+MAX_WIDTH = 400
 
 C = 'testdata/external/corpus/corpus-master'
 FX = C + '/XML-Rechnung/FX/EN16931_Einfach.pdf'               # Factur-X PDF

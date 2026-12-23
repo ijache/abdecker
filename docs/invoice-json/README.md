@@ -191,10 +191,29 @@ Creating runs in two stages:
    and the findings in the header `X-Abdecker-Messages`
 
    ```text
-   [Error] BR-DE-15: XRechnung: buyer reference (BT-10, Leitweg-ID) is missing.
+   [Error] BR-DE-15: XRechnung: buyer reference (BT-10, Leitweg-ID) is missing. (JSON: buyerReference)
    Saved as invoice.xml
    Check: 1 error(s), 0 warning(s)
    ```
+
+   In brackets the fields of the format the finding is about, from its business terms
+   (BT-10 is `buyerReference`, see the column BT/BG in [fields.md](fields.md)). Terms
+   that abdecker calculates itself, such as the line amount (BT-131), have no field.
+
+In the JSON of the server (body of 422, header `X-Abdecker-Messages`) every message
+carries, where known, `fields` (the business terms) and `paths` (the fields of the
+format), findings also `detail` (where, or which values):
+
+```json
+{"severity": "error", "level": "error", "code": "JSON-MISSING", "origin": "file", "group": "file",
+ "text": "line 9, column 5: lines[1].vat: required", "fields": ["BT-152"], "paths": ["lines[1].vat"]}
+{"severity": "error", "level": "error", "code": "BR-CL-23", "origin": "official", "group": "form",
+ "text": "Unit of measure code is not in the code list (UN/ECE Rec. 20/21). [line 1: QQQ]",
+ "detail": "line 1: QQQ", "fields": ["BT-130"], "paths": ["lines[1].unit"]}
+```
+
+Lines count from 1, as abdecker numbers them. The table behind it is
+[data/fields.txt](../../data/fields.txt).
 
 The codes of the first stage:
 

@@ -163,6 +163,19 @@ end;
 
 { ---- reader ---- }
 
+{ the last message is about the field Path: its path, line and business terms }
+procedure SetPath(var Msgs: TAbMessages; const Path: string);
+var
+  m: Integer;
+begin
+  if Path = '' then exit;
+  m := High(Msgs);
+  SetLength(Msgs[m].Paths, 1);
+  Msgs[m].Paths[0] := Path;
+  Msgs[m].Line := LineOfPath(Path);
+  Msgs[m].Fields := FieldsOfPath(Path);
+end;
+
 procedure TFormatReader.Err(n: Integer; const Code, Path, Text: string);
 var
   where: string;
@@ -175,6 +188,7 @@ begin
 
   if Path <> '' then where := where + Path + ': ';
   AddMsg(Msgs, abError, Code, where + Text);
+  SetPath(Msgs, Path);
   Failed := true;
 end;
 
@@ -183,6 +197,7 @@ procedure TFormatReader.ErrName(n: Integer; const Code, Path, Text: string);
 begin
   AddMsg(Msgs, abError, Code, Format('line %d, column %d: %s: %s', [Doc.Nodes[n].NameLine, Doc.Nodes[n].NameCol,
     Path, Text]));
+  SetPath(Msgs, Path);
   Failed := true;
 end;
 
@@ -765,6 +780,7 @@ begin
 
   AddMsg(r.Msgs, abInfo, 'JSON-VAT', Format('%s: %s taken as given, %s calculated',
     [Path, Given.ToString, Tax.TaxAmount.ToString]));
+  SetPath(r.Msgs, Path);
   Tax.TaxAmount := Given;
 end;
 
