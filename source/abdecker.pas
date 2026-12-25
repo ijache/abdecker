@@ -751,7 +751,8 @@ type
       unknown placeholders, given totals that differ ...) give abInvalidData,
       each message with line and column, its path (TAbMessage.Paths) and the
       business terms of the field. Whether the invoice is complete is up to
-      the check (WriteCII). }
+      the check (WriteCII): a missing field is no format error (a line
+      without quantity: BR-22), only what the format cannot do without. }
     class function InvoiceFromJson(const Json: TBytes; const Options: TAbJsonOptions;
       out Inv: TEInvoice; out Msgs: TAbMessages): TAbResult; static;
     { For an invoice from InvoiceFromJson: the fields of the format that the

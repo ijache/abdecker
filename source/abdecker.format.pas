@@ -414,6 +414,12 @@ begin
   end;
 end;
 
+{ a number that is missing counts as 0 in a calculation }
+function PresentOrZero(const d: TAbDecimal): TAbDecimal;
+begin
+  if d.Present then result := d else result := TAbDecimal.FromInt(0);
+end;
+
 { a required member; reports it if absent }
 function TFormatReader.Need(p: Integer; const Path, Name: string): Boolean;
 begin
@@ -540,15 +546,14 @@ begin
       l.ItemDescription := r.Str(p, path, 'description');
       l.SellerItemID := r.Str(p, path, 'itemNumber');
       l.UnitCode := UnitCode(r.Str(p, path, 'unit'));
-      r.Need(p, path, 'quantity');
-      r.Need(p, path, 'price');
+      // Quantity, price and rate missing: an incomplete invoice, not a format error. The
+      // check reports them (BR-22, BR-26, BR-S-05), as a missing buyer name (BR-07)
       l.Quantity := r.Num(p, path, 'quantity');
       l.NetPrice := r.Num(p, path, 'price');
 
       case Mode of
         vmStandard:
           begin
-            r.Need(p, path, 'vat');
             l.TaxCategory := 'S';
             l.TaxRate := r.Num(p, path, 'vat');
           end;
@@ -566,9 +571,9 @@ begin
         r.ErrName(r.Doc.Member(p, 'vat'), 'JSON-FIELD', path + '.vat', 'not allowed with this vatMode (abdecker sets it)');
       end;
 
-      if l.Quantity.Present and l.NetPrice.Present then begin
-        l.NetAmount := Amount2(l.Quantity.Mul(l.NetPrice));
-      end;
+      // calculated as with 0 for what is missing: the check then reports only what is
+      // missing, not the amounts that follow from it (BR-24, BR-45)
+      l.NetAmount := Amount2(PresentOrZero(l.Quantity).Mul(PresentOrZero(l.NetPrice)));
 
       SetLength(Inv.Lines, Length(Inv.Lines) + 1);
       Inv.Lines[High(Inv.Lines)] := l;

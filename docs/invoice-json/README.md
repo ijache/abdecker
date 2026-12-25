@@ -172,14 +172,21 @@ JSON.
 
 Creating runs in two stages:
 
-1. **Read the format.** Errors in the JSON itself prevent the invoice. abdecker reports all
-   of them at once, not just the first, each with line, column and path of the field:
+1. **Read the format.** Errors in the JSON itself prevent the invoice: what cannot become
+   an invoice at all (broken JSON, unknown fields, wrong types, values that are no number
+   or date). abdecker reports all of them at once, not just the first, each with line,
+   column and path of the field:
 
    ```text
    [Error] JSON-FIELD: line 3, column 3: isueDate: unknown field
    [Error] JSON-VALUE: line 9, column 39: lines[1].quantity: "1,5" is not a number (digits with "." as decimal point)
-   [Error] JSON-MISSING: line 9, column 5: lines[1].vat: required
+   [Error] JSON-VALUE: line 4, column 14: dueDate: "2026-13-01" is not a date (YYYY-MM-DD)
    ```
+
+   A field that is missing is no error of the format but of the invoice: the check
+   reports it (a line without quantity: BR-22, without the buyer's name: BR-07). Only
+   what the format cannot do without is required here, such as the objects `seller`,
+   `buyer` and `lines`
 
    `create` then ends with exit code 1 and no output file; the server answers with 422
 
@@ -205,8 +212,9 @@ carries, where known, `fields` (the business terms) and `paths` (the fields of t
 format), findings also `detail` (where, or which values):
 
 ```json
-{"severity": "error", "level": "error", "code": "JSON-MISSING", "origin": "file", "group": "file",
- "text": "line 9, column 5: lines[1].vat: required", "fields": ["BT-152"], "paths": ["lines[1].vat"]}
+{"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file",
+ "text": "line 9, column 39: lines[1].quantity: \"1,5\" is not a number (digits with \".\" as decimal point)",
+ "fields": ["BT-129"], "paths": ["lines[1].quantity"]}
 {"severity": "error", "level": "error", "code": "BR-CL-23", "origin": "official", "group": "form",
  "text": "Unit of measure code is not in the code list (UN/ECE Rec. 20/21). [line 1: QQQ]",
  "detail": "line 1: QQQ", "fields": ["BT-130"], "paths": ["lines[1].unit"]}
@@ -223,7 +231,7 @@ The codes of the first stage:
 | `JSON-TYPE` | wrong type, e.g. a number where a string must be |
 | `JSON-FIELD` | unknown field, or a field not allowed in this case (`vat` with reverse charge) |
 | `JSON-DUPLICATE` | field given twice |
-| `JSON-MISSING` | mandatory field missing |
+| `JSON-MISSING` | a field the format cannot do without is missing (`seller`, `buyer`, `lines`, `scheme` and `id` of an address ...); missing contents of the invoice are for the check |
 | `JSON-VALUE` | invalid value: not a number, not a date, unknown value for `profile`, `type`, `vatMode` |
 | `JSON-PLACEHOLDER` | placeholder without a value, or `{{` without `}}` |
 | `JSON-ATTACHMENT` | attachment unreadable, empty, duplicate, or file type not allowed |

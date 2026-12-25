@@ -639,7 +639,6 @@ body:
       {"severity": "error", "level": "error", "code": "JSON-FIELD", "origin": "file", "group": "file", "text": "line 3, column 3: isueDate: unknown field", "paths": ["isueDate"]},
       {"severity": "error", "level": "error", "code": "JSON-PLACEHOLDER", "origin": "file", "group": "file", "text": "line 5, column 11: note: unknown placeholder {{unknown}}", "fields": ["BT-22"], "paths": ["note"]},
       {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 9, column 39: lines[1].quantity: \"1,5\" is not a number (digits with \".\" as decimal point)", "fields": ["BT-129"], "paths": ["lines[1].quantity"]},
-      {"severity": "error", "level": "error", "code": "JSON-MISSING", "origin": "file", "group": "file", "text": "line 9, column 5: lines[1].vat: required", "fields": ["BT-152"], "paths": ["lines[1].vat"]},
       {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 4, column 14: dueDate: \"2026-13-01\" is not a date (YYYY-MM-DD)", "fields": ["BT-9"], "paths": ["dueDate"]}
     ]
   }

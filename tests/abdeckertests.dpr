@@ -3434,7 +3434,7 @@ begin
     (Pos('JSON-VALUE line 3, column 14: dueDate: "2026-13-01" is not a date', s) > 0) and
     (Pos('JSON-TYPE line 4, column 22: seller.name: a string expected', s) > 0) and
     (Pos('lines[1].quantity: "1,5" is not a number', s) > 0) and (Pos('lines[1].price: "1e3"', s) > 0) and
-    (Pos('JSON-MISSING line 6, column 13: lines[1].vat: required', s) > 0), 'Erstellen: alle Fehler mit Position', s);
+    (Pos('lines[1].vat', s) = 0), 'Erstellen: alle Fehler mit Position', s);
   r := FromJson('{"lines": [}', inv, msgs);
   Check((r = abInvalidData) and HasMsg(msgs, 'JSON-SYNTAX') and (Length(inv.Lines) = 0), 'Erstellen: kaputtes JSON',
     MsgTexts(msgs));
@@ -3657,15 +3657,28 @@ begin
     Joined(PathsOfFields(SplitTerms('BT-131, BT-29-1'), 0)));
 
   // format errors: path, line and business terms of the field
-  r := FromJson(Format(Base, ['', '', Line1 + ', {"name": "B", "quantity": 1, "unit": "piece", "price": 5}', '']),
-    inv, msgs);
-  m := MsgOf(msgs, 'JSON-MISSING');
+  r := FromJson(Format(Base, ['', '', Line1 + ', {"name": "B", "quantity": 1, "unit": "piece", "price": 5, ' +
+    '"vat": "x"}', '']), inv, msgs);
+  m := MsgOf(msgs, 'JSON-VALUE');
   Check((r = abInvalidData) and (Joined(m.Paths) = 'lines[2].vat') and (m.Line = 2) and (Joined(m.Fields) = 'BT-152'),
     'Formatfehler: Pfad, Position, Begriff', MsgTexts(msgs));
   r := FromJson(Format(Base, [', "electronicAddress": {"scheme": "0204"}', '', Line1, '']), inv, msgs);
   m := MsgOf(msgs, 'JSON-MISSING');
   Check((r = abInvalidData) and (Joined(m.Paths) = 'seller.electronicAddress.id') and (Joined(m.Fields) = 'BT-34'),
     'Formatfehler: Teil eines Felds', MsgTexts(msgs));
+
+  // quantity, price and rate missing: no format error, the check reports them at their
+  // fields, not the amounts that follow (BR-24, BR-45)
+  r := FromJson(Format(Base, ['', '', '{"name": "A", "unit": "piece"}, ' + Line1, '']), inv, msgs);
+  Check((r = abOK) and (Length(inv.Lines) = 2) and (inv.Lines[0].NetAmount.ToString = '0.00'),
+    'Formatfehler: Position ohne Menge, Preis, Satz gelesen', MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  TAbdecker.AddJsonPaths(rep.Messages);
+  Check((Joined(MsgOf(rep.Messages, 'BR-22').Paths) = 'lines[1].quantity') and
+    (Joined(MsgOf(rep.Messages, 'BR-26').Paths) = 'lines[1].price') and
+    (Pos('lines[1].vat', Joined(MsgOf(rep.Messages, 'BR-S-05').Paths)) > 0) and
+    not HasMsg(rep.Messages, 'BR-24') and not HasMsg(rep.Messages, 'BR-45'),
+    'Formatfehler: fehlende Angaben der Position in der Prüfung', MsgCodes(rep.Messages));
 
   // findings: the terms of the rule, narrowed where the check knows better
   r := FromJson(Format(Base, ['', ', "country": "XX"', '{"name": "A", "quantity": 1, "unit": "QQQ", "price": 10, ' +

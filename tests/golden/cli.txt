@@ -1504,7 +1504,6 @@ stderr:
     [Error] JSON-FIELD: line 3, column 3: isueDate: unknown field
     [Error] JSON-PLACEHOLDER: line 5, column 11: note: unknown placeholder {{unknown}}
     [Error] JSON-VALUE: line 9, column 39: lines[1].quantity: "1,5" is not a number (digits with "." as decimal point)
-    [Error] JSON-MISSING: line 9, column 5: lines[1].vat: required
     [Error] JSON-VALUE: line 4, column 14: dueDate: "2026-13-01" is not a date (YYYY-MM-DD)
   Invalid invoice data
 == create check errors
