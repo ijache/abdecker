@@ -9,7 +9,10 @@ unit abdecker.format;
   Reading (JSON -> model, for creating): placeholders, mapping, defaults and
   calculation. Errors of the format are collected (all of them, not only the
   first), each with line, column and the path of the field, e.g.
-  'line 12, column 40: lines[2].price: "9,50" is not a number'.
+  'line 12, column 40: lines[2].price: "9,50" is not a number'. Such a value
+  that is no number or no date does not stop reading: the model is made
+  without it, so the check can report the rest at once; not to be issued
+  (ErrValue).
 
   Writing (model -> JSON, for further processing): a reduced, flat view of
   any invoice. Field names as in the format where the meaning is the same,
@@ -83,6 +86,7 @@ type
     BaseDir: string;
     procedure Err(n: Integer; const Code, Path, Text: string);
     procedure ErrName(n: Integer; const Code, Path, Text: string);
+    procedure ErrValue(n: Integer; const Code, Path, Text: string);
     function Sub(const Path, Name: string): string;
     procedure CheckFields(n: Integer; const Path: string; const Allowed: array of string);
     function Obj(p: Integer; const Path, Name: string; const Allowed: array of string): Integer;
@@ -190,6 +194,18 @@ begin
   AddMsg(Msgs, abError, Code, where + Text);
   SetPath(Msgs, Path);
   Failed := true;
+end;
+
+{ an unusable value (no number, no date): an error like Err, but reading goes on without
+  the value, as if it were missing. So the check can report what else is wrong, all at
+  once (IJ, 2026-12-26); the caller writes nothing (abdecker create) }
+procedure TFormatReader.ErrValue(n: Integer; const Code, Path, Text: string);
+var
+  failed0: Boolean;
+begin
+  failed0 := Failed;
+  Err(n, Code, Path, Text);
+  Failed := failed0;
 end;
 
 { an error about the member name of N (unknown, duplicate): at the name }
@@ -398,7 +414,7 @@ begin
   result := TAbDecimal.Parse(s);
 
   if not result.Present or not result.Valid then begin
-    Err(n, 'JSON-VALUE', Sub(Path, Name), Format('"%s" is not a number (digits with "." as decimal point)', [s]));
+    ErrValue(n, 'JSON-VALUE', Sub(Path, Name), Format('"%s" is not a number (digits with "." as decimal point)', [s]));
     result := Default(TAbDecimal);
   end;
 end;
@@ -410,14 +426,15 @@ begin
   result := Str(p, Path, Name);
 
   if (result <> '') and not ParseDate(result, d) then begin
-    Err(Doc.Member(p, Name), 'JSON-VALUE', Sub(Path, Name), Format('"%s" is not a date (YYYY-MM-DD)', [result]));
+    ErrValue(Doc.Member(p, Name), 'JSON-VALUE', Sub(Path, Name), Format('"%s" is not a date (YYYY-MM-DD)', [result]));
+    result := '';
   end;
 end;
 
-{ a number that is missing counts as 0 in a calculation }
-function PresentOrZero(const d: TAbDecimal): TAbDecimal;
+{ a number that is missing counts as Fallback in a calculation }
+function PresentOr(const d: TAbDecimal; Fallback: Integer): TAbDecimal;
 begin
-  if d.Present then result := d else result := TAbDecimal.FromInt(0);
+  if d.Present then result := d else result := TAbDecimal.FromInt(Fallback);
 end;
 
 { a required member; reports it if absent }
@@ -571,9 +588,10 @@ begin
         r.ErrName(r.Doc.Member(p, 'vat'), 'JSON-FIELD', path + '.vat', 'not allowed with this vatMode (abdecker sets it)');
       end;
 
-      // calculated as with 0 for what is missing: the check then reports only what is
-      // missing, not the amounts that follow from it (BR-24, BR-45)
-      l.NetAmount := Amount2(PresentOrZero(l.Quantity).Mul(PresentOrZero(l.NetPrice)));
+      // calculated as the check assumes for what is missing (a quantity of 1, as
+      // PEPPOL-EN16931-R120 does; no price: 0): the check then reports only what is
+      // missing, not the amounts that follow from it (BR-24, BR-45, R120)
+      l.NetAmount := Amount2(PresentOr(l.Quantity, 1).Mul(PresentOr(l.NetPrice, 0)));
 
       SetLength(Inv.Lines, Length(Inv.Lines) + 1);
       Inv.Lines[High(Inv.Lines)] := l;

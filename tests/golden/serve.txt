@@ -648,6 +648,19 @@ content-type: application/xml
 x-abdecker-messages: {"result": "ok","messages": [{"severity": "error", "level": "error", "code": "BR-02", "origin": "official", "group": "tax", "text": "Invoice number (BT-1) is missing.", "fields": ["BT-1"], "paths": ["number"]}]}
 body:
   <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
+== POST /create value errors
+status: 422 Unprocessable Content
+content-type: application/json; charset=utf-8
+body:
+  {
+    "result": "invalid-data",
+    "messages": [
+      {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 12, column 39: lines[1].quantity: \"1,5\" is not a number (digits with \".\" as decimal point)", "fields": ["BT-129"], "paths": ["lines[1].quantity"]},
+      {"severity": "error", "level": "error", "code": "JSON-VALUE", "origin": "file", "group": "file", "text": "line 4, column 14: dueDate: \"2026-13-01\" is not a date (YYYY-MM-DD)", "fields": ["BT-9"], "paths": ["dueDate"]},
+      {"severity": "error", "level": "error", "code": "BR-07", "origin": "official", "group": "tax", "text": "Buyer name (BT-44) is missing.", "fields": ["BT-44"], "paths": ["buyer.name"]},
+      {"severity": "error", "level": "error", "code": "BR-22", "origin": "official", "group": "tax", "text": "Invoiced quantity (BT-129) is missing. [line 1]", "detail": "line 1", "fields": ["BT-129"], "paths": ["lines[1].quantity"]}
+    ]
+  }
 == POST /create?lang=de check errors
 status: 200 OK
 content-type: application/xml

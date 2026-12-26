@@ -557,6 +557,18 @@ begin
   Resp.Body := Utf8(TAbdecker.AttachmentsToJson('', r, files, msgs, content = '1', ReqLang(Req)));
 end;
 
+{ an error among the messages of reading with abOK: a value that is no number or date }
+function HasReadError(const Msgs: TAbMessages): Boolean;
+var
+  i: Integer;
+begin
+  result := false;
+
+  for i := 0 to High(Msgs) do begin
+    if Msgs[i].Severity = abError then exit(true);
+  end;
+end;
+
 { Body: the invoice in the own JSON format; every query parameter is a
   placeholder value, except today=2026-11-14: the date of today for all
   built-in placeholders, instead of the date of the server, and lang=de|en
@@ -599,6 +611,14 @@ begin
   // the infos of reading first (e.g. a VAT amount taken as given)
   r := TAbdecker.WriteCII(inv, xml, rep);
   TAbdecker.AddJsonPaths(rep.Messages);
+
+  // a value that is no number or date: 422 as with any error of the format, but with the
+  // findings of the check, so that everything comes at once
+  if (r = abOK) and HasReadError(msgs) then begin
+    LibError(abInvalidData, Concat(msgs, rep.Messages), Resp, ReqLang(Req));
+    exit;
+  end;
+
   FileResult(r, Concat(msgs, rep.Messages), xml, ContentXml, Resp, ReqLang(Req));
 end;
 

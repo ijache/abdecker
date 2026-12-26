@@ -240,6 +240,7 @@ CASES = [
     ('create --vars not JSON', ['create', TPL + '/minimal.json', '--vars', TEXT], None, []),
     ('create format errors', ['create', CR + '/format-errors.json', '-o', OUT + '/format.xml'], None, []),
     ('create check errors', ['create', CR + '/check-errors.json', '-o', OUT + '/check.xml'], None, []),
+    ('create value errors: nothing written, but the findings of the check too', ['create', CR + '/value-errors.json', '-o', OUT + '/values.xml'], None, []),
     ('create attachment file', ['create', CR + '/with-file.json', '-o', OUT + '/with-file.xml'], None, []),
     ('create, not to an authority: BR-DE-15 relaxed to a warning, exit 0', ['create', CR + '/no-buyer-reference.json', '-o', OUT + '/relaxed.xml'], None, []),
     ('create without input', ['create'], None, []),

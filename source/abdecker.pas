@@ -747,12 +747,16 @@ type
       WriteCII: placeholders (today, own variables) replaced, defaults and
       calculated values filled in (line numbers, line amounts, VAT
       breakdown, totals, rounding). Errors of the format (JSON syntax,
-      unknown or duplicate fields, wrong types, unusable numbers or dates,
-      unknown placeholders, given totals that differ ...) give abInvalidData,
-      each message with line and column, its path (TAbMessage.Paths) and the
-      business terms of the field. Whether the invoice is complete is up to
-      the check (WriteCII): a missing field is no format error (a line
-      without quantity: BR-22), only what the format cannot do without. }
+      unknown or duplicate fields, wrong types, unknown placeholders, given
+      totals that differ ...) give abInvalidData, each message with line and
+      column, its path (TAbMessage.Paths) and the business terms of the
+      field. Whether the invoice is complete is up to the check (WriteCII): a
+      missing field is no format error (a line without quantity: BR-22), only
+      what the format cannot do without. A value that is no number or no date
+      is an error in Msgs (JSON-VALUE) that does not stop reading: abOK and
+      the invoice without the value, so that the check (WriteCII) can report
+      what else is wrong, all at once. Such an invoice must not be issued:
+      with abOK, too, an error in Msgs means no output (as abdecker create). }
     class function InvoiceFromJson(const Json: TBytes; const Options: TAbJsonOptions;
       out Inv: TEInvoice; out Msgs: TAbMessages): TAbResult; static;
     { For an invoice from InvoiceFromJson: the fields of the format that the

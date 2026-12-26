@@ -173,9 +173,9 @@ JSON.
 Creating runs in two stages:
 
 1. **Read the format.** Errors in the JSON itself prevent the invoice: what cannot become
-   an invoice at all (broken JSON, unknown fields, wrong types, values that are no number
-   or date). abdecker reports all of them at once, not just the first, each with line,
-   column and path of the field:
+   an invoice at all (broken JSON, unknown fields, wrong types, unknown placeholders).
+   abdecker reports all of them at once, not just the first, each with line, column and
+   path of the field:
 
    ```text
    [Error] JSON-FIELD: line 3, column 3: isueDate: unknown field
@@ -188,7 +188,10 @@ Creating runs in two stages:
    what the format cannot do without is required here, such as the objects `seller`,
    `buyer` and `lines`
 
-   `create` then ends with exit code 1 and no output file; the server answers with 422
+   `create` then ends with exit code 1 and no output file; the server answers with 422.
+   With a value that is no number or no date (`JSON-VALUE`, as `"1,5"` and `"2026-13-01"`
+   above) the check runs all the same, without that value, and its findings come along:
+   one typo does not hide the rest
 
 2. **Check the invoice.** The finished XML goes through the check of abdecker (as
    `abdecker check`): EN 16931 and, with the profile `xrechnung`, the XRechnung and Peppol
@@ -232,7 +235,7 @@ The codes of the first stage:
 | `JSON-FIELD` | unknown field, or a field not allowed in this case (`vat` with reverse charge) |
 | `JSON-DUPLICATE` | field given twice |
 | `JSON-MISSING` | a field the format cannot do without is missing (`seller`, `buyer`, `lines`, `scheme` and `id` of an address ...); missing contents of the invoice are for the check |
-| `JSON-VALUE` | invalid value: not a number, not a date, unknown value for `profile`, `type`, `vatMode` |
+| `JSON-VALUE` | invalid value: not a number, not a date (the check still runs, see above), unknown value for `profile`, `type`, `vatMode` |
 | `JSON-PLACEHOLDER` | placeholder without a value, or `{{` without `}}` |
 | `JSON-ATTACHMENT` | attachment unreadable, empty, duplicate, or file type not allowed |
 | `JSON-TOTALS` | a total sent along differs from the calculated one |
@@ -280,7 +283,9 @@ begin
   opt := Default(TAbJsonOptions);  // Today = system date, no variables, no files
   if TAbdecker.InvoiceFromJson(json, opt, inv, msgs) <> abOK then exit;  // format errors in msgs
   if TAbdecker.WriteCII(inv, xml, rep) <> abOK then exit;
-  // xml is the invoice; rep.Messages the findings of the check, rep.Failed on errors
+  // xml is the invoice; rep.Messages the findings of the check, rep.Failed on errors.
+  // An error in msgs (a value that is no number or date): the findings are complete,
+  // but the invoice is not to be used
 end;
 ```
 

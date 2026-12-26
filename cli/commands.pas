@@ -1051,6 +1051,18 @@ begin
     (y > 0) and (m > 0) and (d > 0) and TryEncodeDate(y, m, d, dt);
 end;
 
+{ errors among the messages of reading with abOK: a value that is no number or date }
+function ReadErrors(const Msgs: TAbMessages): Integer;
+var
+  i: Integer;
+begin
+  result := 0;
+
+  for i := 0 to High(Msgs) do begin
+    if Msgs[i].Severity = abError then Inc(result);
+  end;
+end;
+
 function RunCreate(const o: TCliOptions): Integer;
 var
   json, data, xml: TBytes;
@@ -1125,7 +1137,8 @@ begin
   end;
 
   // the XML comes even with check findings; they decide the exit code. The
-  // infos of reading come first (e.g. a VAT amount taken as given)
+  // messages of reading come first: infos (a VAT amount taken as given), and
+  // values that are no number or date (errors)
   PrintMessages(ErrOutput, msgs);
   r := TAbdecker.WriteCII(inv, xml, rep);
   TAbdecker.AddJsonPaths(rep.Messages);
@@ -1136,6 +1149,13 @@ begin
     Writeln(ErrOutput, TAbdecker.ResultText(r));
     if r = abUnsupported then exit(1);
     exit(ExitCodeFor(r));
+  end;
+
+  // a value that is no number or date: nothing written, as with any error of the format;
+  // the check ran only to report everything at once
+  if ReadErrors(msgs) > 0 then begin
+    Writeln(ErrOutput, TAbdecker.ResultText(abInvalidData));
+    exit(ExitCodeFor(abInvalidData));
   end;
 
   if not WriteOutput(target, xml) then exit(2);

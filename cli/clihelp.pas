@@ -322,10 +322,11 @@ begin
   Writeln('the format is described in docs/invoice-json.');
   Writeln;
   Writeln('Errors in the JSON (unknown fields, wrong types ...) are reported with line');
-  Writeln('and column, and no invoice is written. Findings of the check do not stop it:');
-  Writeln('the XML is written, the exit code tells. Without -o, the XML goes to');
-  Writeln('standard output. For ZUGFeRD/Factur-X, embed it into the PDF of the invoice');
-  Writeln('with "abdecker embed".');
+  Writeln('and column, and no invoice is written. With a value that is no number or no');
+  Writeln('date, the check runs anyway and reports what else is wrong. Findings of the');
+  Writeln('check do not stop it: the XML is written, the exit code tells. Without -o,');
+  Writeln('the XML goes to standard output. For ZUGFeRD/Factur-X, embed it into the PDF');
+  Writeln('of the invoice with "abdecker embed".');
   StdinNote;
   Heading('Options');
   OptOutput('output file');

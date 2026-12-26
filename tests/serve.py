@@ -179,6 +179,7 @@ def routes(srv):
         ('POST /create?today=not a date', 'POST', '/create?today=14.11.2026', read_file(TPL + '/minimal.json'), None),
         ('POST /create format errors', 'POST', '/create', read_file(CR + '/format-errors.json'), None),
         ('POST /create check errors', 'POST', '/create', read_file(CR + '/check-errors.json'), None),
+        ('POST /create value errors', 'POST', '/create', read_file(CR + '/value-errors.json'), None),
         ('POST /create?lang=de check errors', 'POST', '/create?lang=de', read_file(CR + '/check-errors.json'), None),
         ('POST /create shop invoice, VAT taken, paid', 'POST', '/create', read_file(CR + '/shop-paid.json'), None),
         ('POST /create attachment file', 'POST', '/create', read_file(CR + '/with-file.json'), None),

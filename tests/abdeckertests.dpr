@@ -3660,8 +3660,24 @@ begin
   r := FromJson(Format(Base, ['', '', Line1 + ', {"name": "B", "quantity": 1, "unit": "piece", "price": 5, ' +
     '"vat": "x"}', '']), inv, msgs);
   m := MsgOf(msgs, 'JSON-VALUE');
-  Check((r = abInvalidData) and (Joined(m.Paths) = 'lines[2].vat') and (m.Line = 2) and (Joined(m.Fields) = 'BT-152'),
-    'Formatfehler: Pfad, Position, Begriff', MsgTexts(msgs));
+  Check((Joined(m.Paths) = 'lines[2].vat') and (m.Line = 2) and (Joined(m.Fields) = 'BT-152') and
+    (m.Severity = abError), 'Formatfehler: Pfad, Position, Begriff', MsgTexts(msgs));
+
+  // a value that is no number or date counts as missing: the error, and the invoice
+  // without it, so the check reports the rest (IJ, 2026-12-26)
+  Check((r = abOK) and (Length(inv.Lines) = 2) and not inv.Lines[1].TaxRate.Present,
+    'Formatfehler: unlesbarer Satz fehlt, Rechnung trotzdem', MsgTexts(msgs));
+  r := FromJson(Format(Base, ['', '', '{"name": "A", "quantity": "abc", "unit": "piece", ' +
+    '"price": 5, "vat": 19}', ', "dueDate": "2026-13-01"']), inv, msgs);
+  Check((r = abOK) and not inv.Lines[0].Quantity.Present and (inv.DueDate = '') and
+    (Joined(MsgOf(msgs, 'JSON-VALUE').Paths) = 'lines[1].quantity') and
+    (Pos('dueDate: "2026-13-01" is not a date', MsgTexts(msgs)) > 0), 'Formatfehler: Menge und Datum fehlen',
+    MsgTexts(msgs));
+  TAbdecker.WriteCII(inv, xml, rep);
+  TAbdecker.AddJsonPaths(rep.Messages);
+  Check(HasMsg(rep.Messages, 'BR-22') and (Joined(MsgOf(rep.Messages, 'BR-22').Paths) = 'lines[1].quantity') and
+    not HasMsg(rep.Messages, 'PEPPOL-EN16931-R120') and (inv.Lines[0].NetAmount.ToString = '5.00'),
+    'Formatfehler: die Prüfung meldet den Rest, ohne Folgen der Menge', Codes(rep));
   r := FromJson(Format(Base, [', "electronicAddress": {"scheme": "0204"}', '', Line1, '']), inv, msgs);
   m := MsgOf(msgs, 'JSON-MISSING');
   Check((r = abInvalidData) and (Joined(m.Paths) = 'seller.electronicAddress.id') and (Joined(m.Fields) = 'BT-34'),

@@ -92,7 +92,7 @@ stdout:
 $ abdecker help create
 exit: 0
 stdout:
-  <text 56 lines, 2898 bytes, sha256 455a9d99259add39>
+  <text 57 lines, 2995 bytes, sha256 9fde39c4042f7607>
 == help serve
 $ abdecker help serve
 exit: 0
@@ -130,7 +130,7 @@ stdout:
 $ abdecker create -h
 exit: 0
 stdout:
-  <text 56 lines, 2898 bytes, sha256 455a9d99259add39>
+  <text 57 lines, 2995 bytes, sha256 9fde39c4042f7607>
 == help unknown command
 $ abdecker help frobnicate
 exit: 2
@@ -1516,6 +1516,15 @@ stderr:
   Check: 1 error(s), 0 warning(s)
 file $OUT/check.xml:
   <text 100 lines, 4779 bytes, sha256 deb8365c89001338>
+== create value errors: nothing written, but the findings of the check too
+$ abdecker create tests/create/value-errors.json -o $OUT/values.xml
+exit: 1
+stderr:
+    [Error] JSON-VALUE: line 12, column 39: lines[1].quantity: "1,5" is not a number (digits with "." as decimal point)
+    [Error] JSON-VALUE: line 4, column 14: dueDate: "2026-13-01" is not a date (YYYY-MM-DD)
+    [Error] BR-07: Buyer name (BT-44) is missing. (JSON: buyer.name)
+    [Error] BR-22: Invoiced quantity (BT-129) is missing. [line 1] (JSON: lines[1].quantity)
+  Invalid invoice data
 == create attachment file
 $ abdecker create tests/create/with-file.json -o $OUT/with-file.xml
 exit: 0
