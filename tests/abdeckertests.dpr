@@ -3676,8 +3676,7 @@ begin
   TAbdecker.WriteCII(inv, xml, rep);
   TAbdecker.AddJsonPaths(rep.Messages);
   Check(HasMsg(rep.Messages, 'BR-22') and (Joined(MsgOf(rep.Messages, 'BR-22').Paths) = 'lines[1].quantity') and
-    not HasMsg(rep.Messages, 'PEPPOL-EN16931-R120') and (inv.Lines[0].NetAmount.ToString = '5.00'),
-    'Formatfehler: die Prüfung meldet den Rest, ohne Folgen der Menge', Codes(rep));
+    (inv.Lines[0].NetAmount.ToString = '0.00'), 'Formatfehler: die Prüfung meldet den Rest, Betrag 0', Codes(rep));
   r := FromJson(Format(Base, [', "electronicAddress": {"scheme": "0204"}', '', Line1, '']), inv, msgs);
   m := MsgOf(msgs, 'JSON-MISSING');
   Check((r = abInvalidData) and (Joined(m.Paths) = 'seller.electronicAddress.id') and (Joined(m.Fields) = 'BT-34'),

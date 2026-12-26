@@ -431,10 +431,10 @@ begin
   end;
 end;
 
-{ a number that is missing counts as Fallback in a calculation }
-function PresentOr(const d: TAbDecimal; Fallback: Integer): TAbDecimal;
+{ a number that is missing counts as 0 in a calculation }
+function PresentOrZero(const d: TAbDecimal): TAbDecimal;
 begin
-  if d.Present then result := d else result := TAbDecimal.FromInt(Fallback);
+  if d.Present then result := d else result := TAbDecimal.FromInt(0);
 end;
 
 { a required member; reports it if absent }
@@ -588,10 +588,10 @@ begin
         r.ErrName(r.Doc.Member(p, 'vat'), 'JSON-FIELD', path + '.vat', 'not allowed with this vatMode (abdecker sets it)');
       end;
 
-      // calculated as the check assumes for what is missing (a quantity of 1, as
-      // PEPPOL-EN16931-R120 does; no price: 0): the check then reports only what is
-      // missing, not the amounts that follow from it (BR-24, BR-45, R120)
-      l.NetAmount := Amount2(PresentOr(l.Quantity, 1).Mul(PresentOr(l.NetPrice, 0)));
+      // calculated as with 0 for what is missing: no amount that was not entered (IJ,
+      // 2026-12-26). The check then reports what is missing, not BR-24 or BR-45; without
+      // a quantity PEPPOL-EN16931-R120 still warns (it counts a missing quantity as 1)
+      l.NetAmount := Amount2(PresentOrZero(l.Quantity).Mul(PresentOrZero(l.NetPrice)));
 
       SetLength(Inv.Lines, Length(Inv.Lines) + 1);
       Inv.Lines[High(Inv.Lines)] := l;
